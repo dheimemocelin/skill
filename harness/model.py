@@ -76,7 +76,7 @@ def validate(task):
             raise HarnessError("Invalid attempts")
         if state["status"] != "pending" and state["attempts"] == 0:
             raise HarnessError("Missing execution attempt")
-        if state["failure"] not in {None, "execution", "timeout", "interrupted"}:
+        if state["failure"] not in {None, "execution", "timeout", "interrupted", "stale_evidence"}:
             raise HarnessError("Invalid failure classification")
         if not isinstance(state["evidence"], list):
             raise HarnessError("Invalid evidence")

@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from harness.gates import evaluate
 from harness.model import HarnessError
-from harness.node_gates import PROFILES, evaluate_node, validate_gate
+from harness.node_gates import PROFILES, TEST_PROFILES, evaluate_node, report_counts, validate_gate
 from harness.orchestrator import Orchestrator
 
 
@@ -52,7 +52,10 @@ class NodeGatesTests(unittest.TestCase):
             (directory / "package.json").write_text(json.dumps({"bin": {binary: "cli.js"}}))
             (directory / "cli.js").write_text("// unit fixture, not the framework")
             with patch("harness.node_gates.shutil.which", return_value="node.exe"), patch("harness.node_gates.process", return_value=({"exit_code": 0, "timeout": False, "termination_confirmed": True}, None)) as run:
-                self.assertEqual(evaluate_node(gate(profile), self.root)["status"], "passed")
+                result = evaluate_node(gate(profile), self.root)
+                # Without a structured report, a test runner's exit 0 is not proof of execution.
+                expected = ("blocked", "test_report_unavailable") if profile in TEST_PROFILES else ("passed", None)
+                self.assertEqual((result["status"], result.get("reason")), expected)
                 argv = run.call_args.args[0]
                 self.assertEqual(argv[:2], ["node.exe", str(directory / "cli.js")])
                 self.assertEqual(argv[2:2 + len(mandatory)], mandatory)
@@ -71,7 +74,33 @@ class NodeGatesTests(unittest.TestCase):
         file.write_text("require('node:test')('example', () => {});")
         final = h.run(task["id"], resume=True, allow_tests=True)
         self.assertEqual(final["state"], "completed")
-        self.assertEqual(final["steps"], failed["steps"])
+        # The inspected file changed, so its earlier evidence is not reused.
+        self.assertEqual(final["steps"]["inspect"]["attempts"], 2)
+        self.assertEqual(final["gates"]["node"]["tests"], {"total": 1, "skipped": 0, "failed": 0})
+
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable")
+    def test_real_node_file_without_tests_never_passes(self):
+        (self.root / "empty.test.cjs").write_text("console.log('no tests registered');")
+        result = evaluate_node(gate(args=["empty.test.cjs"]), self.root)
+        self.assertEqual((result["status"], result["reason"]), ("failed", "no_tests_executed"))
+
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable")
+    def test_real_node_only_skipped_tests_never_passes(self):
+        (self.root / "skip.test.cjs").write_text("require('node:test')('a', {skip: true}, () => {});")
+        result = evaluate_node(gate(args=["skip.test.cjs"]), self.root)
+        self.assertEqual((result["status"], result["reason"]), ("blocked", "all_tests_skipped"))
+
+    def test_framework_reports_are_parsed(self):
+        vitest = self.root / "v.json"
+        vitest.write_text(json.dumps({"numTotalTests": 1, "numPendingTests": 1, "numTodoTests": 0, "numFailedTests": 0}))
+        self.assertEqual(report_counts("vitest", vitest), {"total": 1, "skipped": 1, "failed": 0})
+        playwright = self.root / "p.json"
+        playwright.write_text(json.dumps({"stats": {"expected": 2, "unexpected": 1, "flaky": 0, "skipped": 1}}))
+        self.assertEqual(report_counts("playwright", playwright), {"total": 4, "skipped": 1, "failed": 1})
+        broken = self.root / "b.json"
+        broken.write_text("{")
+        self.assertIsNone(report_counts("vitest", broken))
+        self.assertIsNone(report_counts("node-test", self.root / "missing.xml"))
 
     @unittest.skipUnless(shutil.which("node"), "Node unavailable")
     def test_timeout_stops_child_process(self):

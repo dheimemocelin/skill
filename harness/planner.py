@@ -80,6 +80,8 @@ def normalize(plan):
         text(raw["criterion"], "acceptance criterion")
         kind = raw["kind"]
         specific = {"step_succeeded": {"step"}, "file_exists": {"path"}, "file_sha256": {"path", "sha256"}, "tests": {"suite"}, "review": set(), "node": {"profile"}}
+        if kind == "review":
+            raise HarnessError("Review gates are not supported: no reviewer executor is shipped; record review outside the plan")
         if kind not in specific:
             raise HarnessError("Unknown gate")
         fields(raw, {"id", "criterion", "kind", "timeout_seconds"} | specific[kind] | ({"cwd", "args"} if kind == "node" else set()), {"id", "criterion", "kind"} | specific[kind])

@@ -51,6 +51,7 @@ class Orchestrator:
                 raise HarnessError("Unknown gate confirmation")
             if resume:
                 recover(task, confirmations)
+                self._invalidate_stale(task)
             elif task["state"] != "pending":
                 raise HarnessError("Use resume for interrupted, blocked or failed tasks")
             transition(task, "planning")
@@ -64,6 +65,31 @@ class Orchestrator:
                 transition(task, "blocked")
                 self.context.save(task)
                 return task
+
+    def _invalidate_stale(self, task):
+        """Completed evidence is reused only while its inputs are unchanged; dependents follow."""
+        stale = set()
+        for spec in task["plan"]["steps"]:
+            sid, state = spec["id"], task["steps"][spec["id"]]
+            if state["status"] != "completed":
+                continue
+            changed = False
+            if spec["action"]["kind"] == "file_exists":
+                recorded = state["evidence"][-1] if state["evidence"] else {}
+                try:
+                    current = BuiltinExecutor().execute(spec, {}, self.context.workspace, state["attempts"])
+                except Exception:
+                    current = {}
+                changed = current.get("sha256") is None or current.get("sha256") != recorded.get("sha256")
+            if changed or stale & set(spec["depends_on"]):
+                stale.add(sid)
+                # Attempts are kept: the budget still applies and non-idempotent replay needs confirmation.
+                state.update(status="pending", failure="stale_evidence")
+                event(task, "evidence_invalidated", step=sid, reason="input_changed" if changed else "dependency_changed")
+        if stale:
+            # Earlier approvals were based on the old inputs; uncertain gate records are kept.
+            for gid in [g for g, result in task["gates"].items() if result.get("status") == "passed"]:
+                del task["gates"][gid]
 
     def _stop(self, task, state, reason, step=None):
         event(task, "stopped", reason=reason, step=step)

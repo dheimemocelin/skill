@@ -156,14 +156,84 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(final["state"], "completed")
         self.assertEqual(final["steps"]["inspect"]["attempts"], 1)
 
-    def test_unavailable_review_is_blocked_not_faked(self):
+    def test_review_gate_is_rejected_at_plan_time(self):
         spec = plan()
         spec["gates"] = [{"id": "review", "kind": "review", "criterion": "Independent review"}]
-        final = self.h.run(self.create(spec)["id"])
-        self.assertEqual(final["state"], "blocked")
-        refs = final["gates"]["review"]["references"]
+        with self.assertRaisesRegex(HarnessError, "not supported"):
+            self.create(spec)
+
+    def test_legacy_review_gate_still_blocks_not_fakes(self):
+        from harness.gates import evaluate
+        refs = evaluate({"kind": "review"}, {}, self.workspace)["references"]
         self.assertFalse(refs["agent_dispatched"])
-        self.assertTrue(refs["agent"].endswith("quality-reviewer.md"))
+
+    def unittest_gate(self, source):
+        (self.workspace / "tests").mkdir(exist_ok=True)
+        (self.workspace / "tests" / "test_example.py").write_text(source, encoding="utf-8")
+        spec = plan()
+        spec["gates"] = [{"id": "test", "kind": "tests", "suite": "unittest", "criterion": "Local suite passes"}]
+        return self.h.run(self.create(spec)["id"], allow_tests=True)
+
+    def test_unittest_gate_without_tests_never_passes(self):
+        final = self.unittest_gate("import unittest\n")
+        self.assertEqual(final["state"], "failed")
+        self.assertEqual(final["gates"]["test"]["tests"]["total"], 0)
+
+    def test_unittest_gate_with_only_skipped_tests_never_passes(self):
+        final = self.unittest_gate("import unittest\nclass T(unittest.TestCase):\n @unittest.skip('x')\n def test_a(self): pass\n")
+        self.assertEqual(final["state"], "blocked")
+        self.assertEqual(final["gates"]["test"]["reason"], "all_tests_skipped")
+
+    def test_unittest_gate_reports_structured_counts(self):
+        final = self.unittest_gate("import unittest\nclass T(unittest.TestCase):\n def test_a(self): pass\n @unittest.skip('x')\n def test_b(self): pass\n")
+        self.assertEqual(final["state"], "completed")
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 1, "failed": 0})
+
+    def test_unittest_gate_without_report_is_blocked(self):
+        from harness.gates import test_status
+        ok = {"exit_code": 0, "timeout": False, "termination_confirmed": True}
+        self.assertEqual(test_status(ok, None), ("blocked", "test_report_unavailable"))
+
+    def test_resume_invalidates_changed_input_and_dependents(self):
+        (self.workspace / "input.txt").write_text("v1", encoding="utf-8")
+        spec = {"steps": [{"id": "inspect", "action": {"kind": "file_exists", "path": "input.txt"}},
+                          {"id": "use", "action": {"kind": "fixture"}, "depends_on": ["inspect"]}],
+                "gates": [{"id": "done", "kind": "step_succeeded", "step": "use", "criterion": "Used"},
+                          {"id": "later", "kind": "file_exists", "path": "later.txt", "criterion": "Later"}]}
+        task = self.create(spec)
+        self.assertEqual(self.h.run(task["id"])["state"], "failed")
+        (self.workspace / "input.txt").write_text("v2", encoding="utf-8")
+        (self.workspace / "later.txt").write_text("ok", encoding="utf-8")
+        final = self.h.run(task["id"], resume=True)
+        self.assertEqual(final["state"], "completed")
+        self.assertEqual(final["steps"]["inspect"]["attempts"], 2)
+        self.assertEqual(final["steps"]["use"]["attempts"], 2)
+        reasons = [e.get("reason") for e in final["history"] if e.get("kind") == "evidence_invalidated"]
+        self.assertEqual(reasons, ["input_changed", "dependency_changed"])
+
+    def test_resume_with_deleted_input_does_not_reuse_success(self):
+        (self.workspace / "input.txt").write_text("v1", encoding="utf-8")
+        spec = plan({"kind": "file_exists", "path": "input.txt"})
+        spec["gates"].append({"id": "later", "kind": "file_exists", "path": "later.txt", "criterion": "Later"})
+        task = self.create(spec)
+        self.h.run(task["id"])
+        (self.workspace / "input.txt").unlink()
+        (self.workspace / "later.txt").write_text("ok", encoding="utf-8")
+        final = self.h.run(task["id"], resume=True)
+        self.assertEqual(final["state"], "failed")
+        self.assertNotIn(final["gates"].get("done", {}).get("status"), {"passed"})
+
+    def test_resume_does_not_replay_non_idempotent_dependent(self):
+        (self.workspace / "input.txt").write_text("v1", encoding="utf-8")
+        spec = {"steps": [{"id": "inspect", "action": {"kind": "file_exists", "path": "input.txt"}},
+                          {"id": "effect", "action": {"kind": "fixture"}, "depends_on": ["inspect"], "idempotent": False}],
+                "gates": [{"id": "later", "kind": "file_exists", "path": "later.txt", "criterion": "Later"}]}
+        task = self.create(spec)
+        self.h.run(task["id"])
+        (self.workspace / "input.txt").write_text("v2", encoding="utf-8")
+        blocked = self.h.run(task["id"], resume=True)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertEqual(blocked["steps"]["effect"]["attempts"], 1)
 
     def test_corruption_never_silently_rolls_back_or_executes(self):
         task = self.create()
