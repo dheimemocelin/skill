@@ -90,23 +90,51 @@ class NodeGatesTests(unittest.TestCase):
         result = evaluate_node(gate(args=["skip.test.cjs"]), self.root)
         self.assertEqual((result["status"], result["reason"]), ("blocked", "all_tests_skipped"))
 
-    def test_framework_reports_are_parsed(self):
-        vitest = self.root / "v.json"
-        vitest.write_text(json.dumps({"numTotalTests": 1, "numPendingTests": 1, "numTodoTests": 0, "numFailedTests": 0}))
-        self.assertEqual(report_counts("vitest", vitest), {"total": 1, "skipped": 1, "failed": 0})
-        playwright = self.root / "p.json"
-        playwright.write_text(json.dumps({"stats": {"expected": 2, "unexpected": 1, "flaky": 0, "skipped": 1}}))
-        self.assertEqual(report_counts("playwright", playwright), {"total": 4, "skipped": 1, "failed": 1})
-        broken = self.root / "b.json"
-        broken.write_text("{")
-        self.assertIsNone(report_counts("vitest", broken))
-        self.assertIsNone(report_counts("node-test", self.root / "missing.xml"))
+    def write(self, name, data):
+        path = self.root / name
+        path.write_text(data if isinstance(data, str) else json.dumps(data))
+        return path
 
-    def test_node22_placeholder_without_file_attribute_is_not_a_test(self):
-        # Exact JUnit shape emitted by Node 22 for a file that registers no test.
-        report = self.root / "n22.xml"
-        report.write_text('<?xml version="1.0"?><testsuites><testcase name="empty.test.cjs" time="0.04" classname="test"/></testsuites>')
-        self.assertEqual(report_counts("node-test", report, ["empty.test.cjs"]), {"total": 0, "skipped": 0, "failed": 0})
+    def test_framework_reports_are_parsed(self):
+        vitest = {"numTotalTests": 2, "numPassedTests": 1, "numFailedTests": 0, "numPendingTests": 1, "numTodoTests": 0}
+        self.assertEqual(report_counts("vitest", self.write("v.json", vitest)), {"total": 2, "skipped": 1, "failed": 0})
+        playwright = {"stats": {"expected": 2, "unexpected": 1, "flaky": 0, "skipped": 1}}
+        self.assertEqual(report_counts("playwright", self.write("p.json", playwright)), {"total": 4, "skipped": 1, "failed": 1})
+        node = {"total": 1, "skipped": 0, "failed": 0, "placeholders": 1}
+        self.assertEqual(report_counts("node-test", self.write("n.json", node)), {"total": 1, "skipped": 0, "failed": 0})
+
+    def test_malformed_or_inconsistent_reports_are_rejected(self):
+        cases = {
+            "broken json": ("vitest", "{"),
+            "missing file": ("node-test", None),
+            "vitest parts do not sum": ("vitest", {"numTotalTests": 3, "numPassedTests": 1, "numFailedTests": 0, "numPendingTests": 0, "numTodoTests": 0}),
+            "vitest float": ("vitest", {"numTotalTests": 1.0, "numPassedTests": 1, "numFailedTests": 0, "numPendingTests": 0, "numTodoTests": 0}),
+            "playwright string": ("playwright", {"stats": {"expected": "1", "unexpected": 0, "flaky": 0, "skipped": 0}}),
+            "node skips exceed total": ("node-test", {"total": 1, "skipped": 2, "failed": 0, "placeholders": 0}),
+            "node unknown key": ("node-test", {"total": 1, "skipped": 0, "failed": 0, "placeholders": 0, "x": 1}),
+            "node negative placeholders": ("node-test", {"total": 1, "skipped": 0, "failed": 0, "placeholders": -1}),
+            "node junit xml": ("node-test", "<testsuites><testcase name='a'/></testsuites>"),
+        }
+        for name, (profile, data) in cases.items():
+            with self.subTest(name):
+                path = self.root / "missing.json" if data is None else self.write("r.json", data)
+                self.assertIsNone(report_counts(profile, path))
+
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable")
+    def test_real_node_test_named_like_its_file_is_counted(self):
+        (self.root / "same.test.cjs").write_text("require('node:test')('same.test.cjs', () => {});")
+        result = evaluate_node(gate(args=["same.test.cjs"]), self.root)
+        self.assertEqual((result["status"], result["tests"]), ("passed", {"total": 1, "skipped": 0, "failed": 0}))
+
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable")
+    def test_real_node_mixed_results_are_counted_from_runner_events(self):
+        (self.root / "mixed.test.cjs").write_text(
+            "const t = require('node:test');"
+            "t('skip', {skip: true}, () => {}); t('todo', {todo: true}, () => {}); t('pass', () => {});"
+            "t.describe('suite', () => { t.it('inner', () => {}); });")
+        result = evaluate_node(gate(args=["mixed.test.cjs"]), self.root)
+        self.assertEqual((result["status"], result["tests"]), ("passed", {"total": 4, "skipped": 2, "failed": 0}))
+
 
     @unittest.skipUnless(shutil.which("node"), "Node unavailable")
     def test_timeout_stops_child_process(self):

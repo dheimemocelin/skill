@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
-from xml.etree import ElementTree
 
 from .execution import confined_file, process
 from .model import HarnessError
@@ -40,34 +39,30 @@ def reporter_args(profile, args, report):
         chosen = [a.split("=", 1)[1] for a in args if a.startswith("--reporter=")] or ["list"]
         kept = [a for a in args if not a.startswith("--reporter=")]
         return kept + [f"--reporter={chosen[-1]},json"], {"PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)}
-    return ["--test-reporter=junit", f"--test-reporter-destination={report}"] + args, None
+    reporter = Path(__file__).with_name("node_test_report.mjs").resolve().as_uri()
+    return [f"--test-reporter={reporter}", f"--test-reporter-destination={report}"] + args, None
 
 
-def report_counts(profile, report, files=()):
+def report_counts(profile, report):
+    from .gates import consistent_counts
     try:
-        if profile == "node-test":
-            total = skipped = failed = 0
-            for case in ElementTree.parse(report).getroot().iter("testcase"):
-                # A file that registers no test is reported as one case named after the file.
-                # Node 22 omits the `file` attribute, so compare with the files passed to the gate too.
-                names = {Path(f).name for f in files} | ({Path(case.get("file")).name} if case.get("file") else set())
-                if len(case) == 0 and Path(case.get("name") or "").name in names:
-                    continue
-                total += 1
-                skipped += case.find("skipped") is not None
-                failed += case.find("failure") is not None or case.find("error") is not None
-            return {"total": total, "skipped": skipped, "failed": failed}
         data = json.loads(Path(report).read_text(encoding="utf-8"))
-        if profile == "vitest":
+        if profile == "node-test":
+            # Written by node_test_report.mjs; placeholders are files that registered no test.
+            if set(data) != {"total", "skipped", "failed", "placeholders"} or type(data["placeholders"]) is not int or data["placeholders"] < 0:
+                return None
+            counts = {key: data[key] for key in ("total", "skipped", "failed")}
+        elif profile == "vitest":
+            parts = [data[key] for key in ("numPassedTests", "numFailedTests", "numPendingTests", "numTodoTests")]
+            if any(type(value) is not int for value in parts + [data["numTotalTests"]]) or sum(parts) != data["numTotalTests"]:
+                return None
             counts = {"total": data["numTotalTests"], "skipped": data["numPendingTests"] + data["numTodoTests"], "failed": data["numFailedTests"]}
         else:
             stats = data["stats"]
             counts = {"total": stats["expected"] + stats["unexpected"] + stats["flaky"] + stats["skipped"], "skipped": stats["skipped"], "failed": stats["unexpected"]}
-    except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError):
+    except (OSError, ValueError, KeyError, TypeError):
         return None
-    if any(type(value) is not int or value < 0 for value in counts.values()):
-        return None
-    return counts
+    return consistent_counts(counts)
 
 
 def validate_gate(gate):
@@ -136,12 +131,12 @@ def evaluate_node(gate, workspace, allowed_profiles=None):
         return {"status": status, "profile": profile, **evidence}
     from .gates import test_status
     with tempfile.TemporaryDirectory(prefix="engos-report-") as reports:
-        report = Path(reports) / ("report.xml" if profile == "node-test" else "report.json")
+        report = Path(reports) / "report.json"
         split = 2 if package else 1
         extra, env = reporter_args(profile, command[split + len(mandatory):], report)
         command = command[:split + len(mandatory)] + extra
         evidence, _ = process(command, cwd, gate["timeout_seconds"], env={**os.environ, **env} if env else None)
-        counts = report_counts(profile, report, [a for a in args if not a.startswith("-")])
+        counts = report_counts(profile, report)
     status, reason = test_status(evidence, counts)
     result = {"status": status, "profile": profile, **evidence, "tests": counts}
     if reason:

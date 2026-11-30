@@ -20,19 +20,32 @@ def test_status(evidence, counts):
     if counts["failed"]:
         return "failed", "test_failures_reported"
     if counts["total"] - counts["skipped"] <= 0:
-        return ("blocked", "all_tests_skipped") if counts["skipped"] else ("failed", "no_tests_executed")
+        skipped = counts["skipped"] or counts.get("fixture_skipped", 0)
+        return ("blocked", "all_tests_skipped") if skipped else ("failed", "no_tests_executed")
     return "passed", None
+
+
+def consistent_counts(counts):
+    """Reject malformed or internally inconsistent runner reports instead of trusting them."""
+    if not isinstance(counts, dict) or set(counts) != {"total", "skipped", "failed"}:
+        return None
+    if any(type(value) is not int or value < 0 for value in counts.values()):
+        return None
+    if counts["skipped"] + counts["failed"] > counts["total"]:
+        return None
+    return counts
 
 
 def read_counts(path):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        counts = {key: data[key] for key in ("total", "skipped", "failed")}
+        counts = consistent_counts({key: data[key] for key in ("total", "skipped", "failed")})
+        extra = {key: data[key] for key in ("fixture_skipped", "subtests_skipped")}
+        if counts is None or set(data) != set(counts) | set(extra) or any(type(v) is not int or v < 0 for v in extra.values()):
+            return None
+        return {**counts, **extra}
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    if any(type(value) is not int or value < 0 for value in counts.values()):
-        return None
-    return counts
 
 
 def evaluate(gate, task, workspace, allow_tests=False, test_profiles=None):

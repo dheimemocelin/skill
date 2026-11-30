@@ -162,10 +162,66 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(HarnessError, "not supported"):
             self.create(spec)
 
-    def test_legacy_review_gate_still_blocks_not_fakes(self):
-        from harness.gates import evaluate
-        refs = evaluate({"kind": "review"}, {}, self.workspace)["references"]
-        self.assertFalse(refs["agent_dispatched"])
+    def legacy_review_task(self):
+        """A checkpoint saved before review gates were rejected for new plans."""
+        task = self.create()
+        with self.h.context.lock():
+            saved = self.h.context.load(task["id"])
+            saved["plan"]["gates"].append({"id": "review", "kind": "review", "criterion": "Independent review", "timeout_seconds": 30})
+            self.h.context.save(saved)
+        return task["id"]
+
+    def test_legacy_review_checkpoint_can_be_read_queried_and_cancelled(self):
+        tid = self.legacy_review_task()
+        self.assertEqual(self.h.context.load(tid)["plan"]["gates"][-1]["kind"], "review")
+        prefix = [sys.executable, "-m", "harness", "--workspace", str(self.workspace)]
+        for command in ("status", "history", "evidence"):
+            with self.subTest(command=command):
+                result = subprocess.run(prefix + [command, tid], cwd=ROOT, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.h.cancel(tid)["state"], "cancelled")
+
+    def test_legacy_review_gate_never_approves(self):
+        final = self.h.run(self.legacy_review_task())
+        self.assertEqual(final["state"], "blocked")
+        self.assertEqual(final["gates"]["review"]["reason"], "review_executor_unavailable")
+        self.assertFalse(final["gates"]["review"]["references"]["agent_dispatched"])
+
+    def test_unittest_fixture_and_subtest_skips_do_not_hide_executed_tests(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class Ran(unittest.TestCase):\n def test_runs(self): pass\n"
+            "class Fixture(unittest.TestCase):\n"
+            " @classmethod\n def setUpClass(cls): raise unittest.SkipTest('fixture unavailable')\n"
+            " def test_a(self): pass\n"
+            "class Sub(unittest.TestCase):\n"
+            " def test_sub(self):\n  for i in range(3):\n   with self.subTest(i=i): self.skipTest('sub')\n")
+        self.assertEqual(final["state"], "completed")
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 0, "failed": 0, "fixture_skipped": 1, "subtests_skipped": 3})
+
+    def test_unittest_only_fixture_skips_never_pass(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class Fixture(unittest.TestCase):\n"
+            " @classmethod\n def setUpClass(cls): raise unittest.SkipTest('fixture unavailable')\n"
+            " def test_a(self): pass\n")
+        self.assertEqual(final["state"], "blocked")
+        self.assertEqual(final["gates"]["test"]["reason"], "all_tests_skipped")
+
+    def test_inconsistent_unittest_report_is_rejected(self):
+        from harness.gates import read_counts
+        cases = {
+            "skips exceed total": {"total": 1, "skipped": 2, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0},
+            "negative": {"total": 1, "skipped": 0, "failed": -1, "fixture_skipped": 0, "subtests_skipped": 0},
+            "unknown key": {"total": 1, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "x": 1},
+            "missing key": {"total": 1, "skipped": 0, "failed": 0},
+            "bool count": {"total": True, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0},
+        }
+        for name, data in cases.items():
+            with self.subTest(name):
+                path = self.workspace / "report.json"
+                path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertIsNone(read_counts(path))
 
     def unittest_gate(self, source):
         (self.workspace / "tests").mkdir(exist_ok=True)
@@ -187,7 +243,7 @@ class HarnessTests(unittest.TestCase):
     def test_unittest_gate_reports_structured_counts(self):
         final = self.unittest_gate("import unittest\nclass T(unittest.TestCase):\n def test_a(self): pass\n @unittest.skip('x')\n def test_b(self): pass\n")
         self.assertEqual(final["state"], "completed")
-        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 1, "failed": 0})
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 1, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0})
 
     def test_unittest_gate_without_report_is_blocked(self):
         from harness.gates import test_status

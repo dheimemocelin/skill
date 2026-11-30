@@ -31,7 +31,8 @@ def identifier(value):
     return value
 
 
-def normalize(plan):
+def normalize(plan, legacy=False):
+    """`legacy=True` only revalidates saved checkpoints; new plans never accept review gates."""
     fields(plan, {"steps", "gates"}, {"steps", "gates"})
     if not isinstance(plan["steps"], list) or not 1 <= len(plan["steps"]) <= 32 or not isinstance(plan["gates"], list) or not 1 <= len(plan["gates"]) <= 32:
         raise HarnessError("Plans require 1..32 steps and gates")
@@ -80,7 +81,7 @@ def normalize(plan):
         text(raw["criterion"], "acceptance criterion")
         kind = raw["kind"]
         specific = {"step_succeeded": {"step"}, "file_exists": {"path"}, "file_sha256": {"path", "sha256"}, "tests": {"suite"}, "review": set(), "node": {"profile"}}
-        if kind == "review":
+        if kind == "review" and not legacy:
             raise HarnessError("Review gates are not supported: no reviewer executor is shipped; record review outside the plan")
         if kind not in specific:
             raise HarnessError("Unknown gate")

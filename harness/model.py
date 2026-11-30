@@ -61,7 +61,7 @@ def validate(task):
         raise HarnessError("Invalid workspace/state")
     if type(task["revision"]) is not int or task["revision"] < 0:
         raise HarnessError("Invalid revision")
-    if normalize(task["plan"]) != task["plan"]:
+    if normalize(task["plan"], legacy=True) != task["plan"]:
         raise HarnessError("Checkpoint plan is not normalized")
     steps = task["steps"]
     if not isinstance(steps, dict) or set(steps) != {s["id"] for s in task["plan"]["steps"]}:
