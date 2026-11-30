@@ -66,5 +66,49 @@ class EvaluatorIsolationTests(unittest.TestCase):
         self.assertNotEqual(Path(observed).resolve(), self.personal.resolve())
 
 
+    def test_provider_credential_reaches_only_the_provider_process(self):
+        secrets = {"CODEX_API_KEY": "synthetic-codex-key", "OPENAI_API_KEY": "synthetic-openai-key",
+                   "ANTHROPIC_API_KEY": "synthetic-anthropic-key"}
+        provider = ("import json, os\n"
+                    "print(json.dumps({'type': 'provider_env', 'seen': sorted(k for k in %r if k in os.environ),"
+                    " 'codex_key_ok': os.environ.get('CODEX_API_KEY') == 'synthetic-codex-key'}))\n" % sorted(secrets))
+        # The validator stands in for project tests and agent-written code run by the evaluator.
+        validator = (sys.executable, "-I", "-c", "import os, sys; sys.exit(1 if set(%r) & set(os.environ) else 0)" % sorted(secrets))
+        case = smoke.Case("env-probe", None, "probe", {}, {}, commands=(validator,))
+        runs = smoke.ROOT / ".smoke-runs"
+        runs.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=runs) as evidence, self.environment(**secrets), \
+                patch.object(smoke, "provider_command", return_value=([sys.executable, "-I", "-c", provider], "fake")):
+            outcome = smoke.run_case("codex", case, Path(evidence), 60)
+            observed = json.loads((Path(evidence) / "env-probe" / "stdout.jsonl").read_text())
+        self.assertEqual(observed["seen"], ["CODEX_API_KEY"])
+        self.assertTrue(observed["codex_key_ok"])
+        self.assertEqual([v["exit_code"] for v in outcome["independent_fixture_validations"]], [0])
+
+    def test_controlled_environment_strips_every_provider_credential(self):
+        with self.environment(CODEX_API_KEY="synthetic", OPENAI_API_KEY="synthetic", ANTHROPIC_API_KEY="synthetic", PLAIN="kept"):
+            env = smoke.controlled_env()
+            self.assertFalse(set(smoke.PROVIDER_SECRETS) & set(env))
+            self.assertEqual(env["PLAIN"], "kept")
+            self.assertEqual(set(smoke.provider_env("claude")) & set(smoke.PROVIDER_SECRETS), {"ANTHROPIC_API_KEY"})
+
+    def test_isolated_codex_config_excludes_credentials_from_agent_commands(self):
+        import tomllib
+        policy = tomllib.loads(smoke.trust_config(self.root))["shell_environment_policy"]
+        self.assertEqual(set(policy["exclude"]), set(smoke.PROVIDER_SECRETS))
+
+    def test_every_evaluator_subprocess_has_an_explicit_environment(self):
+        import ast
+        for script in ("run_agent_smoke_tests.py", "evaluate_engineering_behavior.py"):
+            tree = ast.parse((smoke.ROOT / "scripts" / script).read_text(encoding="utf-8"))
+            calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                     and node.func.attr in {"run", "Popen", "call", "check_call", "check_output"}
+                     and getattr(node.func.value, "id", None) == "subprocess"]
+            self.assertTrue(calls)
+            for node in calls:
+                with self.subTest(script=script, line=node.lineno):
+                    self.assertIn("env", {keyword.arg for keyword in node.keywords})
+
+
 if __name__ == "__main__":
     unittest.main()

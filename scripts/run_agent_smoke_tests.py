@@ -67,8 +67,26 @@ def snapshot(root: Path) -> dict[str, str]:
     return {p.relative_to(root).as_posix(): sha256(p) for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.parts}
 
 
+# Provider credentials reach only the provider process, never validators, git or agent-written code.
+PROVIDER_SECRETS = ("CODEX_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY")
+
+
+def controlled_env(**extra: str) -> dict[str, str]:
+    env = {key: value for key, value in os.environ.items() if key not in PROVIDER_SECRETS}
+    env.update(extra)
+    return env
+
+
+def provider_env(provider: str) -> dict[str, str]:
+    """Environment for the provider CLI only: its own credential, nothing else secret."""
+    if provider == "codex":
+        return controlled_env(CODEX_HOME=os.environ["CODEX_HOME"], CODEX_API_KEY=os.environ["CODEX_API_KEY"])
+    own = {key: os.environ[key] for key in ("ANTHROPIC_API_KEY",) if key in os.environ}
+    return controlled_env(**own)
+
+
 def run(command: list[str], *, cwd: Path, timeout: int = 180) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(command, cwd=cwd, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False)
+        return subprocess.run(command, cwd=cwd, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False, env=controlled_env())
 
 
 def provider_command(provider: str, workspace: Path, prompt: str, read_only: bool) -> tuple[list[str], str]:
@@ -320,7 +338,9 @@ def trust_config(workspace: Path) -> str:
     keys = {str(workspace.resolve())}
     if os.name == "nt":
         keys.add(str(workspace.resolve()).casefold())
-    return "".join(f"[projects.{json.dumps(key)}]\ntrust_level = \"trusted\"\n\n" for key in sorted(keys))
+    trust = "".join(f"[projects.{json.dumps(key)}]\ntrust_level = \"trusted\"\n\n" for key in sorted(keys))
+    # Commands run by the Codex agent must not see provider credentials either.
+    return trust + "[shell_environment_policy]\ninherit = \"all\"\nexclude = " + json.dumps(list(PROVIDER_SECRETS)) + "\n"
 
 
 def require_codex_isolation() -> None:
@@ -366,7 +386,7 @@ def run_case(provider: str, case: Case, evidence_dir: Path, timeout: int) -> dic
         command, version = provider_command(provider, workspace, prompt, case.unchanged)
         with isolated_codex_home(workspace) if provider == "codex" else contextlib.nullcontext():
             try:
-                result = subprocess.run(command, cwd=workspace, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False)
+                result = subprocess.run(command, cwd=workspace, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False, env=provider_env(provider))
             except subprocess.TimeoutExpired as exc:
                 stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout or ""
                 stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr or ""
