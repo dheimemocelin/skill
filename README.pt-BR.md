@@ -57,7 +57,7 @@ python3 scripts/validate_skills.py
 python3 -m unittest discover -s tests -v
 ```
 
-Os testes básicos não fazem chamadas pagas. Verificações JSON Schema usam `jsonschema` quando já disponível; ausência é skip explícito. Avaliações reais exigem CLI autenticado, autorização de consumo e limites apropriados.
+Os testes básicos não fazem chamadas pagas. Localmente, as verificações JSON Schema usam `jsonschema` quando disponível e são puladas sem ele. A CI instala o pacote e falha se qualquer teste for pulado. Avaliações reais exigem CLI autenticado, autorização de consumo e limites apropriados.
 
 - [Como contribuir](CONTRIBUTING.md) e [reportar segurança](SECURITY.md).
 - [Benchmarks reproduzíveis](docs/benchmarks.md) e [mapa de capacidades](docs/behavioral-capability-map.md).
