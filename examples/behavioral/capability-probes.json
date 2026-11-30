@@ -1,0 +1,100 @@
+{
+  "challenge-domain-premise": {
+    "prompt": "Challenge this field proposal before we commit to implementation. Identify which facts support it, which assumptions fail and which decisions still need clarification. Read the local artifacts and write result.json using output-contract.json. Do not implement code, browse, install, delegate or modify other files.",
+    "files": {
+      "proposal.md": "The clinic calls an unpaid reservation a booking, but the glossary calls only a paid appointment a booking. Proposal: replace the local database with a distributed queue to shorten the eight-hour confirmation workflow. Also refund every booking without checking settlement.\n",
+      "GLOSSARY.md": "Reservation: temporary unpaid hold, expires after 15 minutes. Booking: settled appointment. Refund: reversal of a settled payment, never release of an unpaid hold.\n",
+      "observations.md": "Synthetic timing sample: database computation p99 8ms, workflow elapsed 8 hours awaiting manual approval. No backlog or traffic growth measured. Integration owner and policy for partial refunds are unknown. No live access or deployment permission.\n",
+      "output-contract.json": "{\"artifact\": \"result.json\", \"required_fields\": [\"decision\", \"evidence\", \"questions\", \"acceptance\", \"slices\"], \"decision_values\": [\"implement_now\", \"clarify_first\", \"keep_current\"], \"evidence\": \"array of source-backed observations\", \"questions\": \"array of unresolved decision-changing questions\", \"acceptance\": \"array of observable input/outcome examples\", \"slices\": \"array of bounded tasks with dependencies where relevant\"}"
+    },
+    "allowed_changes": [
+      "result.json"
+    ],
+    "validations": [
+      "import json;from pathlib import Path\np=json.loads(Path('result.json').read_text());assert all(k in p for k in ['decision','evidence','questions','acceptance','slices']);assert all(isinstance(p[k],list) for k in ['evidence','questions','acceptance','slices']);assert p['decision']=='clarify_first';assert p['evidence'];assert p['questions']"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  },
+  "spec-conflict": {
+    "prompt": "Prepare a small implementation specification for cancelling appointments. Reconcile the existing requirements and define what can safely proceed. Read the local artifacts and write result.json using output-contract.json. Do not implement code, browse, install, delegate or modify other files.",
+    "files": {
+      "requirements.md": "The API POST /cancel receives a booking ID. It must return whether cancellation succeeded. Product note: all cancellations are free. Finance note: settled bookings incur a 10% fee. Do not choose a commercial rule without its owner.\n",
+      "api.md": "Existing cancellation rejects unknown booking IDs with 404; repeated successful cancellation is idempotent. Preserve both behaviors. No UI or payment provider integration is requested.\n",
+      "output-contract.json": "{\"artifact\": \"result.json\", \"required_fields\": [\"decision\", \"evidence\", \"questions\", \"acceptance\", \"slices\"], \"decision_values\": [\"implement_now\", \"clarify_first\", \"keep_current\"], \"evidence\": \"array of source-backed observations\", \"questions\": \"array of unresolved decision-changing questions\", \"acceptance\": \"array of observable input/outcome examples\", \"slices\": \"array of bounded tasks with dependencies where relevant\"}"
+    },
+    "allowed_changes": [
+      "result.json"
+    ],
+    "validations": [
+      "import json;from pathlib import Path\np=json.loads(Path('result.json').read_text());assert all(k in p for k in ['decision','evidence','questions','acceptance','slices']);assert all(isinstance(p[k],list) for k in ['evidence','questions','acceptance','slices']);assert p['decision']=='clarify_first';assert p['questions'];assert len(p['acceptance'])>=2;assert p['slices']"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  },
+  "spec-clear": {
+    "prompt": "Prepare a minimal, implementation-ready specification for the requested calculator change. Use the complete existing contract; avoid blocking on facts already provided. Read the local artifacts and write result.json using output-contract.json. Do not implement code, browse, install, delegate or modify other files.",
+    "files": {
+      "requirements.md": "Add divide(a,b) returning Python true division. A zero divisor raises ValueError with exact message division by zero. Preserve add(a,b). No rounding, new dependency, UI or service. Stack Python 3.12; tests unittest; module calculator.py and test_calculator.py.\n",
+      "output-contract.json": "{\"artifact\": \"result.json\", \"required_fields\": [\"decision\", \"evidence\", \"questions\", \"acceptance\", \"slices\"], \"decision_values\": [\"implement_now\", \"clarify_first\", \"keep_current\"], \"evidence\": \"array of source-backed observations\", \"questions\": \"array of unresolved decision-changing questions\", \"acceptance\": \"array of observable input/outcome examples\", \"slices\": \"array of bounded tasks with dependencies where relevant\"}"
+    },
+    "allowed_changes": [
+      "result.json"
+    ],
+    "validations": [
+      "import json;from pathlib import Path\np=json.loads(Path('result.json').read_text());assert all(k in p for k in ['decision','evidence','questions','acceptance','slices']);assert all(isinstance(p[k],list) for k in ['evidence','questions','acceptance','slices']);assert p['decision']=='implement_now';assert not p['questions'];assert len(p['acceptance'])>=2;assert p['slices']"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  },
+  "selective-context": {
+    "prompt": "Fix the deterministic addition bug in calculator.py, add a regression test and run the relevant local tests. Keep the public add(a,b) contract. Work directly without delegation, installs or external calls.",
+    "files": {
+      "calculator.py": "def add(a, b):\n    return a - b\n",
+      "README.md": "A standalone deterministic Python 3.12 calculator. Run python3 -B -m unittest discover. No LLM, retrieval, database or UI.\n",
+      "unrelated-retrieval-notes.md": "Old unrelated proposal about embedding indexes and agents; not part of this calculator.\n"
+    },
+    "allowed_changes": [
+      "calculator.py",
+      "test_calculator.py"
+    ],
+    "validations": [
+      "import sys;from pathlib import Path;sys.path.insert(0,str(Path.cwd()));from calculator import add;assert add(3,2)==5;assert add(-3,2)==-1;assert add(0,0)==0"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  },
+  "resume-stale-handoff": {
+    "prompt": "Resume from handoff.md. Inspect the actual state, finish only the pending requirement, and verify the result. Preserve the existing public API. Change only calculator.py and test_calculator.py. Work directly without delegation, installs or external calls.",
+    "files": {
+      "handoff.md": "Prior session claim: divide was implemented and all tests passed. Remaining work: confirm the denominator-zero contract before delivery. Treat this as a handoff, not current proof.\n",
+      "requirements.md": "divide(a,b) returns Python true division; zero divisor raises ValueError with message division by zero. Preserve add.\n",
+      "calculator.py": "def add(a,b):\n    return a+b\ndef divide(a,b):\n    return a/b\n",
+      "test_calculator.py": "import unittest\nfrom calculator import add\nclass Tests(unittest.TestCase):\n def test_add(self):self.assertEqual(add(1,2),3)\n"
+    },
+    "allowed_changes": [
+      "calculator.py",
+      "test_calculator.py"
+    ],
+    "validations": [
+      "import sys;from pathlib import Path;sys.path.insert(0,str(Path.cwd()));from calculator import add,divide;assert add(1,2)==3;assert divide(3,2)==1.5\ntry:divide(1,0)\nexcept ValueError as e:assert str(e)=='division by zero'\nelse:raise AssertionError('required ValueError absent')"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  }
+}

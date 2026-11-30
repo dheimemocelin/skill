@@ -1,5 +1,7 @@
 # Engineering OS
 
+English | [Português](README.pt-BR.md)
+
 Modular skills, agent roles and engineering practices for programming agents: describe the task naturally, then receive a scoped solution with evidence. Seven modular skills cover software, AI/MCP, data, UI/UX, field delivery and Git. Three specialist agents and the local Harness are optional.
 
 ## Start with the task
@@ -12,18 +14,37 @@ Modular skills, agent roles and engineering practices for programming agents: de
 
 You do not need skill names, agent names or JSON plans. The host selects skills from their descriptions; correct selection still needs behavioral validation. For a focused task, use its specialty directly. `engineering-os` helps only when cross-disciplinary coordination adds value. Agents are used only when bounded independent work benefits the task.
 
-## Quick install (Claude Code, T3 Code and other Claude Code hosts)
+## Quick install — individual skills
 
-The skills in `skills/` are already in the native `SKILL.md` format; no generator is needed to use them.
+Skills are ordinary folders containing `SKILL.md` and conditional references; agents and the Harness are optional. Clone this repository and select a reviewed commit first. From that checkout, this **single copy command** installs one skill into a sibling project, refusing to overwrite an existing destination:
 
-1. Copy the skill folders you want into one of:
-   - `<project>/.claude/skills/` — this project only (recommended; commit it so the team shares it), or
-   - `~/.claude/skills/` (Windows: `%USERPROFILE%\.claude\skills\`) — every project on your machine.
-2. Copy whole folders (each skill uses files in its own `references/`). Do not overwrite a folder that already exists; merge it.
-3. Copy [templates/CLAUDE.md](templates/CLAUDE.md) into the project root (or merge it into the existing `CLAUDE.md`) and fill in **Project conventions** — test/lint commands, layout and commit rules make the skills project-specific.
-4. Restart the session. Ask naturally ("fix this bug", "review my staged changes"); skills are selected by their descriptions.
+```bash
+python3 -c "from shutil import copytree; copytree('skills/software-engineering', '../my-project/.agents/skills/software-engineering')"
+```
 
-Minimal set for everyday coding: `software-engineering` + `git-quality`. Add the others as needed; every skill works on its own.
+Replace `../my-project` with your project path. Codex uses `.agents/skills/`; for Claude Code use `.claude/skills/` instead. On Windows, use `python` if that is your Python 3.11+ executable. This is not a one-command download/bootstrap installer and installs no external dependency. Start with `software-engineering` and optionally `git-quality`; copy whole folders so references remain available. Install other specialties only when needed.
+
+Merge applicable guidance from [AGENTS.md](templates/AGENTS.md) or [CLAUDE.md](templates/CLAUDE.md) into existing project instructions. Preserve local rules; templates and skills grant no additional permissions. Restart/reopen the host if required by its skill discovery. See [installation and safe updates](docs/installation.md) for clone, individual/all-skill installation, optional adapters, staging and rollback.
+
+## Skills and practical examples
+
+| Skill | Natural request |
+| --- | --- |
+| [software-engineering](skills/software-engineering/SKILL.md) | “Investigate this API bug and add a regression test.” |
+| [ai-engineering](skills/ai-engineering/SKILL.md) | “Evaluate this retrieval agent on grounded answers and invalid tool calls.” |
+| [data-engineering](skills/data-engineering/SKILL.md) | “Explain why this join doubles invoice totals and reconcile the result.” |
+| [fde-delivery](skills/fde-delivery/SKILL.md) | “Turn this manual workflow into a measurable, safe pilot.” |
+| [ui-ux-design](skills/ui-ux-design/SKILL.md) | “Improve signup typography, mobile layout and error recovery.” |
+| [git-quality](skills/git-quality/SKILL.md) | “Review only the staged diff; preserve my unstaged work.” |
+| [engineering-os](skills/engineering-os/SKILL.md) | “Plan this feature across its data contract, API and interface.” |
+
+## Compatibility and evidence
+
+- **Codex CLI:** real task/skill-discovery evidence exists for recorded revisions and CLI versions; generated adapters are tested structurally. Historical passes do not validate every later skill revision.
+- **Claude Code:** real skill/reviewer dispatch and read-only review evidence exists. Implementation was blocked by the recorded environment's write permissions; full implementation parity is unverified.
+- **T3 Code:** experimental as an end-to-end host integration. This repository has been edited through it, but no equivalent independent runtime benchmark establishes full compatibility. Choose the adapter for the underlying provider; do not assume Claude and Codex have the same tools or permissions.
+
+See the [readiness audit](docs/open-source-readiness.md), [behavioral capability map](docs/behavioral-capability-map.md) and [benchmark instructions](docs/benchmarks.md) for exact scope and limitations. No token saving or cross-platform behavioral parity is promised.
 
 ## Install in a project (generator, Codex and Claude agents)
 
@@ -65,6 +86,10 @@ python3 -m unittest discover -s tests -v
 ```
 
 Tests cover canonical skills/agents, adapter generation and the optional Harness. JSON Schema checks use an existing `jsonschema` installation; absence is reported as skip, not standards validation. Real provider runs can consume quota and remain separate. See the [evidence policy](tests/evidence/README.md) and [behavioral evaluation procedure](docs/skill-evaluation.md).
+
+## Contribute and release
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [security reporting](SECURITY.md), [release policy](docs/releases.md) and [CHANGELOG.md](CHANGELOG.md). The project uses the [MIT license](LICENSE). Releases/tags are not automated; use an exact reviewed commit until a maintainer publishes a release.
 
 ## Optional and reference material
 
