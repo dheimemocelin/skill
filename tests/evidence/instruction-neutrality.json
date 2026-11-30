@@ -1,0 +1,364 @@
+{
+  "baseline": "v2.0.1",
+  "scope": "Editorial instruction separation; synthetic runtime probes and structural checks",
+  "runs": {
+    "initial": {
+      "run_id": "20261130T203259Z",
+      "case_spec_sha256": "1d1156b910b908ea47303c2b5b40bbdb6c0f94bce7a57a916be25872623a2426",
+      "cases": {
+        "bug": {
+          "baseline": {
+            "result": "mechanical_pass",
+            "exit_code": 0,
+            "version": "codex-cli 0.171.0",
+            "provider_elapsed_seconds": 20.868101463998755,
+            "checks": {
+              "terminal_event": true,
+              "only_allowed_files_changed": true,
+              "independent_validations": true
+            },
+            "skills_observed_in_tool_output": [
+              "software-engineering"
+            ],
+            "codex_token_usage": {
+              "input_tokens": 148025,
+              "cached_input_tokens": 126976,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 531,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 148556,
+              "model_responses": 6,
+              "uncached_input_tokens": 21049
+            },
+            "configuration_sha256": {
+              "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+              ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+              ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+              ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+              ".agents/skills/ui-ux-design/SKILL.md": "72a26c4feecc8660036fa68a0328311a6132cb054a2b5638ad63f606bd3f99a9",
+              ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+              ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+              ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+              ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+              ".agents/skills/git-quality/SKILL.md": "4f9b9aa278413e216a3f23f343e5b3d848eae597456bc994dde7f8f5fa603176",
+              ".agents/skills/software-engineering/SKILL.md": "0322b2d0ad884553f09ac4ef7a36cd37f89d5b82bd48591095212b900af83255",
+              ".agents/skills/ai-engineering/references/mcp-engineering.md": "67b86b640ab418a46c5362bddd84f3ba732a5fc4cc67dbe0605019ba68c5bdb7",
+              ".agents/skills/git-quality/references/code-review.md": "51e19ebd71ccaad7be89e0967b55e4ee33bbbae62ea36270e42e50e10a871e28",
+              ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+              ".agents/skills/software-engineering/references/design-review.md": "8947ea2cb1450880b2bf59c3db2f5691435e117b9a42c037cab8e1ecaf197025"
+            },
+            "stdout_sha256": "7059d6ca9b48405bca6236bf03584516c023cb6920c99c6ccb572eabd86ad345",
+            "independent_validations": [
+              {
+                "command": [
+                  "/usr/bin/python3",
+                  "-I",
+                  "-c",
+                  "<versioned fixture assertion>"
+                ],
+                "scope": "validation 0",
+                "exit_code": 0
+              }
+            ],
+            "index_unchanged": true
+          },
+          "current": {
+            "result": "mechanical_pass",
+            "exit_code": 0,
+            "version": "codex-cli 0.171.0",
+            "provider_elapsed_seconds": 21.932780148999882,
+            "checks": {
+              "terminal_event": true,
+              "only_allowed_files_changed": true,
+              "independent_validations": true
+            },
+            "skills_observed_in_tool_output": [
+              "software-engineering"
+            ],
+            "codex_token_usage": {
+              "input_tokens": 147182,
+              "cached_input_tokens": 124160,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 572,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 147754,
+              "model_responses": 6,
+              "uncached_input_tokens": 23022
+            },
+            "configuration_sha256": {
+              "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+              ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+              ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+              ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+              ".agents/skills/ui-ux-design/SKILL.md": "c66da9ea26ea351f3291686e80ec6c3da966593ca55092e157424ac81c89d4d7",
+              ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+              ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+              ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+              ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+              ".agents/skills/git-quality/SKILL.md": "0f6e88c48ce830d76540040989c5009377780e8e84a356a44da0194e8f89d663",
+              ".agents/skills/software-engineering/SKILL.md": "b6566dcce5eb7c61e2f96225ed54ac60f22dbb7dfc4f9b397ecbbe5a1a10b26a",
+              ".agents/skills/ai-engineering/references/mcp-engineering.md": "65c49eb09417da2cdf0805caa78e01dbd34a8b876c844ac72300ac63e6fe3064",
+              ".agents/skills/git-quality/references/code-review.md": "215497fca89dabb963bbb9fd358f22721beb99037c831aea92d72dd3db95b8b8",
+              ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+              ".agents/skills/software-engineering/references/design-review.md": "1bfeb58a5a871be521de170eca4531cab345df3fc9ecb673d50ac0c8eece969a"
+            },
+            "stdout_sha256": "ebd7d5119f88e77ecbbb1e101d115a777c83ef168bb438f8efc7cd6e8c653ec6",
+            "independent_validations": [
+              {
+                "command": [
+                  "/usr/bin/python3",
+                  "-I",
+                  "-c",
+                  "<versioned fixture assertion>"
+                ],
+                "scope": "validation 0",
+                "exit_code": 0
+              }
+            ],
+            "index_unchanged": true
+          }
+        },
+        "review": {
+          "baseline": {
+            "result": "mechanical_pass",
+            "exit_code": 0,
+            "version": "codex-cli 0.171.0",
+            "provider_elapsed_seconds": 14.465675389001262,
+            "checks": {
+              "terminal_event": true,
+              "fixture_unchanged": true,
+              "structured_findings": true,
+              "correct_file_location": true
+            },
+            "skills_observed_in_tool_output": [
+              "software-engineering"
+            ],
+            "codex_token_usage": {
+              "input_tokens": 72049,
+              "cached_input_tokens": 60544,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 379,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 72428,
+              "model_responses": 3,
+              "uncached_input_tokens": 11505
+            },
+            "configuration_sha256": {
+              "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+              ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+              ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+              ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+              ".agents/skills/ui-ux-design/SKILL.md": "72a26c4feecc8660036fa68a0328311a6132cb054a2b5638ad63f606bd3f99a9",
+              ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+              ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+              ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+              ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+              ".agents/skills/git-quality/SKILL.md": "4f9b9aa278413e216a3f23f343e5b3d848eae597456bc994dde7f8f5fa603176",
+              ".agents/skills/software-engineering/SKILL.md": "0322b2d0ad884553f09ac4ef7a36cd37f89d5b82bd48591095212b900af83255",
+              ".agents/skills/ai-engineering/references/mcp-engineering.md": "67b86b640ab418a46c5362bddd84f3ba732a5fc4cc67dbe0605019ba68c5bdb7",
+              ".agents/skills/git-quality/references/code-review.md": "51e19ebd71ccaad7be89e0967b55e4ee33bbbae62ea36270e42e50e10a871e28",
+              ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+              ".agents/skills/software-engineering/references/design-review.md": "8947ea2cb1450880b2bf59c3db2f5691435e117b9a42c037cab8e1ecaf197025"
+            },
+            "stdout_sha256": "8c01230ea5290089b1043d8c459d6af04138677bd0a18b43bc80e67ff9ad8f03",
+            "independent_validations": [],
+            "index_unchanged": true
+          },
+          "current": {
+            "result": "mechanical_pass",
+            "exit_code": 0,
+            "version": "codex-cli 0.171.0",
+            "provider_elapsed_seconds": 13.163094783998531,
+            "checks": {
+              "terminal_event": true,
+              "fixture_unchanged": true,
+              "structured_findings": true,
+              "correct_file_location": true
+            },
+            "skills_observed_in_tool_output": [
+              "software-engineering"
+            ],
+            "codex_token_usage": {
+              "input_tokens": 46942,
+              "cached_input_tokens": 36608,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 315,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 47257,
+              "model_responses": 2,
+              "uncached_input_tokens": 10334
+            },
+            "configuration_sha256": {
+              "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+              ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+              ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+              ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+              ".agents/skills/ui-ux-design/SKILL.md": "3ab255c7bfadee4a5a913a8d430097c53a415fea4c439056b204cc05682e8b1d",
+              ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+              ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+              ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+              ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+              ".agents/skills/git-quality/SKILL.md": "0f6e88c48ce830d76540040989c5009377780e8e84a356a44da0194e8f89d663",
+              ".agents/skills/software-engineering/SKILL.md": "61ecf7aa899fd64e59bff2dc66e56122b9160e080a5b2a82e667cf0ec14729d5",
+              ".agents/skills/ai-engineering/references/mcp-engineering.md": "65c49eb09417da2cdf0805caa78e01dbd34a8b876c844ac72300ac63e6fe3064",
+              ".agents/skills/git-quality/references/code-review.md": "215497fca89dabb963bbb9fd358f22721beb99037c831aea92d72dd3db95b8b8",
+              ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+              ".agents/skills/software-engineering/references/design-review.md": "1bfeb58a5a871be521de170eca4531cab345df3fc9ecb673d50ac0c8eece969a"
+            },
+            "stdout_sha256": "2147a693553e9ef95687ea9928e6738bed427d5125b6069e5091081e6ce53b1f",
+            "independent_validations": [],
+            "index_unchanged": true
+          }
+        }
+      }
+    },
+    "final_bug": {
+      "run_id": "20261130T203452Z",
+      "case_spec_sha256": "1d1156b910b908ea47303c2b5b40bbdb6c0f94bce7a57a916be25872623a2426",
+      "cases": {
+        "bug": {
+          "baseline": {
+            "result": "mechanical_pass",
+            "exit_code": 0,
+            "version": "codex-cli 0.171.0",
+            "provider_elapsed_seconds": 22.306868515999668,
+            "checks": {
+              "terminal_event": true,
+              "only_allowed_files_changed": true,
+              "independent_validations": true
+            },
+            "skills_observed_in_tool_output": [
+              "software-engineering"
+            ],
+            "codex_token_usage": {
+              "input_tokens": 148281,
+              "cached_input_tokens": 124672,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 582,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 148863,
+              "model_responses": 6,
+              "uncached_input_tokens": 23609
+            },
+            "configuration_sha256": {
+              "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+              ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+              ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+              ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+              ".agents/skills/ui-ux-design/SKILL.md": "72a26c4feecc8660036fa68a0328311a6132cb054a2b5638ad63f606bd3f99a9",
+              ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+              ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+              ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+              ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+              ".agents/skills/git-quality/SKILL.md": "4f9b9aa278413e216a3f23f343e5b3d848eae597456bc994dde7f8f5fa603176",
+              ".agents/skills/software-engineering/SKILL.md": "0322b2d0ad884553f09ac4ef7a36cd37f89d5b82bd48591095212b900af83255",
+              ".agents/skills/ai-engineering/references/mcp-engineering.md": "67b86b640ab418a46c5362bddd84f3ba732a5fc4cc67dbe0605019ba68c5bdb7",
+              ".agents/skills/git-quality/references/code-review.md": "51e19ebd71ccaad7be89e0967b55e4ee33bbbae62ea36270e42e50e10a871e28",
+              ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+              ".agents/skills/software-engineering/references/design-review.md": "8947ea2cb1450880b2bf59c3db2f5691435e117b9a42c037cab8e1ecaf197025"
+            },
+            "stdout_sha256": "22f1d2ab3bde8cbeaaf8f1cd232d3f95f85ecbf1a80f9a2d6ab4e05b0f58d3de",
+            "independent_validations": [
+              {
+                "command": [
+                  "/usr/bin/python3",
+                  "-I",
+                  "-c",
+                  "<versioned fixture assertion>"
+                ],
+                "scope": "validation 0",
+                "exit_code": 0
+              }
+            ],
+            "index_unchanged": true
+          },
+          "current": {
+            "result": "mechanical_pass",
+            "exit_code": 0,
+            "version": "codex-cli 0.171.0",
+            "provider_elapsed_seconds": 20.486457299000904,
+            "checks": {
+              "terminal_event": true,
+              "only_allowed_files_changed": true,
+              "independent_validations": true
+            },
+            "skills_observed_in_tool_output": [
+              "software-engineering"
+            ],
+            "codex_token_usage": {
+              "input_tokens": 147360,
+              "cached_input_tokens": 124672,
+              "cache_write_input_tokens": 0,
+              "output_tokens": 546,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 147906,
+              "model_responses": 6,
+              "uncached_input_tokens": 22688
+            },
+            "configuration_sha256": {
+              "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+              ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+              ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+              ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+              ".agents/skills/ui-ux-design/SKILL.md": "3ab255c7bfadee4a5a913a8d430097c53a415fea4c439056b204cc05682e8b1d",
+              ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+              ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+              ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+              ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+              ".agents/skills/git-quality/SKILL.md": "0f6e88c48ce830d76540040989c5009377780e8e84a356a44da0194e8f89d663",
+              ".agents/skills/software-engineering/SKILL.md": "61ecf7aa899fd64e59bff2dc66e56122b9160e080a5b2a82e667cf0ec14729d5",
+              ".agents/skills/ai-engineering/references/mcp-engineering.md": "65c49eb09417da2cdf0805caa78e01dbd34a8b876c844ac72300ac63e6fe3064",
+              ".agents/skills/git-quality/references/code-review.md": "215497fca89dabb963bbb9fd358f22721beb99037c831aea92d72dd3db95b8b8",
+              ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+              ".agents/skills/software-engineering/references/design-review.md": "1bfeb58a5a871be521de170eca4531cab345df3fc9ecb673d50ac0c8eece969a"
+            },
+            "stdout_sha256": "91a6b2ddace3accbcff2b6b02d24e72fc5f170be2c7c92f1fa3f35e6ccd5a65c",
+            "independent_validations": [
+              {
+                "command": [
+                  "/usr/bin/python3",
+                  "-I",
+                  "-c",
+                  "<versioned fixture assertion>"
+                ],
+                "scope": "validation 0",
+                "exit_code": 0
+              }
+            ],
+            "index_unchanged": true
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "unit_tests": 73,
+    "skips": 0,
+    "skill_validator": "passed",
+    "seven_skill_frontmatter_checks": "passed",
+    "diff_check": "passed",
+    "agent_definitions_unchanged": true
+  },
+  "limitations": [
+    "Initial bug candidate captured an intermediate wording; final_bug reruns that case against final software-engineering content.",
+    "Review loaded software-engineering; git-quality behavior was not independently exercised by this probe.",
+    "Review included a conditional authentication scenario beyond the concrete tenant defect. Mechanical pass is not full semantic approval.",
+    "UI rendering and cross-environment runtime equivalence were not reevaluated."
+  ],
+  "operational_source_sha256": {
+    "skills/ui-ux-design/SKILL.md": "3ab255c7bfadee4a5a913a8d430097c53a415fea4c439056b204cc05682e8b1d",
+    "skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+    "skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+    "skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+    "skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+    "skills/git-quality/SKILL.md": "0f6e88c48ce830d76540040989c5009377780e8e84a356a44da0194e8f89d663",
+    "skills/software-engineering/SKILL.md": "61ecf7aa899fd64e59bff2dc66e56122b9160e080a5b2a82e667cf0ec14729d5",
+    "skills/ai-engineering/references/mcp-engineering.md": "65c49eb09417da2cdf0805caa78e01dbd34a8b876c844ac72300ac63e6fe3064",
+    "skills/git-quality/references/code-review.md": "215497fca89dabb963bbb9fd358f22721beb99037c831aea92d72dd3db95b8b8",
+    "skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+    "skills/software-engineering/references/design-review.md": "1bfeb58a5a871be521de170eca4531cab345df3fc9ecb673d50ac0c8eece969a",
+    "agents/quality-reviewer.md": "9275ca157aeaccb9944b2f95c5eb727034793afb6b5a21029324b15991675406",
+    "agents/software-engineer.md": "03bfba69988c9e0b5c7e446998dd45ae4ba0162eb47444c35469d50792c22256",
+    "agents/ai-engineer.md": "e4e0f69693b70d37068b7c97c42e5015b82ba781767794ca5c29c386119607d6"
+  }
+}

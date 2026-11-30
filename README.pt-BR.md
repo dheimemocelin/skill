@@ -6,7 +6,7 @@ Sete skills modulares para engenharia de software, IA/MCP, dados, UI/UX, entrega
 
 ## Instalação individual
 
-Clone a versão estável com `git clone --branch v2.0.1 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os` e execute `cd engineering-os`. A partir desse checkout, copie uma skill para seu projeto com um comando:
+Clone a versão estável com `git clone --branch v2.0.2 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os` e execute `cd engineering-os`. A partir desse checkout, copie uma skill para seu projeto com um comando:
 
 ```bash
 python3 -c "from shutil import copytree; copytree('skills/software-engineering', '../my-project/.agents/skills/software-engineering')"
@@ -40,7 +40,7 @@ Não é necessário memorizar nomes de skills. O ambiente faz a seleção; a qua
 
 **DELIVER:** informar resultado, verificações executadas e limitações. Nunca inventar testes, economia de tokens ou aprovação visual.
 
-A disciplina de engenharia inspirada em Matt Pocock e a qualidade visual inspirada no Impeccable são preservadas. Use a stack do projeto; TypeScript não é imposto a Python ou outras linguagens.
+Disciplina de engenharia e qualidade visual são princípios centrais. Use a linguagem e as ferramentas do projeto.
 
 ## Compatibilidade comprovada e limites
 
@@ -65,6 +65,6 @@ Os testes básicos não fazem chamadas pagas. Localmente, as verificações JSON
 - [Política de versões e releases](docs/releases.md), [CHANGELOG](CHANGELOG.md), [licença MIT](LICENSE) e [fontes](SOURCES.md).
 - [Harness opcional](docs/harness.md) e [evidências da avaliação](docs/harness-evolution-evaluation.md).
 
-Não há merge, deploy ou publicação automática. Instale a tag publicada v2.0.1.
+Não há merge, deploy ou publicação automática. Instale a tag publicada v2.0.2.
 
-[Quickstart examples](docs/quickstart.md) · [Release 2.0.1](docs/release-2.0.1.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
+[Quickstart examples](docs/quickstart.md) · [Release 2.0.2](docs/release-2.0.2.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
