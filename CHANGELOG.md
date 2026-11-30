@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 2.0.2 — 2026-11-30
 - Keep operational guidance independent of named inspirations and execution environments; centralize reference provenance in SOURCES.md and retain project-specific types, commands, safety and evidence requirements.
 
 ## 2.0.1 — 2026-11-30
