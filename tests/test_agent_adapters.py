@@ -5,6 +5,7 @@ import os
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 try:
@@ -104,6 +105,40 @@ class AgentAdapterLoadingTests(unittest.TestCase):
             )
             reviewer = (agent_dir / "quality-reviewer.md").read_text(encoding="utf-8")
             self.assertIn("tools: Read, Glob, Grep, Skill", reviewer)
+
+    def test_declared_read_only_is_an_effective_restriction_in_both_adapters(self) -> None:
+        import tomllib
+        mutating = {"Bash", "Write", "Edit", "MultiEdit", "NotebookEdit", "Agent", "Task"}
+        with tempfile.TemporaryDirectory() as temporary:
+            claude, codex = Path(temporary) / "claude", Path(temporary) / "codex"
+            generate("claude", claude)
+            generate("codex", codex)
+            for source in sorted((ROOT / "agents").glob("*.md")):
+                metadata, body = parse_agent(source)
+                read_only = metadata["read_only"] == "true"
+                with self.subTest(agent=source.stem):
+                    role_text = (codex / ".codex" / "agents" / f"{source.stem.replace('-', '_')}.toml").read_text(encoding="utf-8")
+                    # Codex ignores sandbox keys in role files, so none may be emitted as a false guarantee.
+                    self.assertNotIn("sandbox_mode", tomllib.loads(role_text))
+                    self.assertEqual("read_only: NOT enforced" in role_text, read_only)
+                    frontmatter = (claude / ".claude" / "agents" / source.name).read_text(encoding="utf-8").split("---", 2)[1]
+                    tools = next((line.split(":", 1)[1] for line in frontmatter.splitlines() if line.startswith("tools:")), None)
+                    if read_only:
+                        self.assertIsNotNone(tools)
+                        self.assertFalse({t.strip() for t in tools.split(",")} & mutating)
+                        # Without a command tool, the definition must not promise to run checks.
+                        self.assertNotIn("run read-only checks when useful", body)
+                        self.assertIn("supplied by the coordinator", body)
+
+    def test_smoke_runner_enforces_read_only_roles_through_the_parent_sandbox(self) -> None:
+        import run_agent_smoke_tests as smoke
+        read_only = {p.stem for p in (ROOT / "agents").glob("*.md") if parse_agent(p)[0]["read_only"] == "true"}
+        for case in smoke.CASES:
+            if case.agent in read_only:
+                with self.subTest(case=case.name), patch.object(smoke, "run", return_value=type("R", (), {"stdout": "codex 0"})()), \
+                        patch.object(smoke.shutil, "which", return_value="codex"), patch.object(smoke, "CODEX_JS", None):
+                    command, _ = smoke.provider_command("codex", ROOT, "probe", case.unchanged)
+                    self.assertEqual(command[command.index("--sandbox") + 1], "read-only")
 
     def test_only_the_three_approved_agents_are_canonical(self) -> None:
         self.assertEqual({path.stem for path in (ROOT / "agents").glob("*.md")}, EXPECTED)
