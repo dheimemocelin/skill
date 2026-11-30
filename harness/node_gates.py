@@ -43,13 +43,15 @@ def reporter_args(profile, args, report):
     return ["--test-reporter=junit", f"--test-reporter-destination={report}"] + args, None
 
 
-def report_counts(profile, report):
+def report_counts(profile, report, files=()):
     try:
         if profile == "node-test":
             total = skipped = failed = 0
             for case in ElementTree.parse(report).getroot().iter("testcase"):
                 # A file that registers no test is reported as one case named after the file.
-                if len(case) == 0 and case.get("file") and Path(case.get("file")).name == case.get("name"):
+                # Node 22 omits the `file` attribute, so compare with the files passed to the gate too.
+                names = {Path(f).name for f in files} | ({Path(case.get("file")).name} if case.get("file") else set())
+                if len(case) == 0 and Path(case.get("name") or "").name in names:
                     continue
                 total += 1
                 skipped += case.find("skipped") is not None
@@ -139,7 +141,7 @@ def evaluate_node(gate, workspace, allowed_profiles=None):
         extra, env = reporter_args(profile, command[split + len(mandatory):], report)
         command = command[:split + len(mandatory)] + extra
         evidence, _ = process(command, cwd, gate["timeout_seconds"], env={**os.environ, **env} if env else None)
-        counts = report_counts(profile, report)
+        counts = report_counts(profile, report, [a for a in args if not a.startswith("-")])
     status, reason = test_status(evidence, counts)
     result = {"status": status, "profile": profile, **evidence, "tests": counts}
     if reason:

@@ -102,6 +102,12 @@ class NodeGatesTests(unittest.TestCase):
         self.assertIsNone(report_counts("vitest", broken))
         self.assertIsNone(report_counts("node-test", self.root / "missing.xml"))
 
+    def test_node22_placeholder_without_file_attribute_is_not_a_test(self):
+        # Exact JUnit shape emitted by Node 22 for a file that registers no test.
+        report = self.root / "n22.xml"
+        report.write_text('<?xml version="1.0"?><testsuites><testcase name="empty.test.cjs" time="0.04" classname="test"/></testsuites>')
+        self.assertEqual(report_counts("node-test", report, ["empty.test.cjs"]), {"total": 0, "skipped": 0, "failed": 0})
+
     @unittest.skipUnless(shutil.which("node"), "Node unavailable")
     def test_timeout_stops_child_process(self):
         from harness.execution import process
