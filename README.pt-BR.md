@@ -6,7 +6,7 @@ Sete skills modulares para engenharia de software, IA/MCP, dados, UI/UX, entrega
 
 ## Instalação individual
 
-Clone este repositório e escolha um commit revisado. A partir desse checkout, copie uma skill para seu projeto com um comando:
+Clone a versão estável com `git clone --branch v2.0.1 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os` e execute `cd engineering-os`. A partir desse checkout, copie uma skill para seu projeto com um comando:
 
 ```bash
 python3 -c "from shutil import copytree; copytree('skills/software-engineering', '../my-project/.agents/skills/software-engineering')"

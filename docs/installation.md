@@ -1,14 +1,13 @@
 # Project-scoped installation and updates
 
-Requires Git and Python 3.11+ for the examples/generator. Use `python` instead of `python3` where appropriate. Nothing installs globally or grants permissions. Start from a reviewed source commit; no published release tag is currently available.
+Requires Git and Python 3.11+ for the examples/generator. Use `python` instead of `python3` where appropriate. Nothing installs globally or grants permissions. The stable library release is v2.0.1.
 
 ```bash
-git clone https://github.com/dheimemocelin/skill.git engineering-os
+git clone --branch v2.0.1 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os
 cd engineering-os
-git switch --detach <reviewed-commit>
 ```
 
-Replace `<reviewed-commit>` with an actual reviewed commit SHA; the placeholder is not executable. An exact commit avoids silent updates when main moves. Do not execute an unreviewed remote install script.
+The version tag pins the installation. For later updates, select another reviewed tag or commit. Do not execute an unreviewed remote install script.
 
 ## One skill, one local copy command
 
