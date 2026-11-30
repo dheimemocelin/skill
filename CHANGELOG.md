@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 2.0.2 — 2026-11-30
+- Keep operational guidance independent of named inspirations and execution environments; centralize reference provenance in SOURCES.md and retain project-specific types, commands, safety and evidence requirements.
+
 ## 2.0.1 — 2026-11-30
 - Add English/Portuguese onboarding, tested individual skill installation examples, contribution/security/release guidance, and pinned capability mapping with reproducible current-revision probes. Preserve upstream main skill/agent instructions; retain unexecuted protocols and failed semantic review observations.
 - Preserve immutable agent/skill provenance in paired evaluation, fingerprint installed project guidance, and separate provider duration from validation overhead. Add field/data fixtures and record stable controls plus rejected instruction experiments; no new skill, agent or Harness runtime behavior.

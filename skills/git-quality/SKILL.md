@@ -11,7 +11,7 @@ Keep the repository safe, reviewable and traceable. Permission is narrow: a revi
 
 Always run first: `git status`, `git branch --show-current`, `git log --oneline -5`, and `git remote -v` when pushing. Note uncommitted work that is not yours — it must survive whatever you do.
 
-Learn the repo's conventions from `CONTRIBUTING.md`, `CLAUDE.md` / `AGENTS.md`, recent commit messages and CI config. If none exist, use `type(scope): summary` (types: feat, fix, refactor, test, docs, chore), imperative, ≤ 72 characters.
+Learn the repo's conventions from contribution guidelines, project instructions, recent commit messages and CI configuration. If none exist, use `type(scope): summary` (types: feat, fix, refactor, test, docs, chore), imperative, ≤ 72 characters.
 
 ## 1. Review a change
 

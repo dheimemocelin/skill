@@ -23,5 +23,3 @@ For dependency changes, inspect manifests and lockfile deltas, direct/transitive
 ## Evidence
 
 Report actionable findings with location, failure scenario, impact, evidence and smallest useful correction. Distinguish confirmed defects, conditional concerns and style suggestions. Preserve the existing review severity and round limits. Report inspected scope, tests actually run and missing integration/security evidence. No findings is a valid outcome.
-
-These independently written procedures were informed by the selective AI Templates audit in the source repository (`docs/ai-templates-audit.md`); no upstream scripts are required.

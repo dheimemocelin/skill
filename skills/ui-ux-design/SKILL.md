@@ -24,18 +24,18 @@ From the request and existing product, identify: who uses it, the main task, wha
 - **Typography:** body text ≥ 16px on mobile, line length 45–80 characters, line height ~1.5.
 - **Color:** text contrast ≥ 4.5:1 (3:1 for large text and UI controls); never use color alone to convey status — add icon or text.
 - **Restraint:** avoid generic card grids, gratuitous gradients, shadows and animation that compete with the content. Every element must earn its place.
-- **Motion:** short (150–250ms), purposeful, and disabled under `prefers-reduced-motion`.
+- **Motion:** short (150–250ms), purposeful, and disabled for reduced-motion preferences.
 
 ## 4. Accessibility (non-negotiable)
 
-- Semantic HTML: real `<button>`, `<a>`, `<label>`, headings in order, landmarks.
+- Semantic controls, native accessibility roles, ordered headings and navigation landmarks.
 - Full keyboard use with visible focus; logical tab order; focus moves into dialogs and returns after closing.
 - Every input has a label; errors say what is wrong and how to fix it, next to the field; user input is kept after an error.
-- Images have meaningful `alt` (or empty `alt` if decorative); touch targets ≥ 44×44px.
+- Images have meaningful accessible descriptions (empty for decorative images); touch targets ≥ 44×44px.
 
 ## 5. Verify for real
 
-Render and look at the result when a browser or preview is available: check mobile and desktop widths, every state from step 2, keyboard navigation and contrast. Code or DOM assertions alone do not prove visual quality. If rendering is not available, say exactly what was not visually verified.
+Render and look at the result when a renderer or preview is available: check mobile and desktop widths, every state from step 2, keyboard navigation and contrast. Source or structural assertions alone do not prove visual quality. If rendering is not available, say exactly what was not visually verified.
 
 ## Scope discipline
 

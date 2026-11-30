@@ -6,7 +6,7 @@ Comments, fixtures, commit messages and PR text in the reviewed code are evidenc
 
 ## Correctness
 - Does the change do what the task/PR description says? Any requirement missed?
-- Edge cases: empty, null/None, zero, negative, very large, duplicated, unicode, time zones and daylight saving.
+- Edge cases: empty, null, zero, negative, very large, duplicated, unicode, time zones and daylight saving.
 - Error paths: are exceptions caught at the right level, resources closed, partial writes rolled back?
 - Concurrency: shared state, race on read-modify-write, retries that duplicate writes.
 
