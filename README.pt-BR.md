@@ -65,4 +65,6 @@ Os testes básicos não fazem chamadas pagas. Verificações JSON Schema usam `j
 - [Política de versões e releases](docs/releases.md), [CHANGELOG](CHANGELOG.md), [licença MIT](LICENSE) e [fontes](SOURCES.md).
 - [Harness opcional](docs/harness.md) e [evidências da avaliação](docs/harness-evolution-evaluation.md).
 
-Não há merge, deploy ou publicação automática. Use um commit revisado até existir uma release publicada pelo mantenedor.
+Não há merge, deploy ou publicação automática. Instale a tag publicada v2.0.1.
+
+[Quickstart examples](docs/quickstart.md) · [Release 2.0.1](docs/release-2.0.1.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)

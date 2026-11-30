@@ -1,0 +1,30 @@
+name: User feedback
+description: Share installation issues, bugs or practical experience
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: "English and Portuguese are welcome. Use synthetic examples and remove credentials, personal data and private transcripts."
+  - type: input
+    id: revision
+    attributes:
+      label: Release or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, host, provider and CLI version
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: Expected and observed behavior
+      description: Include a small synthetic reproduction and commands, when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Suggested improvement or other feedback

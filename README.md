@@ -107,3 +107,5 @@ Documentation moved to [the optional Harness guide](docs/harness.md#engineering-
 ## Engineering Harness Lite v1.1
 
 See [the v1.1 guide](docs/harness.md#engineering-harness-lite-v11). Existing Harness commands and formats are unchanged.
+
+[Quickstart examples](docs/quickstart.md) · [Release 2.0.1](docs/release-2.0.1.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)

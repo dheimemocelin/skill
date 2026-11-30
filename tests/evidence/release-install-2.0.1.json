@@ -1,0 +1,18 @@
+{
+  "source": "0fdf409ce07dc699e4e5d47563cf8d6d65324113",
+  "checks": [
+    {
+      "layout": ".agents",
+      "copy_complete": true,
+      "overwrite_refused": true,
+      "project_instructions_preserved": true
+    },
+    {
+      "layout": ".claude",
+      "copy_complete": true,
+      "overwrite_refused": true,
+      "project_instructions_preserved": true
+    }
+  ],
+  "scope": "Public clone, documented individual copy command; provider runtime not rerun."
+}
