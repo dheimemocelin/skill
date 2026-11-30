@@ -130,6 +130,10 @@ def generate(target: str, output: Path) -> list[Path]:
                 f"description = {toml_string(str(metadata['description']))}\n"
                 f"developer_instructions = {toml_string(render_instructions(metadata, body))}\n"
             )
+            if metadata["read_only"] == "true":
+                # Codex subagents inherit the parent sandbox; a role file cannot make them read-only.
+                role_text = ("# read_only: NOT enforced by this file. Run the parent session with "
+                             "`--sandbox read-only` to make this role read-only.\n") + role_text
             role_path.write_text(role_text, encoding="utf-8")
             written.append(role_path)
         skill_dir = output / ".agents" / "skills"
