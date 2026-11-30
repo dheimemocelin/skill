@@ -16,7 +16,7 @@ python3 -m unittest discover -s tests -v
 git diff --check
 ```
 
-Python 3.11+ is needed for adapter tests; CI uses Python 3.11 and 3.12 with Node 22 on Ubuntu, Windows and macOS, installs `jsonschema` for the test suite and fails if any test is skipped. Node-dependent tests require a compatible local Node installation. Locally, JSON Schema checks use `jsonschema` if present; a local skip means unverified. Do not claim full standards validation from a run that skipped it. No provider calls run in the ordinary suite. See [benchmarks](docs/benchmarks.md) before running paid calls.
+Python 3.11+ is needed for adapter tests; CI uses Python 3.11 and 3.12 with Node 22 on Ubuntu, Windows and macOS, installs `jsonschema` for the test suite and fails if no test runs, any test fails or any test is skipped. Node-dependent tests require a compatible local Node installation. Locally, JSON Schema checks use `jsonschema` if present; a local skip means unverified. Do not claim full standards validation from a run that skipped it. No provider calls run in the ordinary suite. See [benchmarks](docs/benchmarks.md) before running paid calls.
 
 ## Scope and source of truth
 

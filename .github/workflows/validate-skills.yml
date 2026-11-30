@@ -28,7 +28,7 @@ jobs:
         run: python -m pip install jsonschema==4.23.0
       - name: Validate Agent Skills
         run: python scripts/validate_skills.py
-      - name: Test adapters and Harness (no paid provider calls; any skip fails)
+      - name: Test adapters and Harness (no paid provider calls; requires tests run, success and no skips)
         shell: bash
         run: |
           python -c "
@@ -37,5 +37,7 @@ jobs:
           print(f'skipped={len(result.skipped)}')
           for test, reason in result.skipped:
               print(f'SKIPPED IN CI: {test.id()}: {reason}')
-          sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)
+          # CI contract: at least one test ran, all succeeded, none skipped.
+          print(f'tests_run={result.testsRun}')
+          sys.exit(0 if result.testsRun > 0 and result.wasSuccessful() and not result.skipped else 1)
           "
