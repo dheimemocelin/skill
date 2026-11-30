@@ -57,6 +57,7 @@ Tests cover canonical skills/agents, adapter generation and the optional Harness
 
 - [Harness Lite v1](docs/harness.md#engineering-harness-lite-v1) and [v1.1](docs/harness.md#engineering-harness-lite-v11): local explicit plans, checkpoints and opt-in gates. Not required for everyday work with a programming agent.
 - [Daily workflow and decisions](docs/daily-workflow.md) and [simplification validation](docs/simplification-validation.md): actual scope, observed behavior and limitations.
+- [Evidence-driven Harness evaluation](docs/harness-evolution-evaluation.md): pinned upstream research, stable baseline, local candidate and rejected experiments.
 - [Routing examples](examples/routing.md): specialties chosen by task, not commands users must memorize.
 - [Sources and licenses](SOURCES.md): original engineering guidance; no external framework is bundled. Repository license: [MIT](LICENSE).
 - [AI Templates audit](docs/ai-templates-audit.md), [MCP validation](docs/mcp-release-validation.md), [sandbox results](docs/sandbox-remediation-results.md): scoped historical evidence, not universal performance claims.
