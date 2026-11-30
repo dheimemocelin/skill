@@ -76,7 +76,7 @@ Select the new source commit and generate into another fresh staging directory. 
 
 **DELIVER:** state the result, checks actually run and remaining limitations. Reuse valid evidence, preserve failure/skip/exit information and stop when acceptance is established. These are operating principles, not new commands or agents.
 
-Matt Pocock-inspired engineering discipline and Impeccable-inspired visual quality remain central. Use the project's stack; TypeScript is not imposed on Python or other projects. Never expose credentials or customer data, discard unrelated changes, or merge/deploy/publish without authorization.
+Engineering discipline and visual quality are central. Use the project's language and tools. Never expose credentials or customer data, discard unrelated changes, or merge/deploy/publish without authorization.
 
 ## Validate this repository
 

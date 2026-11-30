@@ -47,3 +47,11 @@ Outputs live under ignored `.local-evidence/behavioral/` and `.local-evidence/ag
 Repeat equivalent trials before a performance claim. The current runner uses fixed baseline-then-current order and no automatic repetitions, randomization or blinding. Its single pairs/A/A controls cannot establish significance or separate order, cache, model drift and host-context effects. Record those limits rather than inventing confidence intervals or removing inconvenient runs. No generalized token, latency or quality gain has been demonstrated.
 
 For interactive discovery use the scripted multi-turn protocol in the [capability map](behavioral-capability-map.md); the single-turn runner cannot prove a decision-tree interview or human-effort reduction. Historical evidence at f586fdc must not be attributed to the newer c53ec5d skill instructions.
+
+## Historical daily-workflow evaluation
+
+This record describes the earlier simplification branch and its evaluation scope.
+
+Natural-request fixtures in examples/behavioral/daily-work-cases.json compare source baseline 06770ff with this branch. The existing evaluator installs each variant's project template and skill bodies; agents are available, not requested. Independent fixture assertions test behavior after the model run. UI assertions check only static structure and are not visual approval. A real model call uses the configured provider/model and explicit sandbox; no service is contacted by the AI-agent fixture itself.
+
+Reuse native session usage counters, including parent and child sessions when supported; missing usage is unknown. Include failed/no-op runs, cache input, output and repeat checks in observations. A single pair, fixed order and different cache hit rates cannot support a general efficiency claim. Keep task quality/security and technical measurement distinct. Native trace/bytecode-scorer limitations and any reclassification must remain visible in the report.
