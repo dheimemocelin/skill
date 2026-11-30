@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real, opt-in paired provider evaluation. No simulated provider results."""
 import argparse
+import contextlib
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -139,7 +140,7 @@ def configuration_hashes(workspace):
 def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_skills=None):
     case_dir = output / provider / variant / name
     case_dir.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(prefix='engos-behavior-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='engos-behavior-') as temporary, contextlib.ExitStack() as isolation:
         workspace = Path(temporary)
         fixture = smoke.Case(name, None, case['prompt'], case['files'], {})
         if variant == 'baseline' and not baseline_skills:
@@ -167,8 +168,9 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         reference = skill_root / case['reference'] if case.get('reference') else None
         reference_body = reference.read_text().strip() if reference and reference.exists() else None
         command, version = smoke.provider_command(provider, workspace, case['prompt'], case.get('read_only', True))
-        # Keep the existing configured provider/model. No credentials are copied.
-        created, added = smoke.add_smoke_trust_entry(workspace) if provider == 'codex' else (False, False)
+        # Codex runs with a disposable CODEX_HOME kept until session evidence is read.
+        if provider == 'codex':
+            isolation.enter_context(smoke.isolated_codex_home(workspace))
         started = datetime.now(timezone.utc).isoformat()
         provider_started = time.perf_counter()
         try:
@@ -180,9 +182,6 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
                     'provider_elapsed_seconds': time.perf_counter() - provider_started,
                     'configuration_sha256': config_hashes, 'codex_token_usage': None,
                     'usage_basis': 'unavailable'}
-        finally:
-            if provider == 'codex':
-                smoke.remove_smoke_trust_entry(workspace, created, added)
         (case_dir / 'stdout.jsonl').write_text(result.stdout)
         (case_dir / 'stderr.txt').write_text(result.stderr)
         events = smoke.event_records(provider, result.stdout)
@@ -258,8 +257,11 @@ def main():
     for provider in (['codex', 'claude'] if args.provider == 'all' else [args.provider]):
         try:
             smoke.provider_command(provider, ROOT, '', True)
-        except FileNotFoundError as exc:
+            if provider == 'codex':
+                smoke.require_codex_isolation()
+        except (FileNotFoundError, smoke.IsolationUnavailable) as exc:
             summary['providers'][provider] = {'status': 'not_run', 'reason': str(exc)}
+            print(f'{provider}: not run: {exc}', file=sys.stderr, flush=True)
             continue
         if provider != 'codex':
             summary['providers'][provider] = {'status': 'not_run', 'reason': 'This evaluator needs native output extraction for this provider; existing smoke runner supports separate Claude tests.'}

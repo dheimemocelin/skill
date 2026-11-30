@@ -8,6 +8,7 @@ No model-authored claim is accepted as evidence of agent/skill activation.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -311,43 +312,42 @@ def prepare_workspace(provider: str, case: Case, workspace: Path, *, source_root
     return snapshot(workspace), config_hashes
 
 
-def codex_config_path() -> Path:
-    return Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))) / "config.toml"
+class IsolationUnavailable(RuntimeError):
+    """Raised instead of touching the user's personal Codex configuration."""
 
 
-def add_smoke_trust_entry(workspace: Path) -> tuple[bool, bool]:
-    """Temporarily trust this synthetic project so Codex can discover custom agents."""
-    config = codex_config_path()
-    existed = config.is_file()
-    current = config.read_text(encoding="utf-8") if existed else ""
-    normalized = str(workspace.resolve()).replace("/", "\\").casefold()
-    header = f"[projects.'{normalized}']".casefold()
-    lines = current.splitlines(keepends=True)
-    if any(line.strip().casefold() == header for line in lines):
-        return not existed, False
-    if current and not current.endswith(("\n", "\r")):
-        current += "\n"
-    config.write_text(current + f"\n{header}\ntrust_level = \"trusted\"\n", encoding="utf-8")
-    return not existed, True
+def trust_config(workspace: Path) -> str:
+    keys = {str(workspace.resolve())}
+    if os.name == "nt":
+        keys.add(str(workspace.resolve()).casefold())
+    return "".join(f"[projects.{json.dumps(key)}]\ntrust_level = \"trusted\"\n\n" for key in sorted(keys))
 
 
-def remove_smoke_trust_entry(workspace: Path, config_created: bool = False, entry_added: bool = True) -> None:
-    """Remove only this synthetic fixture's temporary trust table."""
-    config = codex_config_path()
-    if not entry_added or not config.is_file():
-        return
-    normalized = str(workspace.resolve()).replace("/", "\\").casefold()
-    header = f"[projects.'{normalized}']".casefold()
-    lines = config.read_text(encoding="utf-8").splitlines(keepends=True)
-    start = next((index for index, line in enumerate(lines) if line.strip().casefold() == header), None)
-    if start is None:
-        return
-    end = next((index for index in range(start + 1, len(lines)) if lines[index].lstrip().startswith("[")), len(lines))
-    remainder = "".join(lines[:start] + lines[end:])
-    if config_created and not remainder.strip():
-        config.unlink()
-    else:
-        config.write_text(remainder, encoding="utf-8")
+def require_codex_isolation() -> None:
+    if not os.environ.get("CODEX_API_KEY"):
+        raise IsolationUnavailable("Isolated Codex evaluation requires CODEX_API_KEY in the environment; "
+                                   "the personal Codex configuration is never modified, so the run stops here.")
+
+
+@contextlib.contextmanager
+def isolated_codex_home(workspace: Path):
+    """Run Codex with a disposable CODEX_HOME that trusts only this fixture.
+
+    The user's CODEX_HOME is never read or written. Authentication comes from the
+    CODEX_API_KEY environment variable; no credential file is copied or linked.
+    """
+    require_codex_isolation()
+    previous = os.environ.get("CODEX_HOME")
+    with tempfile.TemporaryDirectory(prefix="engos-codex-home-") as home:
+        (Path(home) / "config.toml").write_text(trust_config(workspace), encoding="utf-8")
+        os.environ["CODEX_HOME"] = home
+        try:
+            yield Path(home)
+        finally:
+            if previous is None:
+                os.environ.pop("CODEX_HOME", None)
+            else:
+                os.environ["CODEX_HOME"] = previous
 
 
 def run_case(provider: str, case: Case, evidence_dir: Path, timeout: int) -> dict[str, Any]:
@@ -364,29 +364,27 @@ def run_case(provider: str, case: Case, evidence_dir: Path, timeout: int) -> dic
             native_task = case.name.replace("-", "_")
             prompt = f"Use the configured custom agent_type `{native_agent}` and task_name `{native_task}`. {prompt}"
         command, version = provider_command(provider, workspace, prompt, case.unchanged)
-        created_config, trust_entry_added = add_smoke_trust_entry(workspace) if provider == "codex" else (False, False)
-        try:
-            result = subprocess.run(command, cwd=workspace, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False)
-        except subprocess.TimeoutExpired as exc:
-            stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout or ""
-            stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr or ""
-            (case_dir / "stdout.jsonl").write_text(stdout, encoding="utf-8")
-            (case_dir / "stderr.txt").write_text(stderr, encoding="utf-8")
-            raise RuntimeError(f"{case.name}: timed out after {timeout}s") from exc
-        finally:
+        with isolated_codex_home(workspace) if provider == "codex" else contextlib.nullcontext():
+            try:
+                result = subprocess.run(command, cwd=workspace, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False)
+            except subprocess.TimeoutExpired as exc:
+                stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout or ""
+                stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr or ""
+                (case_dir / "stdout.jsonl").write_text(stdout, encoding="utf-8")
+                (case_dir / "stderr.txt").write_text(stderr, encoding="utf-8")
+                raise RuntimeError(f"{case.name}: timed out after {timeout}s") from exc
+            (case_dir / "stdout.jsonl").write_text(result.stdout, encoding="utf-8")
+            (case_dir / "stderr.txt").write_text(result.stderr, encoding="utf-8")
+            events = event_records(provider, result.stdout)
+            invoked = dispatches(provider, events)
+            skill_activated = skill_events(provider, events)
+            token_usage = None
             if provider == "codex":
-                remove_smoke_trust_entry(workspace, created_config, trust_entry_added)
-        (case_dir / "stdout.jsonl").write_text(result.stdout, encoding="utf-8")
-        (case_dir / "stderr.txt").write_text(result.stderr, encoding="utf-8")
-        events = event_records(provider, result.stdout)
-        invoked = dispatches(provider, events)
-        skill_activated = skill_events(provider, events)
-        token_usage = None
-        if provider == "codex":
-            codex_roles, codex_skills = codex_trace_evidence(result.stdout, list(ALL_SKILLS))
-            invoked.extend(codex_roles)
-            skill_activated.extend(codex_skills)
-            token_usage = codex_token_usage(result.stdout)
+                # Session files live in the disposable CODEX_HOME; read them before it is removed.
+                codex_roles, codex_skills = codex_trace_evidence(result.stdout, list(ALL_SKILLS))
+                invoked.extend(codex_roles)
+                skill_activated.extend(codex_skills)
+                token_usage = codex_token_usage(result.stdout)
         final = snapshot(workspace)
         fixture_final = {name: final.get(name) for name in case.files}
         checks = {
@@ -456,11 +454,14 @@ def main() -> int:
         provider_root.mkdir(parents=True, exist_ok=True)
         try:
             # Verify availability before launching scenarios.
+            if provider == "codex":
+                require_codex_isolation()
             probe = Path(tempfile.mkdtemp(prefix=f"engos-{provider}-probe-"))
             _, version = provider_command(provider, probe, "", False)
             shutil.rmtree(probe)
         except (FileNotFoundError, RuntimeError, subprocess.TimeoutExpired) as exc:
             summary["providers"][provider] = {"status": "not_run", "reason": str(exc)}
+            print(f"{provider}: not run: {exc}", file=sys.stderr)
             unavailable = True
             continue
         outcomes = []
