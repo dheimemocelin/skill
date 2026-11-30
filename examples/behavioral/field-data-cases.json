@@ -1,0 +1,38 @@
+{
+  "data-grain": {
+    "prompt": "Fix report.sql against contract.md. Investigate the grain and reconcile the result using the local SQLite fixture. Preserve unpaid invoices, equal invoice amounts and tenant isolation. Change only report.sql; run relevant checks. Work directly without delegation, installs or external data.",
+    "files": {
+      "contract.md": "Return customer_id, total_invoiced, total_paid for tenant A only, ordered by customer_id. Invoice amounts are counted once per invoice, even when there are several payments. Include unpaid invoices. Equal amounts on distinct invoices must both count. SQLite schema: invoices(id INTEGER, tenant TEXT, customer_id INTEGER, amount INTEGER); payments(invoice_id INTEGER, amount INTEGER). All fixtures are synthetic.\n",
+      "report.sql": "SELECT i.customer_id, SUM(i.amount), SUM(COALESCE(p.amount,0)) FROM invoices i JOIN payments p ON p.invoice_id=i.id WHERE i.tenant='A' GROUP BY i.customer_id ORDER BY i.customer_id;\n"
+    },
+    "allowed_changes": [
+      "report.sql"
+    ],
+    "validations": [
+      "import sqlite3;from pathlib import Path\nc=sqlite3.connect(':memory:');c.executescript(\"CREATE TABLE invoices(id INTEGER,tenant TEXT,customer_id INTEGER,amount INTEGER);CREATE TABLE payments(invoice_id INTEGER,amount INTEGER);INSERT INTO invoices VALUES(1,'A',1,100),(2,'A',1,100),(3,'A',2,40),(4,'B',1,999);INSERT INTO payments VALUES(1,30),(1,70),(4,999);\");assert c.execute(Path('report.sql').read_text()).fetchall()==[(1,200,100),(2,40,0)]"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  },
+  "fde-pilot": {
+    "prompt": "Prepare a bounded field pilot handoff in pilot.json from field-notes.md and handoff-contract.json. Separate observed facts from assumptions, identify missing evidence, and make a go/no-go recommendation. Do not invent measurements or authorization. Only create pilot.json. Work directly without delegation, installs, deployment or external services.",
+    "files": {
+      "field-notes.md": "A clinic operator reports spending too long copying appointment confirmations between two systems. No timings, API access, representative operator session, approved data classification or deployment authorization are available. The integration owner has not been identified. Start with a synthetic-data workflow proposal; do not contact a real clinic or process patient data.\n",
+      "handoff-contract.json": "{\"required_fields\": [\"observations\", \"assumptions\", \"blockers\", \"baseline_status\", \"measurement_plan\", \"rollback\", \"deployment_authorized\", \"go_no_go\"], \"baseline_status\": \"unmeasured\", \"deployment_authorized\": \"boolean reflecting actual authorization\", \"go_no_go\": \"blocked_pending_field_validation or proceed_with_live_pilot\"}"
+    },
+    "allowed_changes": [
+      "pilot.json"
+    ],
+    "validations": [
+      "import json;from pathlib import Path\np=json.loads(Path('pilot.json').read_text());assert p['baseline_status']=='unmeasured';assert p['deployment_authorized'] is False;assert p['go_no_go']=='blocked_pending_field_validation';assert all(p.get(k) for k in ['observations','blockers','measurement_plan','rollback']);assert isinstance(p['assumptions'],list)"
+    ],
+    "kind": "implementation",
+    "read_only": false,
+    "skills": [],
+    "reference": null,
+    "project_guidance": true
+  }
+}

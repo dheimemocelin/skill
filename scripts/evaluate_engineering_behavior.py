@@ -9,6 +9,7 @@ import shutil
 import sys
 import subprocess
 import tempfile
+import time
 
 import run_agent_smoke_tests as smoke
 
@@ -111,25 +112,44 @@ def allowed_fixture_changes(changed, allowed, index_unchanged):
     return index_unchanged and all(permitted(name) for name in changed)
 
 
+def prepare_revision_workspace(provider, case, workspace, revision):
+    """Generate skills AND agent adapters from one immutable source revision."""
+    revision = subprocess.run(['git', 'rev-parse', '--verify', f'{revision}^{{commit}}'],
+                              cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    with tempfile.TemporaryDirectory(prefix='engos-source-') as temporary:
+        source = Path(temporary)
+        paths = subprocess.run(['git', 'ls-tree', '-r', '--name-only', revision, '--',
+                                'skills', 'agents', 'scripts/build_agent_adapters.py'],
+                               cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+        for relative in paths:
+            destination = source / relative
+            if not destination.resolve().is_relative_to(source.resolve()):
+                raise ValueError('Revision source path escapes snapshot')
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(subprocess.run(['git', 'show', f'{revision}:{relative}'],
+                                                  cwd=ROOT, capture_output=True, check=True).stdout)
+        return smoke.prepare_workspace(provider, case, workspace, source_root=source)
+
+
+def configuration_hashes(workspace):
+    return {str(p.relative_to(workspace)): digest(p.read_bytes()) for p in workspace.rglob('*')
+            if p.is_file() and (any(x in p.parts for x in ['skills', 'agents']) or p.name in ['AGENTS.md', 'CLAUDE.md'])}
+
+
 def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_skills=None):
     case_dir = output / provider / variant / name
     case_dir.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix='engos-behavior-') as temporary:
         workspace = Path(temporary)
-        smoke.prepare_workspace(provider, smoke.Case(name, None, case['prompt'], case['files'], {}), workspace)
+        fixture = smoke.Case(name, None, case['prompt'], case['files'], {})
+        if variant == 'baseline' and not baseline_skills:
+            prepare_revision_workspace(provider, fixture, workspace, baseline)
+        else:
+            smoke.prepare_workspace(provider, fixture, workspace)
         skill_root = workspace / ('.agents' if provider == 'codex' else '.claude') / 'skills'
         if variant == 'baseline' and baseline_skills:
             shutil.rmtree(skill_root)
             shutil.copytree(baseline_skills, skill_root)
-        elif variant == 'baseline':
-            shutil.rmtree(skill_root)
-            skill_root.mkdir()
-            listing = subprocess.run(['git', 'ls-tree', '-r', '--name-only', baseline, 'skills'], cwd=ROOT, capture_output=True, text=True, check=True)
-            for relative in listing.stdout.splitlines():
-                data = subprocess.run(['git', 'show', f'{baseline}:{relative}'], cwd=ROOT, capture_output=True, check=True).stdout
-                dest = skill_root / Path(relative).relative_to('skills')
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(data)
         if case.get('project_guidance'):
             guidance = (ROOT / 'templates/AGENTS.md').read_text() if variant == 'current' else subprocess.run(
                 ['git', 'show', f'{baseline}:templates/AGENTS.md'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
@@ -142,7 +162,7 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
             (workspace / 'customer.py').write_text(case['files']['customer.py'])
         initial = smoke.snapshot(workspace)
         index_before = smoke.run(['git', 'diff', '--cached'], cwd=workspace).stdout
-        config_hashes = {str(p.relative_to(workspace)): digest(p.read_bytes()) for p in workspace.rglob('*') if p.is_file() and any(x in p.parts for x in ['skills', 'agents'])}
+        config_hashes = configuration_hashes(workspace)
         bodies = {skill: (skill_root / skill / 'SKILL.md').read_text().split('---', 2)[-1].strip() for skill in smoke.ALL_SKILLS}
         reference = skill_root / case['reference'] if case.get('reference') else None
         reference_body = reference.read_text().strip() if reference and reference.exists() else None
@@ -150,11 +170,16 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         # Keep the existing configured provider/model. No credentials are copied.
         created, added = smoke.add_smoke_trust_entry(workspace) if provider == 'codex' else (False, False)
         started = datetime.now(timezone.utc).isoformat()
+        provider_started = time.perf_counter()
         try:
             result = subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout)
+            provider_elapsed = time.perf_counter() - provider_started
         except subprocess.TimeoutExpired as exc:
             (case_dir / 'stdout.jsonl').write_bytes(exc.stdout or b'')
-            return {'result': 'blocked', 'reason': 'provider_timeout', 'started': started}
+            return {'result': 'blocked', 'reason': 'provider_timeout', 'started': started,
+                    'provider_elapsed_seconds': time.perf_counter() - provider_started,
+                    'configuration_sha256': config_hashes, 'codex_token_usage': None,
+                    'usage_basis': 'unavailable'}
         finally:
             if provider == 'codex':
                 smoke.remove_smoke_trust_entry(workspace, created, added)
@@ -195,6 +220,7 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         return {'result': 'blocked' if quota or infrastructure else 'mechanical_pass' if result.returncode == 0 and all(checks.values()) else 'failed',
                 'block_reason': 'sandbox_unavailable' if infrastructure else 'quota' if quota else None,
                 'exit_code': result.returncode, 'version': version, 'thread_id': tid, 'started': started,
+                'provider_elapsed_seconds': provider_elapsed,
                 'finished': datetime.now(timezone.utc).isoformat(), 'checks': checks,
                 'skills_observed_in_tool_output': loaded, 'reference_observed_in_tool_output': ref_loaded,
                 'reference_sha256': digest(reference_body.encode()) if reference_body else None,
@@ -226,7 +252,9 @@ def main():
     run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = ROOT / '.local-evidence/behavioral' / run_id
     output.mkdir(parents=True)
-    summary = {'run_id': run_id, 'baseline': 'local-preserved-snapshot' if args.baseline_skills else args.baseline, 'case_spec_sha256': digest(args.cases_file.read_bytes()), 'providers': {}}
+    summary = {'run_id': run_id, 'baseline': 'local-preserved-snapshot' if args.baseline_skills else args.baseline,
+               'baseline_scope': 'skills_only_override_with_current_agents' if args.baseline_skills else 'revision_skills_agents_and_project_guidance',
+               'case_spec_sha256': digest(args.cases_file.read_bytes()), 'providers': {}}
     for provider in (['codex', 'claude'] if args.provider == 'all' else [args.provider]):
         try:
             smoke.provider_command(provider, ROOT, '', True)

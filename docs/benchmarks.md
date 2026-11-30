@@ -1,0 +1,49 @@
+# Reproduce behavioral evaluations
+
+These are small engineering task evaluations, not a leaderboard or a claim of general skill superiority. Use synthetic data, an exact source commit and the same task fixtures. Ordinary unit tests make no paid calls; provider evaluation requires an installed authenticated CLI, explicit quota authorization and the host's normal sandbox/permissions.
+
+## Record the experiment first
+
+Record baseline/candidate SHAs, fixture SHA-256, OS, CLI and actual model/version/settings, permissions, trial order/count, acceptance criteria and forbidden side effects. Keep artifacts and raw counters locally. Do not publish credentials, host configuration dumps, customer data or private transcripts. A tool saying a skill was used is insufficient: inspect native load/dispatch evidence and installed hashes.
+
+```bash
+python3 scripts/validate_skills.py
+python3 -m unittest discover -s tests -v
+python3 scripts/evaluate_engineering_behavior.py --execute --provider codex --baseline <baseline-sha> --cases-file examples/behavioral/capability-probes.json --timeout 120
+```
+
+Replace `<baseline-sha>` with an actual reviewed commit available in local Git history; a shallow clone may need that revision fetched. Do not compare the literal placeholder. `--execute` authorizes real provider calls. The evaluator generates historical skills AND agents from the baseline revision and installs each arm's project guidance. It records configuration/fixture hashes, native token counters where available, allowed file changes and independent assertions. `--baseline-skills` instead changes only skills and retains current agents; it is not a full historical installation.
+
+## Existing scenario sets
+
+| File | Scope |
+| --- | --- |
+| `examples/behavioral/daily-work-cases.json` | Natural bug, feature, review, interface and injected-client AI tasks |
+| `examples/behavioral/field-data-cases.json` | SQL grain/reconciliation and a blocked synthetic field-pilot handoff |
+| `examples/behavioral/capability-probes.json` | Critical/domain discovery, conflicting/clear specifications, selective context and stale handoff recovery |
+| `examples/behavioral/cases.json` | Architecture/security/MCP/negative controls, some explicitly naming skills |
+| `examples/behavioral/mcp-schema-fixtures.json` | Deterministic JSON Schema/implementation contracts, exercised by unit tests |
+
+For a focused subset use repeated `--case NAME` arguments. Scenario `validations` are external assertions, not tests authored by the evaluated agent. Manually inspect correctness, missing requirements, false positives and forbidden effects: a mechanical pass is not semantic approval. The interface scenario's static checks do not establish rendering, interaction or accessibility quality.
+
+For native Claude discovery/reviewer evidence use the existing separate runner:
+
+```bash
+python3 scripts/run_agent_smoke_tests.py --provider claude --case concept --case review --timeout 120
+```
+
+The paired evaluator currently lacks equivalent Claude extraction; `--provider all` records that limitation. The smoke runner is not an interchangeable benchmark: it uses different fixtures and checks. Permission-denied implementation and unavailable providers remain blocked/unverified; do not bypass permission gates to improve scores. T3 Code end-to-end evaluation remains experimental.
+
+## Interpret results conservatively
+
+Outputs live under ignored `.local-evidence/behavioral/` and `.local-evidence/agent-smoke/`. Review summaries before sharing; they may contain response text or environment identifiers. Commit only a deliberately sanitized extract, retaining input/configuration hashes and failed trials. Independent artifacts can contain synthetic source, but still need review.
+
+- Tokens: compare native input, cached input, output and total counts with their exact coverage. They include host instructions and tool turns, not just skills. Missing counters mean unknown. Claude counters are not normalized by the paired evaluator.
+- Time: `provider_elapsed_seconds` is monotonic subprocess time; historical started/finished intervals also include postprocessing. Do not compare these as the same metric.
+- Quality: retain acceptance failures, false positives, skips, permission blocks and unexecuted work. A successful old test suite may never exercise the requested new feature.
+- Selection: exact reads/native events show observed loading/dispatch, not complete instruction compliance or causal benefit.
+- Context efficiency: count unnecessary reads and inspect task outcome; reduced Markdown length is not measured token savings.
+
+Repeat equivalent trials before a performance claim. The current runner uses fixed baseline-then-current order and no automatic repetitions, randomization or blinding. Its single pairs/A/A controls cannot establish significance or separate order, cache, model drift and host-context effects. Record those limits rather than inventing confidence intervals or removing inconvenient runs. No generalized token, latency or quality gain has been demonstrated.
+
+For interactive discovery use the scripted multi-turn protocol in the [capability map](behavioral-capability-map.md); the single-turn runner cannot prove a decision-tree interview or human-effort reduction. Historical evidence at f586fdc must not be attributed to the newer c53ec5d skill instructions.

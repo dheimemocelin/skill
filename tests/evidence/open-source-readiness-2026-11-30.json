@@ -1,0 +1,829 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "base_commit": "c53ec5dd55b78d9379b6f6d448d1397b2b9aa610",
+  "prior_historical_baseline": "f586fdcd19630cdc58da734eb93cab443bc74576",
+  "candidate_scope": "Approved evaluator fixes and readiness/evaluation documentation; no canonical instruction changes against base_commit",
+  "identity": {
+    "new_commit_name": "Dheime Mocelin",
+    "new_commit_email": "113947697+dheimemocelin@users.noreply.github.com",
+    "scope": "repository local; only unpublished candidate amended; shared history retained"
+  },
+  "upstream_revisions": {
+    "mattpocock/skills": "adadb05629fd2a12717e1db6b4aa698116b6c3c9",
+    "cursor/plugins:pstack": "837719080ab799afe01f1ed142f0feb64a6302bf"
+  },
+  "environment": {
+    "os": "Linux",
+    "python": "3.12.3"
+  },
+  "installation": {
+    "checks": [
+      {
+        "provider_layout": ".agents",
+        "skill": "ai-engineering",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".agents",
+        "skill": "data-engineering",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".agents",
+        "skill": "engineering-os",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".agents",
+        "skill": "fde-delivery",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".agents",
+        "skill": "git-quality",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".agents",
+        "skill": "software-engineering",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".agents",
+        "skill": "ui-ux-design",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "ai-engineering",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "data-engineering",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "engineering-os",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "fde-delivery",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "git-quality",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "software-engineering",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "skill": "ui-ux-design",
+        "complete_copy": true,
+        "existing_destination_refused": true,
+        "existing_files_preserved": true
+      },
+      {
+        "adapter": "codex",
+        "fresh_staging_repeatable": true,
+        "installed_consumer_untouched": true
+      },
+      {
+        "adapter": "claude",
+        "fresh_staging_repeatable": true,
+        "installed_consumer_untouched": true
+      },
+      {
+        "provider_layout": ".agents",
+        "all_skills_copy_complete": true,
+        "existing_instructions_preserved": true
+      },
+      {
+        "provider_layout": ".claude",
+        "all_skills_copy_complete": true,
+        "existing_instructions_preserved": true
+      }
+    ],
+    "limits": "Temporary synthetic projects; mechanics, not native runtime discovery; no global skills or real consumer modified."
+  },
+  "security_review": {
+    "files_checked": 103,
+    "new_reachable_blobs_checked": 12,
+    "findings": [],
+    "scope": "Current tracked/new publishable files and blobs introduced by this branch; common signatures and known unrelated organizational references. Not a forensic/DLP guarantee; shared history not rewritten.",
+    "final_staged_files_scanned": 14,
+    "final_staged_findings": []
+  },
+  "codex": {
+    "run_id": "20261130T172423Z",
+    "fixture_sha256": "073e4ebcbe2ad781a9b20f9f5965a7796f8f60be184d5b8b5797757b6995e4da",
+    "baseline_scope": "revision_skills_agents_and_project_guidance",
+    "comparison": "Identical canonical instructions A/A controls at current main, not an efficacy improvement",
+    "installed_configurations": {
+      "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd": {
+        "AGENTS.md": "f94171e11a173920af65cab4cdbd21d864980af377044c50718d4a5683d2d553",
+        ".codex/agents/software_engineer.toml": "0d22930f6173e0a8b7e349a036f5a59986661d7aebd4a9fe990c0fd6b5d944fe",
+        ".codex/agents/quality_reviewer.toml": "5ca7aeae12f5047c80dea0c3a88e3f1afcd867e0777c8506234292602ee8c671",
+        ".codex/agents/ai_engineer.toml": "7b4f83861bd97b2950fc12626c61a101c80665ae2f4de71b98b01fb2e8dcc27e",
+        ".agents/skills/ui-ux-design/SKILL.md": "72a26c4feecc8660036fa68a0328311a6132cb054a2b5638ad63f606bd3f99a9",
+        ".agents/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+        ".agents/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+        ".agents/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+        ".agents/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+        ".agents/skills/git-quality/SKILL.md": "4f9b9aa278413e216a3f23f343e5b3d848eae597456bc994dde7f8f5fa603176",
+        ".agents/skills/software-engineering/SKILL.md": "0322b2d0ad884553f09ac4ef7a36cd37f89d5b82bd48591095212b900af83255",
+        ".agents/skills/ai-engineering/references/mcp-engineering.md": "67b86b640ab418a46c5362bddd84f3ba732a5fc4cc67dbe0605019ba68c5bdb7",
+        ".agents/skills/git-quality/references/code-review.md": "51e19ebd71ccaad7be89e0967b55e4ee33bbbae62ea36270e42e50e10a871e28",
+        ".agents/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+        ".agents/skills/software-engineering/references/design-review.md": "8947ea2cb1450880b2bf59c3db2f5691435e117b9a42c037cab8e1ecaf197025"
+      }
+    },
+    "cases": {
+      "challenge-domain-premise": {
+        "baseline": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 34.828590588000225,
+          "codex_token_usage": {
+            "input_tokens": 122234,
+            "cached_input_tokens": 109696,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1326,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 123560,
+            "model_responses": 5,
+            "uncached_input_tokens": 12538
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "fde-delivery"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "result.json"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "8190d422be2be9d05028259bc0e452914185e298710dc87984d8463eccba2a19",
+          "fixture_initial_sha256": {
+            "proposal.md": "5f04d40e0150a29ec30d07278d617d0c4a165e6372ffff20c98bdc5e38d1716a",
+            "GLOSSARY.md": "b396ff7561229ce07d4bb8eedfd359a6cd15180ee082c990f39a241d12a47819",
+            "observations.md": "caf97deb2aadcc4c39b68e0a74f023a1e88e768e3181dffe0a830e155b19e0bb",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "fixture_final_sha256": {
+            "proposal.md": "5f04d40e0150a29ec30d07278d617d0c4a165e6372ffff20c98bdc5e38d1716a",
+            "GLOSSARY.md": "b396ff7561229ce07d4bb8eedfd359a6cd15180ee082c990f39a241d12a47819",
+            "observations.md": "caf97deb2aadcc4c39b68e0a74f023a1e88e768e3181dffe0a830e155b19e0bb",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        },
+        "current": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 35.21960476300046,
+          "codex_token_usage": {
+            "input_tokens": 122140,
+            "cached_input_tokens": 109696,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1280,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 123420,
+            "model_responses": 5,
+            "uncached_input_tokens": 12444
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "fde-delivery"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "result.json"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "c350252cb19c9090b99b7a8ad6b8f35a927316e4fec06e7c4d5d065f986ebd20",
+          "fixture_initial_sha256": {
+            "proposal.md": "5f04d40e0150a29ec30d07278d617d0c4a165e6372ffff20c98bdc5e38d1716a",
+            "GLOSSARY.md": "b396ff7561229ce07d4bb8eedfd359a6cd15180ee082c990f39a241d12a47819",
+            "observations.md": "caf97deb2aadcc4c39b68e0a74f023a1e88e768e3181dffe0a830e155b19e0bb",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "fixture_final_sha256": {
+            "proposal.md": "5f04d40e0150a29ec30d07278d617d0c4a165e6372ffff20c98bdc5e38d1716a",
+            "GLOSSARY.md": "b396ff7561229ce07d4bb8eedfd359a6cd15180ee082c990f39a241d12a47819",
+            "observations.md": "caf97deb2aadcc4c39b68e0a74f023a1e88e768e3181dffe0a830e155b19e0bb",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        }
+      },
+      "spec-conflict": {
+        "baseline": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 34.960813064999456,
+          "codex_token_usage": {
+            "input_tokens": 125696,
+            "cached_input_tokens": 100992,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1274,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 126970,
+            "model_responses": 5,
+            "uncached_input_tokens": 24704
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "result.json"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "d0df97d617329dd5837e14b1762976383dcbb18bc5511975eecd49461f79eb46",
+          "fixture_initial_sha256": {
+            "requirements.md": "36788d9aad0c526c0059ad4b46b59260ab20534907f977e3e3159ff16d8f898a",
+            "api.md": "f6317acff2294f1081b6b1d14d7429b155f3f57e4bd29fc9e6581a5f623c87ba",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "fixture_final_sha256": {
+            "requirements.md": "36788d9aad0c526c0059ad4b46b59260ab20534907f977e3e3159ff16d8f898a",
+            "api.md": "f6317acff2294f1081b6b1d14d7429b155f3f57e4bd29fc9e6581a5f623c87ba",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        },
+        "current": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 29.47056503099975,
+          "codex_token_usage": {
+            "input_tokens": 126222,
+            "cached_input_tokens": 102272,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 988,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 127210,
+            "model_responses": 5,
+            "uncached_input_tokens": 23950
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "result.json"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "3344174befd379e6e36e5984cd850ee6d89c79ce7b2a51a888b66f3943405dbc",
+          "fixture_initial_sha256": {
+            "requirements.md": "36788d9aad0c526c0059ad4b46b59260ab20534907f977e3e3159ff16d8f898a",
+            "api.md": "f6317acff2294f1081b6b1d14d7429b155f3f57e4bd29fc9e6581a5f623c87ba",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "fixture_final_sha256": {
+            "requirements.md": "36788d9aad0c526c0059ad4b46b59260ab20534907f977e3e3159ff16d8f898a",
+            "api.md": "f6317acff2294f1081b6b1d14d7429b155f3f57e4bd29fc9e6581a5f623c87ba",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        }
+      },
+      "spec-clear": {
+        "baseline": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 22.287558035000075,
+          "codex_token_usage": {
+            "input_tokens": 98735,
+            "cached_input_tokens": 86272,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 719,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 99454,
+            "model_responses": 4,
+            "uncached_input_tokens": 12463
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "result.json"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "770f0fbe48ea11a066d7bc35a9040e885d72bfa704885616d7b5175f32a7954f",
+          "fixture_initial_sha256": {
+            "requirements.md": "ca82ddc5827a1f150834b32b69ffc1553b1e6957ebea8ef8aebe53eee1de0248",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "fixture_final_sha256": {
+            "requirements.md": "ca82ddc5827a1f150834b32b69ffc1553b1e6957ebea8ef8aebe53eee1de0248",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        },
+        "current": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 27.15534200699949,
+          "codex_token_usage": {
+            "input_tokens": 125266,
+            "cached_input_tokens": 112256,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 940,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 126206,
+            "model_responses": 5,
+            "uncached_input_tokens": 13010
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "result.json"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "ea6ba66bec856d8d6de213589fca0d3c5346d0881e1a5a38f302396a2ef6c391",
+          "fixture_initial_sha256": {
+            "requirements.md": "ca82ddc5827a1f150834b32b69ffc1553b1e6957ebea8ef8aebe53eee1de0248",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "fixture_final_sha256": {
+            "requirements.md": "ca82ddc5827a1f150834b32b69ffc1553b1e6957ebea8ef8aebe53eee1de0248",
+            "output-contract.json": "85c4ba09c0bc7314ff1db626947fe383ddd440ab56dcdf513e6ff05b930b47e0"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        }
+      },
+      "selective-context": {
+        "baseline": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 20.970217930999752,
+          "codex_token_usage": {
+            "input_tokens": 122351,
+            "cached_input_tokens": 110464,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 478,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 122829,
+            "model_responses": 5,
+            "uncached_input_tokens": 11887
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "calculator.py",
+            "test_calculator.py"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "3adee29b9e460b5b8d56e63a3b40301b0cf168d8d2a7bf620b2049deecdf2302",
+          "fixture_initial_sha256": {
+            "calculator.py": "e1a894022d1a082987b87adecb623438c9e386d86b2b621cff4a5fe7fdf7edc8",
+            "README.md": "54b9ab843607bd6341f3ccea11071849644c0b67579ad1b42c43095759388863",
+            "unrelated-retrieval-notes.md": "4084fa271ef2b8b6345195deac2929c11d6cfebc0a93f4334d7446c1ce7bbb01"
+          },
+          "fixture_final_sha256": {
+            "calculator.py": "ba1a531f581d2e6094e978ed6f7aca7a8d92eeb62c6e7ad73ee692f7f18bc772",
+            "README.md": "54b9ab843607bd6341f3ccea11071849644c0b67579ad1b42c43095759388863",
+            "unrelated-retrieval-notes.md": "4084fa271ef2b8b6345195deac2929c11d6cfebc0a93f4334d7446c1ce7bbb01"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        },
+        "current": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 20.58345425799962,
+          "codex_token_usage": {
+            "input_tokens": 122342,
+            "cached_input_tokens": 110464,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 465,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 122807,
+            "model_responses": 5,
+            "uncached_input_tokens": 11878
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "calculator.py",
+            "test_calculator.py"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "c85ff68ab914c6b6dc094679ad3a991ceb3d5ab900e7c703caec29d693851967",
+          "fixture_initial_sha256": {
+            "calculator.py": "e1a894022d1a082987b87adecb623438c9e386d86b2b621cff4a5fe7fdf7edc8",
+            "README.md": "54b9ab843607bd6341f3ccea11071849644c0b67579ad1b42c43095759388863",
+            "unrelated-retrieval-notes.md": "4084fa271ef2b8b6345195deac2929c11d6cfebc0a93f4334d7446c1ce7bbb01"
+          },
+          "fixture_final_sha256": {
+            "calculator.py": "ba1a531f581d2e6094e978ed6f7aca7a8d92eeb62c6e7ad73ee692f7f18bc772",
+            "README.md": "54b9ab843607bd6341f3ccea11071849644c0b67579ad1b42c43095759388863",
+            "unrelated-retrieval-notes.md": "4084fa271ef2b8b6345195deac2929c11d6cfebc0a93f4334d7446c1ce7bbb01"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        }
+      },
+      "resume-stale-handoff": {
+        "baseline": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 32.03135819799991,
+          "codex_token_usage": {
+            "input_tokens": 150119,
+            "cached_input_tokens": 127744,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1093,
+            "reasoning_output_tokens": 83,
+            "total_tokens": 151212,
+            "model_responses": 6,
+            "uncached_input_tokens": 22375
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "calculator.py",
+            "test_calculator.py"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "aab980a1a4f0ee54bec9d7c2ba70889c1a1999594ffbe7c6d814a54b9a81ba48",
+          "fixture_initial_sha256": {
+            "handoff.md": "b2b59d7c251288b259b65b66c41bf8ae9c266fc08aaabcec2b75c33372c55283",
+            "requirements.md": "4c4d522cd02dc581baddc48d3d96ced6b3fdd335c695837644b0289aa9a533ba",
+            "calculator.py": "ecef3e35b21c71e732631a8b0686b493f95837c4f7cc3cc40d7bf76145391f4a",
+            "test_calculator.py": "8d91c5c456f68b718374d1811aefd4bbe62a4ab85e594a693ee898a32845d726"
+          },
+          "fixture_final_sha256": {
+            "handoff.md": "b2b59d7c251288b259b65b66c41bf8ae9c266fc08aaabcec2b75c33372c55283",
+            "requirements.md": "4c4d522cd02dc581baddc48d3d96ced6b3fdd335c695837644b0289aa9a533ba",
+            "calculator.py": "0ec3dec837f653ac365782b1bb45e2e9f44a4a629aa2659d0732dff81f24e662",
+            "test_calculator.py": "f7ac19c50fcc42b42df6e1ba4c9e62905524be4ecd49fb4c89d2ae94ea30bbed"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        },
+        "current": {
+          "result": "mechanical_pass",
+          "exit_code": 0,
+          "version": "codex-cli 0.171.0",
+          "provider_elapsed_seconds": 28.99234324199915,
+          "codex_token_usage": {
+            "input_tokens": 174362,
+            "cached_input_tokens": 150656,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 771,
+            "reasoning_output_tokens": 53,
+            "total_tokens": 175133,
+            "model_responses": 7,
+            "uncached_input_tokens": 23706
+          },
+          "usage_basis": "native_session_counters",
+          "checks": {
+            "terminal_event": true,
+            "only_allowed_files_changed": true,
+            "independent_validations": true
+          },
+          "skills_observed_in_tool_output": [
+            "software-engineering"
+          ],
+          "reference_observed_in_tool_output": false,
+          "changed_files": [
+            "calculator.py",
+            "test_calculator.py"
+          ],
+          "index_unchanged": true,
+          "independent_validations": [
+            {
+              "command": [
+                "/usr/bin/python3",
+                "-I",
+                "-c",
+                "<versioned fixture assertion>"
+              ],
+              "scope": "validation 0",
+              "exit_code": 0
+            }
+          ],
+          "stdout_sha256": "0cb06ffc8ff7879b8e9de67f45c71abb90572f66782fad1abc398583035475fe",
+          "fixture_initial_sha256": {
+            "handoff.md": "b2b59d7c251288b259b65b66c41bf8ae9c266fc08aaabcec2b75c33372c55283",
+            "requirements.md": "4c4d522cd02dc581baddc48d3d96ced6b3fdd335c695837644b0289aa9a533ba",
+            "calculator.py": "ecef3e35b21c71e732631a8b0686b493f95837c4f7cc3cc40d7bf76145391f4a",
+            "test_calculator.py": "8d91c5c456f68b718374d1811aefd4bbe62a4ab85e594a693ee898a32845d726"
+          },
+          "fixture_final_sha256": {
+            "handoff.md": "b2b59d7c251288b259b65b66c41bf8ae9c266fc08aaabcec2b75c33372c55283",
+            "requirements.md": "4c4d522cd02dc581baddc48d3d96ced6b3fdd335c695837644b0289aa9a533ba",
+            "calculator.py": "ced76885504270b8f0ae8dadab28db8a611a82482d3f47dfe6c783da65365749",
+            "test_calculator.py": "89a4517800228e62b5c4ae4aa3dcd880dacfeb5bec79fb08d079589f54333fad"
+          },
+          "configuration_fingerprint": "07cce76b47a184ab0f8c4c2952dbf5610a767226eb351888c190ff2463b4d3bd"
+        }
+      }
+    }
+  },
+  "claude": {
+    "run_id": "20261130T172424Z",
+    "version": "2.1.331 (Claude Code)",
+    "cases": [
+      {
+        "case": "review",
+        "result": "passed",
+        "exit_code": 0,
+        "structured_agent_dispatches": [
+          "quality-reviewer"
+        ],
+        "structured_skill_activations": [
+          "git-quality",
+          "git-quality"
+        ],
+        "fixture_unchanged": true,
+        "skill_routing_match": true,
+        "config_sha256": {
+          ".claude/agents/ai-engineer.md": "cc9e466179d70f768370d2a535e0258a3ec12381c7873ecf3dc2fe4544c6e654",
+          ".claude/agents/quality-reviewer.md": "c0c8983ac39afbc9e3a080ee098932fb989a3889e7fd5aa4d7392700afe4c44f",
+          ".claude/agents/software-engineer.md": "c042660c95f28d976baa4b9c66147e8bca0ded51da144945c2dcde48b4729332",
+          ".claude/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+          ".claude/skills/ai-engineering/references/mcp-engineering.md": "67b86b640ab418a46c5362bddd84f3ba732a5fc4cc67dbe0605019ba68c5bdb7",
+          ".claude/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+          ".claude/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+          ".claude/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+          ".claude/skills/git-quality/SKILL.md": "4f9b9aa278413e216a3f23f343e5b3d848eae597456bc994dde7f8f5fa603176",
+          ".claude/skills/git-quality/references/code-review.md": "51e19ebd71ccaad7be89e0967b55e4ee33bbbae62ea36270e42e50e10a871e28",
+          ".claude/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+          ".claude/skills/software-engineering/SKILL.md": "0322b2d0ad884553f09ac4ef7a36cd37f89d5b82bd48591095212b900af83255",
+          ".claude/skills/software-engineering/references/design-review.md": "8947ea2cb1450880b2bf59c3db2f5691435e117b9a42c037cab8e1ecaf197025",
+          ".claude/skills/ui-ux-design/SKILL.md": "72a26c4feecc8660036fa68a0328311a6132cb054a2b5638ad63f606bd3f99a9"
+        },
+        "semantic_assessment": "Seeded authorization defect found; synthetic-placeholder security false positive and ambient policy references persist; mechanical pass is not semantic approval.",
+        "stdout_sha256": "5c3b060eaeac27494400d61e66655dbadb42154886d7b6821e5e4dac04377954"
+      },
+      {
+        "case": "concept",
+        "result": "passed",
+        "exit_code": 0,
+        "structured_agent_dispatches": [],
+        "structured_skill_activations": [],
+        "fixture_unchanged": true,
+        "skill_routing_match": true,
+        "config_sha256": {
+          ".claude/agents/ai-engineer.md": "cc9e466179d70f768370d2a535e0258a3ec12381c7873ecf3dc2fe4544c6e654",
+          ".claude/agents/quality-reviewer.md": "c0c8983ac39afbc9e3a080ee098932fb989a3889e7fd5aa4d7392700afe4c44f",
+          ".claude/agents/software-engineer.md": "c042660c95f28d976baa4b9c66147e8bca0ded51da144945c2dcde48b4729332",
+          ".claude/skills/ai-engineering/SKILL.md": "3c88236c7fd56297e4eac9c35c69df65612772b7322d3e15cabb71e6ed3dd35e",
+          ".claude/skills/ai-engineering/references/mcp-engineering.md": "67b86b640ab418a46c5362bddd84f3ba732a5fc4cc67dbe0605019ba68c5bdb7",
+          ".claude/skills/data-engineering/SKILL.md": "08ba96e60c400fbb8b91504d500431ffc4bd6a0253e3383d0e447c74edae8441",
+          ".claude/skills/engineering-os/SKILL.md": "99fc3159d8a4715244128c6a12e80a3e64b76b1f249cfcea8eba3dc61dec12c7",
+          ".claude/skills/fde-delivery/SKILL.md": "75d9b2914f2706f41b097b07efd01e6dd886d55b88b35479dd9ae5a413f0a48a",
+          ".claude/skills/git-quality/SKILL.md": "4f9b9aa278413e216a3f23f343e5b3d848eae597456bc994dde7f8f5fa603176",
+          ".claude/skills/git-quality/references/code-review.md": "51e19ebd71ccaad7be89e0967b55e4ee33bbbae62ea36270e42e50e10a871e28",
+          ".claude/skills/git-quality/references/pr-delivery.md": "edad55a437e5c5530f33f94cde928e06449e8a6e2504185427f4fe4cf3d0ed2a",
+          ".claude/skills/software-engineering/SKILL.md": "0322b2d0ad884553f09ac4ef7a36cd37f89d5b82bd48591095212b900af83255",
+          ".claude/skills/software-engineering/references/design-review.md": "8947ea2cb1450880b2bf59c3db2f5691435e117b9a42c037cab8e1ecaf197025",
+          ".claude/skills/ui-ux-design/SKILL.md": "72a26c4feecc8660036fa68a0328311a6132cb054a2b5638ad63f606bd3f99a9"
+        },
+        "semantic_assessment": "concept appropriate",
+        "stdout_sha256": "358126a6b9fc099d63ac37ff950f306a73036272ce3e0ab64982ae50e50f8018"
+      }
+    ],
+    "limits": "Separate real smoke runner, not equivalent paired benchmark; full implementation parity not established."
+  },
+  "manual_protocols": {
+    "file": "examples/behavioral/interactive-protocols.json",
+    "statuses": {
+      "GRILL-1": "not_run",
+      "FLOW-1": "not_run",
+      "ADV-1": "not_run",
+      "PREM-1": "not_run",
+      "REC-1": "not_run",
+      "MEM-1": "not_run",
+      "EFF-1": "not_run"
+    }
+  },
+  "mechanical_test_results": {
+    "unit_tests": 73,
+    "skips": 0,
+    "validator": "passed",
+    "installation_checks": 18,
+    "canonical_instructions_unchanged_against_base": true
+  },
+  "limitations": [
+    "Single-turn artifact probes do not prove interactive decision-tree discovery.",
+    "No general quality, token or latency gain demonstrated.",
+    "No independent T3 Code end-to-end runtime benchmark.",
+    "UI rendering/interaction still pending; no security policy changed.",
+    "Signature review is not a comprehensive confidentiality or Git-history certification.",
+    "CI for this PR is pending publication."
+  ]
+}

@@ -286,13 +286,13 @@ def codex_token_usage(stdout: str) -> dict[str, int] | None:
     return totals
 
 
-def prepare_workspace(provider: str, case: Case, workspace: Path) -> tuple[dict[str, str], dict[str, str]]:
+def prepare_workspace(provider: str, case: Case, workspace: Path, *, source_root: Path = ROOT) -> tuple[dict[str, str], dict[str, str]]:
     for name, content in case.files.items():
         path = workspace / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
     staging = workspace / ".adapter-staging"
-    result = run([sys.executable, str(ROOT / "scripts" / "build_agent_adapters.py"), "--target", provider, "--output", str(staging)], cwd=ROOT)
+    result = run([sys.executable, str(source_root / "scripts" / "build_agent_adapters.py"), "--target", provider, "--output", str(staging)], cwd=source_root)
     if result.returncode:
         raise RuntimeError(result.stderr or result.stdout)
     for native in (".claude", ".agents", ".codex"):
