@@ -29,8 +29,6 @@ Use synthetic resources and a fake service before live integration. Check:
 
 Run client/server interoperability with the actual supported environments when available. Keep SDK/unit tests separate from model tool-selection evaluations. A schema test does not prove the model selects the correct tool. Report version, transport, checked cases and untested clients. Do not launch a server, install an inspector, or use live credentials merely to read this reference.
 
-Origin: independently written guidance informed by MCP Builder, as recorded in the AI Templates audit in the source repository (`docs/ai-templates-audit.md`). No upstream evaluator or provider dependency is bundled.
-
-Official references consulted: [MCP tools specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) and [MCP security best practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices). These explain schemas, untrusted annotations and token boundaries; confirm applicability to the negotiated version rather than assuming it.
+Protocol references: [MCP tools specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) and [MCP security best practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices). Confirm applicability to the negotiated protocol version.
 
 JSON Schema reference: [Object properties and required](https://json-schema.org/understanding-json-schema/reference/object).

@@ -40,7 +40,7 @@ Não é necessário memorizar nomes de skills. O ambiente faz a seleção; a qua
 
 **DELIVER:** informar resultado, verificações executadas e limitações. Nunca inventar testes, economia de tokens ou aprovação visual.
 
-A disciplina de engenharia inspirada em Matt Pocock e a qualidade visual inspirada no Impeccable são preservadas. Use a stack do projeto; TypeScript não é imposto a Python ou outras linguagens.
+Disciplina de engenharia e qualidade visual são princípios centrais. Use a linguagem e as ferramentas do projeto.
 
 ## Compatibilidade comprovada e limites
 

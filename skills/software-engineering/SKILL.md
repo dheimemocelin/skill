@@ -9,7 +9,7 @@ Turn a code request into the smallest correct change, proven by checks that actu
 
 ## 0. Learn the project before touching it
 
-Read, in this order, only what exists: `CLAUDE.md` / `AGENTS.md`, the README, the manifest (`package.json`, `pyproject.toml`, `go.mod`, `*.csproj`, `pom.xml`), CI config (`.github/workflows/`, `.gitlab-ci.yml`) and lint/format config. From them, record:
+Read existing project instructions, then the README, dependency/build manifests, CI configuration and lint/format settings. From them, record:
 
 - the test, lint, typecheck and build commands (use these; never invent new ones);
 - language version, frameworks and the folder layout for code and tests;
@@ -36,17 +36,13 @@ Project rules override this skill whenever they conflict.
 ## 3. Build rules
 
 - Follow the existing architecture and patterns; copy the style of the nearest similar code.
-- Validate input at boundaries; make types explicit at public interfaces (TypeScript types, Python type hints, etc. — the project's own idiom).
+- Validate input at boundaries; make types and contracts explicit at public interfaces using the project's language and conventions.
 - APIs: check validation, authorization on the server, error format, idempotency for retried writes, timeouts, pagination and backwards compatibility.
 - Migrations: reversible when possible; never drop or rewrite data without explicit approval.
 - No new dependency, framework or abstraction unless the task needs it; say why when you add one.
 - **Secrets and personal data:** never hardcode credentials, tokens or connection strings — read them from environment variables or the project's secret store, and use placeholders like `<API_KEY>` in examples. Never put real personal data (names with documents, emails, phone numbers, salaries, health data) in code, fixtures, logs or test names; use synthetic data. If a secret appears in the code or chat, do not repeat it; tell the user to rotate it.
 
-### Example — good vs weak bug fix
-
-Weak: "Changed `total = price * qty` to `total = round(price * qty, 2)`. Should work now."
-
-Good: "Repro: `pytest tests/test_cart.py::test_total_with_discount` failed with `0.30000000000000004 != 0.3`. Cause: float arithmetic in `cart.py:42`. Fix: use `Decimal` for money in `Cart.total`. Added the failing case as a regression test; `pytest tests/test_cart.py` → 18 passed. Not run: full suite (needs DB)."
+For a bug fix, report the failing reproduction, cause, correction and passing regression command. Distinguish focused checks from suites blocked by unavailable dependencies.
 
 ## 4. Review and deliver
 
