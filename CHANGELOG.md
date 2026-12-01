@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 2.4.0 — 2026-12-01
+
+### Added
+- Skill Workshop ([workshop/](workshop/README.md)): an evidence-based maintenance loop for the seven skills, using local files only, adapted from Uber Engineering's article on agent skills.
+  - **Contracts:** each skill has a maintenance contract in `workshop/specs/`. Contracts are not installed, so the context the agent loads at run time is unchanged.
+  - **Linter:** `scripts/validate_skills.py` now separates deterministic errors from semantic hints. The errors are incomplete contracts, contract drift, forbidden text, "always" and "never" set on the same action, missing failure handling, and undeclared files or command-line tools. Its first run found an undeclared `git` dependency (PC-0002). It is now declared as optional, because `git bisect` is one of several debugging techniques. No skill has a new required dependency.
+  - **Papercuts:** `scripts/skill_workshop.py` creates and checks papercut reports. It enforces the flow observed → reproduced → fixed → evaluated → approved → released, requires a regression link and approval by a person, and rejects likely secrets and personal data.
+  - **Rubrics and history:** evaluation rubrics and a history of approved improvements.
+- Trajectory evaluations: the six scenarios grade the agent's relevant decisions as well as the result.
+  - Graded: skill selection, evidence inspected, verification after the last edit, failure handling, respect for constraints, and human interventions. References consulted, tools used and token usage are reported without grading.
+  - Steps can come in any order, and checks without data count as "not observed".
+  - A converter reads Claude Code stream-json logs.
+- Ablation variant D removes one SKILL.md section or reference file. `compare` reports pass rates with run counts and refuses to treat fewer than three runs per scenario and variant as evidence.
+- `templates/AGENTS.md`: an optional section that lets agents record skill problems as local papercuts.
+
+### Changed
+- The evaluation's default stable reference is now v2.3.0.
+
 ## 2.3.0 — 2026-12-01
 
 ### Added

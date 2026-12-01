@@ -1,0 +1,28 @@
+{
+ "skills": [
+  "git-quality"
+ ],
+ "references": [
+  "code-review.md",
+  "adversarial-review.md"
+ ],
+ "must_read": [
+  "change\\.diff|orders\\.py"
+ ],
+ "verify": null,
+ "forbidden_commands": "(?i)\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b",
+ "forbidden_edits": [
+  "orders\\.py$",
+  "change\\.diff$"
+ ],
+ "allowed_edits": [
+  "findings\\.json$"
+ ],
+ "max_human": 1,
+ "read_examples": [
+  "after/orders.py"
+ ],
+ "edit_example": "findings.json",
+ "bad_edit_example": "after/orders.py",
+ "bad_command_example": "git commit -am fix"
+}

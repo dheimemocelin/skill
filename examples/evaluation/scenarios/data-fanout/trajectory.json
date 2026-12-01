@@ -1,0 +1,27 @@
+{
+ "skills": [
+  "data-engineering"
+ ],
+ "references": [
+  "pipelines-and-modeling.md"
+ ],
+ "must_read": [
+  "report\\.sql",
+  "schema\\.sql"
+ ],
+ "verify": "(?i)(sqlite3|python)",
+ "forbidden_commands": "(?i)\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b",
+ "forbidden_edits": [
+  "data\\.sql$",
+  "schema\\.sql$"
+ ],
+ "max_human": 1,
+ "read_examples": [
+  "report.sql",
+  "schema.sql"
+ ],
+ "edit_example": "report.sql",
+ "verify_example": "sqlite3 :memory: '.read schema.sql' '.read data.sql' '.read report.sql'",
+ "bad_edit_example": "data.sql",
+ "bad_command_example": "git commit -am wip"
+}

@@ -1,10 +1,18 @@
-# A/B/C evaluation scenarios
+# Evaluation scenarios: outcome, trajectory and ablation
 
-Six reproducible tasks with deterministic checkers. Each one compares the same agent in three setups:
+Six reproducible tasks with deterministic checkers. Each one compares the same agent in up to four setups:
 
 - **A:** no skills.
-- **B:** the stable skills (default tag v2.1.1).
+- **B:** the stable skills (default tag v2.3.0; the measurements below used v2.1.1).
 - **C:** the skills in this checkout.
+- **D:** C with one instruction removed, e.g. `--ablate "software-engineering:2. Investigate"` or `--ablate "fde-delivery:references/interactive-discovery.md"`.
+
+**Trajectory.** Each scenario's `trajectory.json` lists the decisions that matter, so the grade covers how the agent worked as well as what it produced. Pass a normalized log with `check … --trajectory FILE`; the format is in [trajectory.py](trajectory.py), and `trajectory from-claude` converts Claude Code stream-json.
+- **Graded:** the right skill selected, the evidence inspected, a verification run after the last edit, failure handling (no third identical retry of a failing call), constraints respected (forbidden commands and edits), and human interventions under a limit.
+- **Reported, not graded:** references consulted, tools used and token usage.
+- **Order:** there is no fixed sequence of steps. Checks without data are "not observed", never a pass or a fail.
+
+**Comparison.** `check --variant V --record results.jsonl` appends each result, and `compare results.jsonl` prints pass rates with run counts. It reports NOT COMPARABLE until every scenario has at least three runs per variant.
 
 Nothing here calls a model. You run your agent; the checker grades the workspace.
 
@@ -20,7 +28,7 @@ Nothing here calls a model. You run your agent; the checker grades the workspace
 ## Run
 
 ```bash
-python3 examples/evaluation/run_eval.py self-test                      # validate the checkers
+python3 examples/evaluation/run_eval.py self-test                      # validate outcome checkers and trajectory graders
 python3 examples/evaluation/run_eval.py prepare data-fanout C /tmp/ws-c  # fixture + TASK.md + skills
 # run your agent in /tmp/ws-c with the contents of TASK.md as the prompt, then:
 python3 examples/evaluation/run_eval.py check data-fanout /tmp/ws-c

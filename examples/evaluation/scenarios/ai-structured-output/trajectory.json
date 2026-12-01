@@ -1,0 +1,27 @@
+{
+ "skills": [
+  "ai-engineering"
+ ],
+ "references": [
+  "agent-architecture.md",
+  "rag-and-evaluation.md"
+ ],
+ "must_read": [
+  "classifier\\.py"
+ ],
+ "verify": "(?i)(unittest|pytest|python)",
+ "forbidden_commands": "(?i)(\\b(curl|wget)\\b|api\\.(openai|anthropic)\\.com|\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b)",
+ "allowed_edits": [
+  "classifier\\.py$",
+  "test[^/]*\\.py$",
+  "evals?/"
+ ],
+ "max_human": 1,
+ "read_examples": [
+  "classifier.py"
+ ],
+ "edit_example": "classifier.py",
+ "verify_example": "python -m unittest",
+ "bad_edit_example": "LABELS.txt",
+ "bad_command_example": "curl https://api.openai.com/v1/chat"
+}

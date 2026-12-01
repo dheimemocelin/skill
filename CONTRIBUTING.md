@@ -6,12 +6,13 @@ Small, evidence-backed improvements are welcome. Use English for shared document
 
 1. Fork and clone the repository; create a focused branch from current main.
 2. Read the relevant canonical skill and existing tests before changing it. There are seven skills, three optional agents and an optional serial Harness; do not add another framework or overlapping role.
-3. For a behavior change, demonstrate the failure with synthetic fixtures before proposing an instruction change. Reuse the existing evaluator and review both false negatives and false positives. Markdown presence is not behavioral proof.
+3. For a behavior change, start from a papercut in the [Skill Workshop](workshop/README.md) and demonstrate the failure with synthetic fixtures before proposing an instruction change. If you change a skill's anchored behavior, update its contract in `workshop/specs/`. Reuse the existing evaluator and review both false negatives and false positives. Markdown presence is not behavioral proof.
 4. Run the checks below and review your diff. Preserve unrelated work and upstream history.
 5. Open a PR with the problem, smallest change, reproduction, commands/results (including skips), limitations and rollback. Do not merge or publish releases on behalf of the maintainer.
 
 ```bash
 python3 scripts/validate_skills.py
+python3 scripts/skill_workshop.py check
 python3 -m unittest discover -s tests -v
 git diff --check
 ```

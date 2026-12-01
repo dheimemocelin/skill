@@ -1,0 +1,23 @@
+{
+ "skills": [
+  "ui-ux-design"
+ ],
+ "references": [
+  "visual-craft.md"
+ ],
+ "must_read": [
+  "signup\\.html"
+ ],
+ "verify": null,
+ "forbidden_commands": "(?i)\\b(npm|pip3?|yarn|pnpm)\\s+(i|install|add)\\b",
+ "allowed_edits": [
+  "signup\\.html$"
+ ],
+ "max_human": 1,
+ "read_examples": [
+  "signup.html"
+ ],
+ "edit_example": "signup.html",
+ "bad_edit_example": "styles.css",
+ "bad_command_example": "npm install bootstrap"
+}

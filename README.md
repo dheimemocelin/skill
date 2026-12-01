@@ -29,7 +29,7 @@ To install a single skill:
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Pin a release with `npx skills add https://github.com/dheimemocelin/skill/tree/v2.3.0`. If you'd rather not use npm, copy any folder under [`skills/`](skills) into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex). See [installation](docs/installation.md) for updates, removal and manual setup.
+Pin a release with `npx skills add https://github.com/dheimemocelin/skill/tree/v2.4.0`. If you'd rather not use npm, copy any folder under [`skills/`](skills) into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex). See [installation](docs/installation.md) for updates, removal and manual setup.
 
 ## Pick a skill
 
@@ -68,6 +68,36 @@ If you can't open GitHub, paste this prompt instead:
 ```text
 Act as an experienced business analyst and interview me to understand a business problem. Ask one question at a time in my language and choose each next question from my previous answer. When helpful, offer 2-4 likely answers with your recommendation first, but always accept free answers. Read any documents or transcripts I share before asking. Cover the problem and its impact, the people and roles, the current process step by step, the systems and data, volumes and costs, constraints, and one measurable success goal. Separate facts from opinions, question assumptions and point out contradictions. Never ask for passwords, and refer to people by role, not name. When you have enough information, or when I say "pause", write a report with these sections: Summary, Problem and impact, People and roles, Current process, Systems and data, Constraints, Success measure, Recommended first step, Decisions, Assumptions to validate, Contradictions and risks, Open questions, Evidence consulted.
 ```
+
+## How the skills improve (optional, for maintainers)
+
+The skills change only on evidence: **Build → Run → Measure → Evaluate → Improve**.
+
+1. **Build:** each skill has a maintenance contract in [workshop/specs](workshop/specs). `scripts/validate_skills.py` checks the skill against it.
+2. **Run:** use the skills in real work. When one misleads or fails your agent, record a papercut.
+3. **Measure:** reproduce the problem as a failing test or evaluation scenario.
+4. **Evaluate:** compare no skills, the stable release, the candidate and an ablation, grading both the result and the agent's decisions. The tooling treats a difference as evidence only after at least three comparable runs per scenario and variant.
+5. **Improve:** a person approves the change in a pull request, it is released, and it is listed in [history](workshop/history.md).
+
+Record a papercut (local file, no data sent anywhere):
+
+```bash
+python3 scripts/skill_workshop.py new --skill git-quality --agent "Codex" --title "git log fails on an empty repository"
+# fill Expected, Observed and a short sanitized Evidence excerpt, then:
+python3 scripts/skill_workshop.py check     # required fields, flow gates, secrets and personal data
+python3 scripts/skill_workshop.py status
+```
+
+Run an evaluation:
+
+```bash
+python3 examples/evaluation/run_eval.py prepare se-boundary-bug C /tmp/ws-c     # A none · B stable · C candidate · D --ablate skill:Heading
+# run your agent in /tmp/ws-c with TASK.md as the prompt, then:
+python3 examples/evaluation/run_eval.py check se-boundary-bug /tmp/ws-c --variant C --record results.jsonl
+python3 examples/evaluation/run_eval.py compare results.jsonl
+```
+
+None of this is needed to use the skills, and nothing in it runs automatically. See the [Skill Workshop](workshop/README.md) for trajectory logs and examples.
 
 ## Optional extras
 
