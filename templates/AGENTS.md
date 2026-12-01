@@ -2,7 +2,7 @@
 
 <!-- Engineering OS template. Fill in the placeholders, delete what does not apply,
      and merge into existing instructions instead of replacing them.
-     This file is the canonical source; CLAUDE.md imports it. -->
+     This file is the canonical source. Place it at the project root; CLAUDE.md imports it. -->
 
 ## Project
 
@@ -13,7 +13,7 @@
 ## Commands
 
 - Test: `<command>` · Lint: `<command>` · Typecheck: `<command>` · Build: `<command>`
-- Run only these commands for verification; report any that cannot run instead of guessing.
+- Prefer these commands for verification. Add other checks when the change needs them, and say which ones you ran. Report any command that cannot run instead of guessing its result.
 
 ## Conventions
 
@@ -24,7 +24,7 @@
 ## Constraints
 
 - Never: <e.g. edit generated files, touch `legacy/`, run migrations against shared databases>
-- Requires human approval: merge, deploy, publish, destructive operations and external side effects.
+- Requires explicit authorization: commit, push, merge, deploy, publish, destructive operations and external side effects.
 
 ## Security and data
 
