@@ -38,14 +38,14 @@ Both variants used the same model, configuration, cases and classification. The 
 | Output tokens, total | 5,468 | 4,746 |
 | Duration, total (s) | 121.7 | 105.1 |
 
-Total project spend, including two pilots and the template import check: USD 0.4600 + 0.0012 (limit 0.50).
+Total spend for the Phase 3 evaluation: USD 0.4600 for the probe (two pilots, baseline and candidate) plus USD 0.0012 for the template import check, USD 0.4612 in all (limit 0.50).
 
 ## Interpretation
 
 **No overall gain or regression in activation is demonstrated, and no token or time saving is shown.** The probe is too small and too noisy to support either conclusion.
-- With 14 cases and one run, the difference (incorrect 4 → 2, not activated 6 → 8) is within run-to-run variation.
+- With 14 cases and one run, the differences (incorrect 4 → 2, not activated 6 → 8) cannot be separated from noise; run-to-run variation was not measured.
 - Individual cases moved in both directions. **pos-eos:** baseline activated `engineering-os`, candidate did not. **multi-resume:** baseline picked `ai-engineering`, candidate picked `engineering-os`. Single runs cannot separate these changes from noise.
-- The cost, token and duration differences are within run-to-run variation.
+- The cost, token and duration differences are small and unreplicated, so they show no saving.
 - The host's own built-in skills (`run`, `code-review`, `claude-api`) were available in both variants and were often chosen instead. This competition affects both variants equally but depresses activation of project skills.
 - In the review cases, both variants combined `engineering-os` with the host's `code-review` instead of `git-quality`.
 
