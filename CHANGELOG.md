@@ -5,7 +5,7 @@
 ## 2.4.0 — 2026-12-01
 
 ### Added
-- Skill Workshop ([workshop/](workshop/README.md)): an evidence-based maintenance loop for the seven skills, using local files only, adapted from Uber Engineering's article on agent skills.
+- Skill Workshop ([workshop/](workshop/README.md)): an evidence-based maintenance loop for the seven skills, using local files only.
   - **Contracts:** each skill has a maintenance contract in `workshop/specs/`. Contracts are not installed, so the context the agent loads at run time is unchanged.
   - **Linter:** `scripts/validate_skills.py` now separates deterministic errors from semantic hints. The errors are incomplete contracts, contract drift, forbidden text, "always" and "never" set on the same action, missing failure handling, and undeclared files or command-line tools. Its first run found an undeclared `git` dependency (PC-0002). It is now declared as optional, because `git bisect` is one of several debugging techniques. No skill has a new required dependency.
   - **Papercuts:** `scripts/skill_workshop.py` creates and checks papercut reports. It enforces the flow observed → reproduced → fixed → evaluated → approved → released, requires a regression link and approval by a person, and rejects likely secrets and personal data.

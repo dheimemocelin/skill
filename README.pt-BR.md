@@ -111,4 +111,4 @@ Nenhum destes itens é necessário para usar as skills.
 
 [Instalação](docs/installation.md) · [Exemplos](docs/quickstart.md) · [Compatibilidade](docs/compatibility.md) · [Fluxo diário](docs/daily-workflow.md) · [Contribuição](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Histórico do projeto](docs/history/README.md)
 
-[MIT](LICENSE) · Os créditos das práticas adaptadas estão em [SOURCES.md](SOURCES.md) · [Relate um problema ou envie feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
+[MIT](LICENSE) · As referências técnicas e os créditos estão em [SOURCES.md](SOURCES.md) · [Relate um problema ou envie feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
