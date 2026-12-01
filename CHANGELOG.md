@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.0.3 — 2026-12-01
+- Harness 1.1.1 (maintenance): test gates require structured reports with at least one executed test, treat all-skipped runs as blocked and count subtest, fixture, skip and TODO results correctly; resume invalidates stale file evidence and dependents; new plans reject the unimplemented review gate while legacy checkpoints stay readable and cancellable.
+- Evaluator: Codex runs in a disposable `CODEX_HOME` and never edits personal configuration; provider credentials reach only the provider process.
+- Quality Reviewer: the read-only declaration matches the permissions each host actually enforces.
+- CI: fails when no test runs or any test is skipped; covers Python 3.11 and 3.12 on Ubuntu, Windows and macOS.
+- Harness runtime evolution is frozen; known limitations stay documented in docs/harness.md. The seven skills are unchanged.
+
 ## 2.0.2 — 2026-11-30
 - Keep operational guidance independent of named inspirations and execution environments; centralize reference provenance in SOURCES.md and retain project-specific types, commands, safety and evidence requirements.
 

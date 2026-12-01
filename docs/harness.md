@@ -1,5 +1,7 @@
 # Engineering Harness Lite v1
 
+> **Status: frozen at 1.1.1.** The Harness is an optional, experimental runtime. No new Harness features are planned while the project focuses on the skills; the limitations documented below remain in force.
+
 Historical v1 baseline below. For current Node gates and the optional Codex executor, see [Harness Lite v1.1](#engineering-harness-lite-v11).
 
 ## What it is
@@ -317,7 +319,7 @@ The optional v1.1 provider executor uses the Codex CLI interface. It does not in
 - **Development environment → provider:** that environment owns its session; Harness checkpoints do not supervise it.
 - **Codex → manual Harness command:** Harness owns only the invoked local task, not its parent conversation.
 
-No Claude executor, native reviewer dispatch, workspace-write Codex mode, dashboard, server, distributed queues, parallel execution or arbitrary npm scripts are shipped. Canonical skills/agent references are supplied progressively as paths; that is not evidence of native subagent activation. Review gates are not accepted in plans until a real reviewer integration exists. Framework smoke tests and Linux/macOS execution remain to be verified; the CI matrix is configured, not yet run for this branch.
+No Claude executor, native reviewer dispatch, workspace-write Codex mode, dashboard, server, distributed queues, parallel execution or arbitrary npm scripts are shipped. Canonical skills/agent references are supplied progressively as paths; that is not evidence of native subagent activation. Review gates are not accepted in plans until a real reviewer integration exists. Framework smoke tests and Linux/macOS framework suites remain unverified. The CI matrix runs the Harness unit tests on Ubuntu, Windows and macOS; Codex runtime permissions and agent shell environments remain unverified without a provider key.
 
 ## Tests, evidence and next steps
 

@@ -1,9 +1,9 @@
 # Project-scoped installation and updates
 
-Requires Git and Python 3.11+ for the examples/generator. Use `python` instead of `python3` where appropriate. Nothing installs globally or grants permissions. The stable library release is v2.0.2.
+Requires Git and Python 3.11+ for the examples/generator. Use `python` instead of `python3` where appropriate. Nothing installs globally or grants permissions. The stable library release is v2.0.3.
 
 ```bash
-git clone --branch v2.0.2 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os
+git clone --branch v2.0.3 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os
 cd engineering-os
 ```
 
