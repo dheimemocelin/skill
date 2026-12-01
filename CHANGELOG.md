@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 2.1.1 — 2026-12-01
+- Skills: descriptions lead with each skill's responsibility while keeping the v2.1.0 triggers and boundaries; proportional ceremony for small, low-risk work; AI evaluations sized by criticality with adversarial cases for tool-using systems; observability rule; neutral data example; credential rule in every skill, enforced by a test.
+- engineering-os: planning by dependencies, complexity and risk instead of a fixed order; delegation and parallel work only when the environment supports them.
+- Evidence: Haiku activation probe (tests/evidence/activation-2026-12-01) shows no demonstrated overall activation gain or regression.
 - Templates: AGENTS.md is the single fill-in source for project facts (stack, commands, conventions, constraints, security and data policy); CLAUDE.md imports it with `@AGENTS.md`. Procedures already defined in the skills were removed from the templates.
 
 ## 2.1.0 — 2026-12-01
