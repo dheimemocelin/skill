@@ -1,6 +1,6 @@
 ---
 name: ai-engineering
-description: Architecture and reliability of AI systems: LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user asks to create or improve a chatbot, agent, prompt, retrieval pipeline or MCP tool, compare models, reduce hallucination, latency or token cost, or test model behavior. Not for ordinary deterministic code (software-engineering); combine with it for the code around the model.
+description: Architecture and reliability of AI systems, including LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user asks to create or improve a chatbot, agent, prompt, retrieval pipeline or MCP tool, compare models, reduce hallucination, latency or token cost, or test model behavior. Not for ordinary deterministic code (software-engineering); combine with it for the code around the model.
 ---
 
 # AI engineering

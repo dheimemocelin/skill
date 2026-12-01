@@ -4,6 +4,7 @@
 
 ## 2.2.0 — 2026-12-01
 - Skills: decision-focused additions to all seven SKILL.md files and 10 new on-demand references. They cover systematic debugging, TDD and safe refactoring; agent architecture, context, state, RAG and evaluation; idempotent incremental pipelines, schema evolution and governance; visual identity and visual evaluation; process mapping, prioritization, ROI and adoption; adversarial review; and multi-session coordination. Skill names, descriptions and individual installation are unchanged.
+- Fix: ai-engineering frontmatter was invalid YAML in v2.1.1 (unquoted colon in the description), so the `skills` CLI skipped that skill; a test now rejects mapping indicators in plain frontmatter values.
 - Evaluation: six reproducible A/B/C scenarios with deterministic checkers (examples/evaluation). No agent comparison has been run; no behavioral improvement is claimed.
 - CI: one run per change, outdated runs cancelled, actions on Node 24, a single macOS job with a timeout.
 
