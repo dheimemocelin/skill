@@ -59,7 +59,7 @@ Again, use `.claude/skills` for Claude. This refuses an existing destination tre
 
 ## Project instructions and optional agents
 
-Merge applicable portions of [AGENTS.md](../templates/AGENTS.md) for Codex, or [CLAUDE.md](../templates/CLAUDE.md) for Claude, into the consumer's existing instructions. Never replace project rules wholesale. Fill in actual test commands, stack and conventions. Reopen/restart the host if its discovery requires it. Keep host trust and normal permission settings; installed files do not authorize side effects.
+Fill in [AGENTS.md](../templates/AGENTS.md), the canonical project guidance read by Codex and other agents, and merge it into existing instructions instead of replacing them. Copy both to the project root. [CLAUDE.md](../templates/CLAUDE.md) imports it with `@AGENTS.md`, a path relative to CLAUDE.md (use `@../AGENTS.md` for `.claude/CLAUDE.md`), so Claude Code reads the same rules (verified with Claude Code 2.1.331; Codex 0.171.0 reads AGENTS.md natively). The templates hold project facts only: stack, commands, conventions, constraints and data policy. Engineering procedures live in the skills. Reopen/restart the host if its discovery requires it. Keep host trust and normal permission settings; installed files do not authorize side effects.
 
 The existing generator adds optional native roles as well as skills. Use a new, empty staging directory for each invocation:
 
