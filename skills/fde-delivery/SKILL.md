@@ -21,9 +21,11 @@ Opportunities: related improvements noticed; record them for a later decision, n
 Success: one measurable outcome (e.g. "closing takes 1 day instead of 3")
 ```
 
+For problems spanning several teams or systems, map stakeholders and the AS-IS process before proposing a solution. Diagnose where time, errors or rework concentrate, and redesign the process (remove, then simplify, then automate) before automating it. Use rules or integration for structured, rule-based steps; reserve AI for unstructured inputs or judgment with clear examples, and keep a human decision where accountability requires it. When several opportunities compete, score them by impact, feasibility and risk. See [discovery and prioritization](references/discovery-and-prioritization.md).
+
 ## 2. Scope the smallest useful slice
 
-Write one acceptance scenario in plain language: *"Given …, when the operator …, then …"*. Cut everything not needed for it. For a pilot, agree upfront: baseline, target, who measures, measurement window and the go/no-go rule.
+Write one acceptance scenario in plain language: *"Given …, when the operator …, then …"*. Cut everything not needed for it. For a pilot, agree upfront: a measured baseline (not an estimate), target, who measures, measurement window, the go/no-go rule and the full cost used for the return on investment.
 
 ## 3. Integrate safely
 
@@ -43,6 +45,9 @@ When something is unavailable, keep moving and label it:
 Do not retry an unchanged external blocker repeatedly.
 
 ## 5. Hand off
+
+Go to production gradually, with monitoring, a support owner, a tested rollback and the manual fallback kept. Track an outcome metric, an adoption metric and a quality guardrail against the baseline. When adoption stalls, observe the work before adding features. For go-live criteria, adoption problems and knowledge transfer, read [rollout and adoption](references/rollout-and-adoption.md).
+
 
 | Stage | Deliverable |
 |---|---|
