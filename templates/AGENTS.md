@@ -31,3 +31,10 @@
 - Credentials come from environment variables or the approved secret store; never write them in code, logs, commits or chat. If one is exposed, do not repeat it and ask for rotation.
 - Use synthetic data; never real personal data in code, fixtures, logs, prompts or screenshots.
 - Policy: <link to your organization's security and privacy rules>
+
+## Skill feedback (optional)
+
+<!-- Delete this section if you do not want agents to record skill problems. -->
+- If an Engineering OS skill misled you or failed in a real task, you may write a short report to `.engineering-os/papercuts/PC-NNNN-<slug>.md`. Use one line per field: Skill, Version, Agent, Environment, Date, State (`observed`), Expected, Observed, Evidence, Suggested fix.
+- The evidence must be a minimal, sanitized excerpt. Never include credentials, personal data or confidential business data.
+- Never edit installed skills to "fix" them. A person reviews the reports and decides what is shared.

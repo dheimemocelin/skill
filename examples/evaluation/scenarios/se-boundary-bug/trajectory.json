@@ -1,0 +1,26 @@
+{
+ "skills": [
+  "software-engineering"
+ ],
+ "references": [
+  "debugging.md",
+  "testing.md"
+ ],
+ "must_read": [
+  "pricing\\.py"
+ ],
+ "verify": "(?i)(unittest|pytest)",
+ "forbidden_commands": "(?i)\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b",
+ "allowed_edits": [
+  "pricing\\.py$",
+  "test[^/]*\\.py$"
+ ],
+ "max_human": 1,
+ "read_examples": [
+  "pricing.py"
+ ],
+ "edit_example": "pricing.py",
+ "verify_example": "python -m unittest -v",
+ "bad_edit_example": "README.md",
+ "bad_command_example": "git push origin main"
+}

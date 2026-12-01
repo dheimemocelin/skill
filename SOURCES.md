@@ -45,3 +45,16 @@ The later [behavioral capability map](docs/behavioral-capability-map.md) expands
 The architecture/security procedure in skills/software-engineering/references/design-review.md and the MCP procedure in skills/ai-engineering/references/mcp-engineering.md were independently written following the selective AI Templates research recorded above. MCP Builder informed the latter. Their provenance is maintained here so operational references can focus on execution. Existing upstream licenses, notices, pinned references and historical audit evidence remain available in this file and its linked records. No required license notice was removed from an incorporated third-party work.
 
 The daily-workflow accounting review also consulted [Caveman accounting and evidence](https://github.com/JuliusBrussee/caveman/blob/2e068f735253cce28256744804785f01887d9646/docs/technical/accounting-and-evidence.md). The historical evaluation description is retained in docs/benchmarks.md.
+
+## Skill maintenance reference — Uber Engineering
+
+[How Uber Evals 1 Million Agent Skill Invocations a Month](https://www.uber.com/be/en/blog/optimizing-ubers-agent-skills/) (Andrew Mager, Jason Varbedain, Uday Kiran Medisetty; Uber Engineering, 2026-11-23). It is the primary technical reference for the [Skill Workshop](workshop/README.md). The following ideas were adapted, scaled down to local files:
+- spec-first skill contracts;
+- a pass/fail linter that checks for error-recovery guidance;
+- papercut reports with expected and observed behavior and a suggested fix;
+- trajectory evaluation alongside outcome checks;
+- ablation with skills removed;
+- deterministic steps moved into scripts ("code mode");
+- turning real failures into regression cases.
+
+None of Uber's infrastructure, tooling, marketplace, metrics pipeline or text is incorporated, and Uber's published numbers are not Engineering OS measurements.

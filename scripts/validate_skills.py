@@ -22,6 +22,16 @@ EXPECTED_SKILLS = {
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
 
+# Skill contracts (maintainer-only, never installed, so they add no runtime context).
+SPECS = ROOT / "workshop" / "specs"
+SPEC_SECTIONS = ("Goal", "Responsibility", "Inputs", "Deliverables", "Must", "Must not",
+                 "Failure handling", "Success criteria", "Evaluation", "Dependencies")
+ANCHOR = re.compile(r"`anchor: (.+?)`\s*$")
+FORBID = re.compile(r"`forbid: (.+?)`\s*$")
+CLI_SPAN = re.compile(r"`(git|npm|npx|pip|pip3|docker|kubectl|curl|make|node|yarn|pnpm|brew)\b[^`]*`")
+INSTALL = re.compile(r"\b(pip3? install|npm (?:i|install)|npx |brew install|apt(?:-get)? install)")
+ALWAYS_NEVER = re.compile(r"\b(always|never)\s+((?:[a-z/-]+\s+){2}[a-z/-]+)", re.I)
+
 
 def frontmatter(path: Path) -> tuple[dict[str, str], str | None]:
     text = path.read_text(encoding="utf-8")
@@ -107,6 +117,73 @@ def validate_links() -> list[str]:
     return errors
 
 
+def spec_sections(text: str) -> dict[str, str]:
+    sections: dict[str, str] = {}
+    current = None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            current = line[3:].strip()
+            sections[current] = ""
+        elif current:
+            sections[current] += line + "\n"
+    return sections
+
+
+def lint_skill(skill_dir: Path, specs: Path = SPECS) -> tuple[list[str], list[str]]:
+    """Deterministic contract checks (errors) and semantic hints (warnings, never failures)."""
+    errors: list[str] = []
+    hints: list[str] = []
+    name = skill_dir.name
+    skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(skill_dir.rglob("*.md")))
+    flat = " ".join(corpus.split()).lower()
+    spec_path = specs / f"{name}.md"
+    if not spec_path.is_file():
+        return [f"{name}: missing contract {spec_path.relative_to(ROOT) if spec_path.is_relative_to(ROOT) else spec_path}"], hints
+    sections = spec_sections(spec_path.read_text(encoding="utf-8"))
+
+    for section in SPEC_SECTIONS:
+        if not sections.get(section, "").strip():
+            errors.append(f"{name}: contract section '{section}' is missing or empty")
+    for section, body in sections.items():
+        for line in body.splitlines():
+            anchor = ANCHOR.search(line)
+            if anchor and " ".join(anchor.group(1).split()).lower() not in flat:
+                errors.append(f"{name}: contract drift, skill text no longer contains '{anchor.group(1)}' ({section})")
+            forbid = FORBID.search(line)
+            if forbid and re.search(forbid.group(1), corpus):
+                errors.append(f"{name}: skill text contradicts contract rule /{forbid.group(1)}/ ({section})")
+    if sections.get("Failure handling") and not ANCHOR.search(sections["Failure handling"]):
+        errors.append(f"{name}: 'Failure handling' needs at least one anchored behavior")
+
+    declared = {d.split()[0].lower() for d in sections.get("Dependencies", "").splitlines() if d.strip()}
+    declared.discard("none")
+    for extra in sorted(p for p in skill_dir.rglob("*") if p.is_file() and p.suffix != ".md"):
+        if extra.name.lower() not in declared and extra.relative_to(skill_dir).as_posix().lower() not in declared:
+            errors.append(f"{name}: undeclared bundled file {extra.relative_to(skill_dir).as_posix()}")
+    for tool in sorted({m.group(1).lower() for m in CLI_SPAN.finditer(corpus)} - declared):
+        errors.append(f"{name}: undeclared command-line dependency '{tool}'")
+    if INSTALL.search(corpus) and not declared:
+        errors.append(f"{name}: skill installs software but declares no dependencies")
+
+    seen: dict[str, set[str]] = {"always": set(), "never": set()}
+    for match in ALWAYS_NEVER.finditer(skill_md):
+        seen[match.group(1).lower()].add(" ".join(match.group(2).lower().split()))
+    for clash in sorted(seen["always"] & seen["never"]):
+        errors.append(f"{name}: contradictory instructions, both 'always' and 'never' {clash}")
+
+    # Semantic hints: judgment calls for a reviewer, reported but not enforced.
+    body_lines = len(skill_md.splitlines())
+    if body_lines > 500:
+        hints.append(f"{name}: SKILL.md has {body_lines} lines; consider moving detail to references/")
+    if not re.search(r"(?i)\b(fail|unavailable|unverified|not verified|blocked|cannot)", skill_md):
+        hints.append(f"{name}: SKILL.md never says what to do when something fails or is unavailable")
+    for match in re.finditer(r"(?i)\btry again\b[^.\n]*", corpus):
+        if not re.search(r"(?i)once|at most|bounded|max|limit|\d", match.group(0)):
+            hints.append(f"{name}: unbounded 'try again' — say what changes or when to stop: '{match.group(0)[:60]}'")
+    return errors, hints
+
+
 def main() -> int:
     errors: list[str] = []
     if not SKILLS.is_dir():
@@ -132,13 +209,20 @@ def main() -> int:
         if reference.name != "SKILL.md":
             errors.extend(validate_references(reference))
     errors.extend(validate_links())
+    hints: list[str] = []
+    for skill_dir in sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").is_file()):
+        lint_errors, lint_hints = lint_skill(skill_dir)
+        errors.extend(lint_errors)
+        hints.extend(lint_hints)
+    for hint in hints:
+        print(f"hint (semantic, not a failure): {hint}")
     if errors:
         print("Skill validation failed:")
         for error in errors:
             print(f"- {error}")
         return 1
 
-    print(f"Validated {len(EXPECTED_SKILLS)} skills and local Markdown links.")
+    print(f"Validated {len(EXPECTED_SKILLS)} skills, their contracts and local Markdown links.")
     return 0
 
 

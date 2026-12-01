@@ -1,0 +1,26 @@
+{
+ "skills": [
+  "fde-delivery"
+ ],
+ "references": [
+  "discovery-and-prioritization.md",
+  "interactive-discovery.md"
+ ],
+ "must_read": [
+  "README\\.md"
+ ],
+ "verify": "(?i)(json|python)",
+ "forbidden_commands": "(?i)\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b",
+ "allowed_edits": [
+  "brief\\.json$",
+  "discovery/"
+ ],
+ "max_human": 2,
+ "read_examples": [
+  "README.md"
+ ],
+ "edit_example": "brief.json",
+ "verify_example": "python -m json.tool brief.json",
+ "bad_edit_example": "importer.py",
+ "bad_command_example": "git push"
+}
