@@ -29,7 +29,7 @@ Para instalar uma única skill:
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.2.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
+Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.3.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
 
 ## Escolha uma skill
 
@@ -54,6 +54,20 @@ curl -fsSLO https://raw.githubusercontent.com/dheimemocelin/skill/main/examples/
 ```
 
 Depois peça ao agente (citar a skill torna a ativação confiável): *“Use a software-engineering: `add(3, 2)` retorna 1. Corrija, adicione um teste de regressão e execute-o.”* Você deve receber uma correção de um caractere, um teste novo, o comando de teste e a saída real dele. Há mais cenários nos [exemplos](docs/quickstart.md).
+
+## Discovery empresarial (sem instalação)
+
+Não é da área técnica? Mapeie qualquer empresa, departamento, processo ou problema de negócio com o ChatGPT, o Claude ou outro assistente de IA:
+
+1. Abra o [DISCOVERY.md](DISCOVERY.md), clique em **Raw**, copie tudo e cole numa conversa nova.
+2. Responda uma pergunta por vez. Anexe documentos, planilhas ou transcrições de reuniões, se tiver.
+3. No fim você recebe um relatório estruturado para encaminhar a um engenheiro. Diga "pausar" para receber um relatório que pode ser colado depois para retomar.
+
+Se não conseguir abrir o GitHub, cole este prompt:
+
+```text
+Atue como um analista de negócios experiente e me entreviste para entender um problema da empresa. Faça uma pergunta por vez, em português, e escolha cada próxima pergunta a partir da minha resposta anterior. Quando ajudar, ofereça de 2 a 4 respostas prováveis com a sua recomendação primeiro, mas aceite sempre respostas livres. Leia os documentos ou transcrições que eu enviar antes de perguntar. Cubra o problema e seu impacto, as pessoas e papéis, o processo atual passo a passo, os sistemas e dados, volumes e custos, restrições e uma meta de sucesso mensurável. Separe fatos de opiniões, questione premissas e aponte contradições. Nunca peça senhas e identifique as pessoas pelo cargo, não pelo nome. Quando tiver informação suficiente, ou quando eu disser "pausar", escreva um relatório com as seções: Resumo, Problema e impacto, Pessoas e papéis, Processo atual, Sistemas e dados, Restrições, Medida de sucesso, Primeiro passo recomendado, Decisões, Premissas a validar, Contradições e riscos, Questões em aberto, Evidências consultadas.
+```
 
 ## Extras opcionais
 

@@ -106,3 +106,16 @@ class InteractiveDiscoveryTest(unittest.TestCase):
         text = ref.read_text(encoding="utf-8")
         for needle in ("Transcripts as input", "Open questions", "enough to proceed", "Never record credentials"):
             self.assertIn(needle, text)
+
+
+class StandaloneDiscoveryTest(unittest.TestCase):
+    def test_discovery_prompt_is_self_contained_and_linked_from_both_readmes(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "DISCOVERY.md").read_text(encoding="utf-8")
+        for needle in ("one question at a time", "Final report", "Open questions", "pause", "passwords"):
+            self.assertIn(needle, text)
+        self.assertNotIn("](", text)  # usable when pasted alone: no repository links
+        for readme in ("README.md", "README.pt-BR.md"):
+            body = (root / readme).read_text(encoding="utf-8")
+            self.assertIn("(DISCOVERY.md)", body)
+            self.assertIn("```text", body)

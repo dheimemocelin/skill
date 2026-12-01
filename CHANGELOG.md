@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## 2.3.0 — 2026-12-01
+
 ### Added
+- `DISCOVERY.md` at the repository root is a self-contained business discovery interview. Non-technical users can paste it into ChatGPT, Claude or another assistant without installing anything. It covers any company, department, process or business problem. It supports pausing and resuming, and it ends with a structured report that can be forwarded to an engineer. The English and Portuguese READMEs explain how to start it and include a short prompt to copy when GitHub is not reachable.
 - Interactive discovery. `fde-delivery` can run an adaptive, evidence-first interview to map an organization, department, process or business problem. It asks one question per turn and picks the next from the previous answer. It uses the agent's native question tool when there is one and falls back to conversation. It offers options with a reasoned recommendation and still accepts free answers. It challenges premises, flags contradictions and accepts interview transcripts as input. Context, decisions, evidence and open questions go to a local notes file, so the interview can resume in a later session. It stops once there is enough to proceed. See `skills/fde-delivery/references/interactive-discovery.md`.
 - The other six skills apply the same method briefly when an ambiguity would change the outcome. It stays optional for simple or clearly specified tasks. Every skill remains self-contained, technology-neutral and dependency-free.
 
