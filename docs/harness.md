@@ -35,7 +35,7 @@ flowchart TD
     checkpoint -.->|interruption: resume; corruption: explicit restore| blocked
 ```
 
-`completed` and `cancelled` are terminal. `run` accepts only `pending`; `resume` handles unfinished work. The controller retains completed steps, reevaluates acceptance gates, and never resets attempt counters. The diagram shows legal transitions; cancelling an active CLI first requires stopping it with Ctrl+C, then using `cancel` after the workspace lock is released.
+`completed` and `cancelled` are terminal. `run` accepts only `pending`; `resume` handles unfinished work. The controller retains completed steps whose inputs are unchanged, reevaluates acceptance gates, and never resets attempt counters. On resume, a completed `file_exists` step is re-inspected; if its file changed or disappeared, that step and every step depending on it return to `pending` (`evidence_invalidated` event) and earlier passed gate results are discarded. Invalidated non-idempotent steps keep their attempt count, so replay still requires `--confirm-retry`. The diagram shows legal transitions; cancelling an active CLI first requires stopping it with Ctrl+C, then using `cancel` after the workspace lock is released.
 
 ## Architecture
 
@@ -47,7 +47,7 @@ flowchart TD
 | `harness/router.py` | Selected skills/optional agent ID → canonical file paths | Reads existing agent-to-skill metadata; does not copy instruction bodies or dispatch agents |
 | `harness/execution.py` | Step, context, workspace, attempt → structured evidence | `Executor.execute` contract; built-in local worker with timeout; fixture output explicitly labeled synthetic |
 | `harness/recovery.py` | Incomplete state + one-time confirmations → retry decision | Classify interruptions and enforce lifetime attempts; uncertain non-idempotent work blocks |
-| `harness/gates.py` | Acceptance gate + current evidence → passed/failed/blocked | File/hash checks, step completion, opt-in fixed test commands; unavailable review blocks |
+| `harness/gates.py` | Acceptance gate + current evidence → passed/failed/blocked | File/hash checks, step completion, opt-in fixed test commands that must report executed tests |
 | `harness/model.py` | State/transition → validated state or error | Schema version 1 and lifecycle invariants |
 | `harness/__main__.py` | CLI arguments → JSON output/exit code | Local user interface, no server |
 
@@ -95,7 +95,7 @@ Plans contain nonempty `steps` and `gates` arrays. See [inspection](../examples/
 
 - Each step has `id` and `action`. Optional fields: `depends_on`, `skills`, `agent`, `idempotent` (default true), `max_attempts` (default 2, maximum 5), and `timeout_seconds` (default 10, maximum 300). Dependencies must name earlier steps; cycles and unknown fields are rejected. Maximum 32 steps and 32 gates.
 - Actions: `file_exists` with a relative `path`; or test-only `fixture`, with optional `fail_until` (attempt number) and `delay_seconds`. No shell, arbitrary command, provider, merge, publish, or deployment action exists.
-- Each gate has a unique `id`, a human-readable `criterion`, and `kind`. Supported kinds: `step_succeeded` with `step`; `file_exists` with `path`; `file_sha256` with `path` and lowercase `sha256`; `tests` with `suite` (`skills` or `unittest`); and `review`. Gates default to a 30-second timeout, maximum 300 seconds.
+- Each gate has a unique `id`, a human-readable `criterion`, and `kind`. Supported kinds: `step_succeeded` with `step`; `file_exists` with `path`; `file_sha256` with `path` and lowercase `sha256`; and `tests` with `suite` (`skills` or `unittest`). `review` gates are rejected at plan creation: no reviewer executor is shipped, so record independent review outside the plan. Gates default to a 30-second timeout, maximum 300 seconds.
 - Choose narrow skills explicitly. Optional `agent` enriches context with the canonical role's skill mapping; it does not execute that role. Simple tasks need one step and one meaningful gate.
 
 ## Execution, checkpoints and recovery
@@ -143,11 +143,11 @@ py -3 -m harness resume $validation.id --allow-tests
 py -3 -m harness evidence $validation.id
 ```
 
-The fixed commands are the current Python executable with `-B scripts/validate_skills.py` or `-B -m unittest discover -s tests -v`, resolved within the workspace. The CLI records exit code, timeout and duration, and discards raw output. Reproduce a failed command directly for diagnosis. Test execution permission applies only to that invocation; tests may have side effects and are **trusted project code, not sandboxed**.
+The fixed commands are the current Python executable with `-B scripts/validate_skills.py`, or the bundled `harness/unittest_report.py` runner, which performs `unittest` discovery of `tests/` from the workspace and writes structured counts to a temporary file outside it. The CLI records exit code, timeout, duration and `tests` counts (`total`, `skipped`, `failed`, plus `fixture_skipped`, `subtests_skipped`, `subtests_failed` and `fixture_failed`), and discards raw output. Skips raised by `setUpClass`/`setUpModule` and by subtests are counted separately and never offset executed tests. `failed` counts test methods; failing subtests and fixtures are kept as separate evidence and still fail the gate. Malformed or inconsistent reports (unknown keys, negative or non-integer counts, more skipped plus failed than total) are treated as unavailable. A process exit of 0 is not enough: a suite with no executed test fails (`no_tests_executed`), a suite with only skipped tests is blocked (`all_tests_skipped`), and a missing or unreadable report is blocked (`test_report_unavailable`). Reproduce a failed command directly for diagnosis. Test execution permission applies only to that invocation; tests may have side effects and are **trusted project code, not sandboxed**.
 
 Implemented: local file inspection/digests, deterministic fixture execution, local test gates, serial persistence and recovery. `Executor.execute(spec, context, workspace, attempt)` is the internal extension contract, with validated structured evidence; the CLI registers only the built-in executor. No external plugin discovery or generic command runner is exposed.
 
-Codex and Claude Code continue to use the existing native adapters independently. Neither provider is wired into this Harness v1, and no operational Harness/provider compatibility is claimed. A `review` gate returns `blocked` with the existing Quality Reviewer definition and skill references, explicitly `agent_dispatched: false`; it cannot be satisfied by a simulated approval. Automatic reviewer dispatch is a future executor integration, not a shipped capability.
+Codex and Claude Code continue to use the existing native adapters independently. Neither provider is wired into this Harness v1, and no operational Harness/provider compatibility is claimed. Plans cannot declare a `review` gate; independent review is a separate, human-coordinated activity. Tasks saved by earlier versions that contain one still return `blocked` with `agent_dispatched: false`; it cannot be satisfied by a simulated approval.
 
 ## Security and limits
 
@@ -183,7 +183,7 @@ The existing planner, state machine, JSON schema v1, atomic storage, workspace l
 
 | Component | Input → output | Boundary |
 | --- | --- | --- |
-| Node gates | Approved profile, relative cwd, structured args → exit code, duration, timeout, result | Installed local entrypoints only; no shell, npm scripts, npx or installation |
+| Node gates | Approved profile, relative cwd, structured args → exit code, duration, timeout, test counts, result | Installed local entrypoints only; no shell, npm scripts, npx or installation. `vitest`, `playwright` and `node-test` add a machine-readable reporter written outside the workspace and must report at least one executed test; reports with inconsistent counts are rejected. `node-test` uses the bundled `harness/node_test_report.mjs` reporter, which counts tests from the runner's own events: a file that registers no test is not counted, while a real test named like its file is (verified on Node 22 and 24). `eslint`, `typecheck` and builds are checks judged by exit status |
 | Process supervisor | argv, deadline → bounded process outcome | Windows Job Object; POSIX process group; uncertain termination blocks replay |
 | Codex executor | Explicit prompt and selected context → native session/turn metadata | Read-only, ephemeral, approval policy `never`, opt-in cost; no automatic retry |
 | Existing orchestrator/storage | Plan → checkpoints before/after execution and at session start | Serial per workspace; independent quality gates still required |
@@ -317,7 +317,7 @@ The optional v1.1 provider executor uses the Codex CLI interface. It does not in
 - **Development environment → provider:** that environment owns its session; Harness checkpoints do not supervise it.
 - **Codex → manual Harness command:** Harness owns only the invoked local task, not its parent conversation.
 
-No Claude executor, native reviewer dispatch, workspace-write Codex mode, dashboard, server, distributed queues, parallel execution or arbitrary npm scripts are shipped. Canonical skills/agent references are supplied progressively as paths; that is not evidence of native subagent activation. The `review` gate remains explicitly blocked until a real reviewer integration exists. Framework smoke tests and Linux/macOS execution remain to be verified; the CI matrix is configured, not yet run for this branch.
+No Claude executor, native reviewer dispatch, workspace-write Codex mode, dashboard, server, distributed queues, parallel execution or arbitrary npm scripts are shipped. Canonical skills/agent references are supplied progressively as paths; that is not evidence of native subagent activation. Review gates are not accepted in plans until a real reviewer integration exists. Framework smoke tests and Linux/macOS execution remain to be verified; the CI matrix is configured, not yet run for this branch.
 
 ## Tests, evidence and next steps
 

@@ -156,14 +156,161 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(final["state"], "completed")
         self.assertEqual(final["steps"]["inspect"]["attempts"], 1)
 
-    def test_unavailable_review_is_blocked_not_faked(self):
+    def test_review_gate_is_rejected_at_plan_time(self):
         spec = plan()
         spec["gates"] = [{"id": "review", "kind": "review", "criterion": "Independent review"}]
-        final = self.h.run(self.create(spec)["id"])
+        with self.assertRaisesRegex(HarnessError, "not supported"):
+            self.create(spec)
+
+    def legacy_review_task(self):
+        """A checkpoint saved before review gates were rejected for new plans."""
+        task = self.create()
+        with self.h.context.lock():
+            saved = self.h.context.load(task["id"])
+            saved["plan"]["gates"].append({"id": "review", "kind": "review", "criterion": "Independent review", "timeout_seconds": 30})
+            self.h.context.save(saved)
+        return task["id"]
+
+    def test_legacy_review_checkpoint_can_be_read_queried_and_cancelled(self):
+        tid = self.legacy_review_task()
+        self.assertEqual(self.h.context.load(tid)["plan"]["gates"][-1]["kind"], "review")
+        prefix = [sys.executable, "-m", "harness", "--workspace", str(self.workspace)]
+        for command in ("status", "history", "evidence"):
+            with self.subTest(command=command):
+                result = subprocess.run(prefix + [command, tid], cwd=ROOT, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.h.cancel(tid)["state"], "cancelled")
+
+    def test_legacy_review_gate_never_approves(self):
+        final = self.h.run(self.legacy_review_task())
         self.assertEqual(final["state"], "blocked")
-        refs = final["gates"]["review"]["references"]
-        self.assertFalse(refs["agent_dispatched"])
-        self.assertTrue(refs["agent"].endswith("quality-reviewer.md"))
+        self.assertEqual(final["gates"]["review"]["reason"], "review_executor_unavailable")
+        self.assertFalse(final["gates"]["review"]["references"]["agent_dispatched"])
+
+    def test_unittest_fixture_and_subtest_skips_do_not_hide_executed_tests(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class Ran(unittest.TestCase):\n def test_runs(self): pass\n"
+            "class Fixture(unittest.TestCase):\n"
+            " @classmethod\n def setUpClass(cls): raise unittest.SkipTest('fixture unavailable')\n"
+            " def test_a(self): pass\n"
+            "class Sub(unittest.TestCase):\n"
+            " def test_sub(self):\n  for i in range(3):\n   with self.subTest(i=i): self.skipTest('sub')\n")
+        self.assertEqual(final["state"], "completed")
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 0, "failed": 0, "fixture_skipped": 1, "subtests_skipped": 3, "subtests_failed": 0, "fixture_failed": 0})
+
+    def test_unittest_only_fixture_skips_never_pass(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class Fixture(unittest.TestCase):\n"
+            " @classmethod\n def setUpClass(cls): raise unittest.SkipTest('fixture unavailable')\n"
+            " def test_a(self): pass\n")
+        self.assertEqual(final["state"], "blocked")
+        self.assertEqual(final["gates"]["test"]["reason"], "all_tests_skipped")
+
+    def test_unittest_subtest_failures_are_counted_per_method_and_kept_as_evidence(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class T(unittest.TestCase):\n"
+            " def test_sub(self):\n  for i in range(3):\n   with self.subTest(i=i): self.assertEqual(i, -1)\n"
+            " def test_ok(self): pass\n")
+        self.assertEqual(final["state"], "failed")
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 0, "failed": 1, "fixture_skipped": 0,
+                                                           "subtests_skipped": 0, "subtests_failed": 3, "fixture_failed": 0})
+
+    def test_unittest_fixture_failure_is_evidence_not_a_method(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class T(unittest.TestCase):\n"
+            " @classmethod\n def setUpClass(cls): raise RuntimeError('fixture broke')\n"
+            " def test_a(self): pass\n"
+            "class Ok(unittest.TestCase):\n def test_b(self): pass\n")
+        self.assertEqual(final["state"], "failed")
+        tests = final["gates"]["test"]["tests"]
+        self.assertEqual((tests["total"], tests["failed"], tests["fixture_failed"]), (1, 0, 1))
+
+    def test_inconsistent_unittest_report_is_rejected(self):
+        from harness.gates import read_counts
+        cases = {
+            "skips exceed total": {"total": 1, "skipped": 2, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0},
+            "negative": {"total": 1, "skipped": 0, "failed": -1, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0},
+            "unknown key": {"total": 1, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "x": 1},
+            "missing key": {"total": 1, "skipped": 0, "failed": 0},
+            "bool count": {"total": True, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0},
+        }
+        for name, data in cases.items():
+            with self.subTest(name):
+                path = self.workspace / "report.json"
+                path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertIsNone(read_counts(path))
+
+    def unittest_gate(self, source):
+        (self.workspace / "tests").mkdir(exist_ok=True)
+        (self.workspace / "tests" / "test_example.py").write_text(source, encoding="utf-8")
+        spec = plan()
+        spec["gates"] = [{"id": "test", "kind": "tests", "suite": "unittest", "criterion": "Local suite passes"}]
+        return self.h.run(self.create(spec)["id"], allow_tests=True)
+
+    def test_unittest_gate_without_tests_never_passes(self):
+        final = self.unittest_gate("import unittest\n")
+        self.assertEqual(final["state"], "failed")
+        self.assertEqual(final["gates"]["test"]["tests"]["total"], 0)
+
+    def test_unittest_gate_with_only_skipped_tests_never_passes(self):
+        final = self.unittest_gate("import unittest\nclass T(unittest.TestCase):\n @unittest.skip('x')\n def test_a(self): pass\n")
+        self.assertEqual(final["state"], "blocked")
+        self.assertEqual(final["gates"]["test"]["reason"], "all_tests_skipped")
+
+    def test_unittest_gate_reports_structured_counts(self):
+        final = self.unittest_gate("import unittest\nclass T(unittest.TestCase):\n def test_a(self): pass\n @unittest.skip('x')\n def test_b(self): pass\n")
+        self.assertEqual(final["state"], "completed")
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 1, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0})
+
+    def test_unittest_gate_without_report_is_blocked(self):
+        from harness.gates import test_status
+        ok = {"exit_code": 0, "timeout": False, "termination_confirmed": True}
+        self.assertEqual(test_status(ok, None), ("blocked", "test_report_unavailable"))
+
+    def test_resume_invalidates_changed_input_and_dependents(self):
+        (self.workspace / "input.txt").write_text("v1", encoding="utf-8")
+        spec = {"steps": [{"id": "inspect", "action": {"kind": "file_exists", "path": "input.txt"}},
+                          {"id": "use", "action": {"kind": "fixture"}, "depends_on": ["inspect"]}],
+                "gates": [{"id": "done", "kind": "step_succeeded", "step": "use", "criterion": "Used"},
+                          {"id": "later", "kind": "file_exists", "path": "later.txt", "criterion": "Later"}]}
+        task = self.create(spec)
+        self.assertEqual(self.h.run(task["id"])["state"], "failed")
+        (self.workspace / "input.txt").write_text("v2", encoding="utf-8")
+        (self.workspace / "later.txt").write_text("ok", encoding="utf-8")
+        final = self.h.run(task["id"], resume=True)
+        self.assertEqual(final["state"], "completed")
+        self.assertEqual(final["steps"]["inspect"]["attempts"], 2)
+        self.assertEqual(final["steps"]["use"]["attempts"], 2)
+        reasons = [e.get("reason") for e in final["history"] if e.get("kind") == "evidence_invalidated"]
+        self.assertEqual(reasons, ["input_changed", "dependency_changed"])
+
+    def test_resume_with_deleted_input_does_not_reuse_success(self):
+        (self.workspace / "input.txt").write_text("v1", encoding="utf-8")
+        spec = plan({"kind": "file_exists", "path": "input.txt"})
+        spec["gates"].append({"id": "later", "kind": "file_exists", "path": "later.txt", "criterion": "Later"})
+        task = self.create(spec)
+        self.h.run(task["id"])
+        (self.workspace / "input.txt").unlink()
+        (self.workspace / "later.txt").write_text("ok", encoding="utf-8")
+        final = self.h.run(task["id"], resume=True)
+        self.assertEqual(final["state"], "failed")
+        self.assertNotIn(final["gates"].get("done", {}).get("status"), {"passed"})
+
+    def test_resume_does_not_replay_non_idempotent_dependent(self):
+        (self.workspace / "input.txt").write_text("v1", encoding="utf-8")
+        spec = {"steps": [{"id": "inspect", "action": {"kind": "file_exists", "path": "input.txt"}},
+                          {"id": "effect", "action": {"kind": "fixture"}, "depends_on": ["inspect"], "idempotent": False}],
+                "gates": [{"id": "later", "kind": "file_exists", "path": "later.txt", "criterion": "Later"}]}
+        task = self.create(spec)
+        self.h.run(task["id"])
+        (self.workspace / "input.txt").write_text("v2", encoding="utf-8")
+        blocked = self.h.run(task["id"], resume=True)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertEqual(blocked["steps"]["effect"]["attempts"], 1)
 
     def test_corruption_never_silently_rolls_back_or_executes(self):
         task = self.create()

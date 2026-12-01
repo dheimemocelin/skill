@@ -1,8 +1,10 @@
 """Allowlisted local Node tool profiles. No package install, npm shell or npx."""
 
 import json
+import os
 from pathlib import Path
 import shutil
+import tempfile
 
 from .execution import confined_file, process
 from .model import HarnessError
@@ -23,6 +25,47 @@ FLAGS = {
     "eslint": {"--max-warnings=0"},
     "typecheck": set(), "build": set(), "next-build": set(), "node-test": set(),
 }
+
+
+# Test runners whose exit status alone cannot prove that tests executed.
+TEST_PROFILES = {"vitest", "playwright", "node-test"}
+
+
+def reporter_args(profile, args, report):
+    """Add a machine-readable report written outside the workspace."""
+    if profile == "vitest":
+        return args + ["--reporter=json", f"--outputFile.json={report}"], None
+    if profile == "playwright":
+        chosen = [a.split("=", 1)[1] for a in args if a.startswith("--reporter=")] or ["list"]
+        kept = [a for a in args if not a.startswith("--reporter=")]
+        return kept + [f"--reporter={chosen[-1]},json"], {"PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)}
+    reporter = Path(__file__).with_name("node_test_report.mjs").resolve().as_uri()
+    return [f"--test-reporter={reporter}", f"--test-reporter-destination={report}"] + args, None
+
+
+def report_counts(profile, report):
+    from .gates import consistent_counts
+    try:
+        data = json.loads(Path(report).read_text(encoding="utf-8"))
+        if profile == "node-test":
+            # Written by node_test_report.mjs; placeholders are files that registered no test.
+            if set(data) != {"total", "skipped", "failed", "placeholders"} or type(data["placeholders"]) is not int or data["placeholders"] < 0:
+                return None
+            counts = {key: data[key] for key in ("total", "skipped", "failed")}
+        elif profile == "vitest":
+            parts = [data[key] for key in ("numPassedTests", "numFailedTests", "numPendingTests", "numTodoTests")]
+            if any(type(value) is not int for value in parts + [data["numTotalTests"]]) or sum(parts) != data["numTotalTests"]:
+                return None
+            counts = {"total": data["numTotalTests"], "skipped": data["numPendingTests"] + data["numTodoTests"], "failed": data["numFailedTests"]}
+        else:
+            stats = {key: data["stats"][key] for key in ("expected", "unexpected", "flaky", "skipped")}
+            # Validate each counter before summing: bool is an int subclass and would sum silently.
+            if any(type(value) is not int or value < 0 for value in stats.values()):
+                return None
+            counts = {"total": sum(stats.values()), "skipped": stats["skipped"], "failed": stats["unexpected"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return consistent_counts(counts)
 
 
 def validate_gate(gate):
@@ -82,8 +125,23 @@ def evaluate_node(gate, workspace, allowed_profiles=None):
         if not args or any(not confined_file(cwd, arg).is_file() for arg in args):
             return {"status": "blocked", "reason": "test_files_missing"}
         command = [node, *mandatory, *args]
-    evidence, _ = process(command, cwd, gate["timeout_seconds"])
-    status = "passed" if evidence["exit_code"] == 0 and not evidence["timeout"] else "failed"
-    if not evidence["termination_confirmed"]:
-        status = "blocked"
-    return {"status": status, "profile": profile, **evidence}
+    if profile not in TEST_PROFILES:
+        # Lint, typecheck and build are checks, not test runs: exit status is the evidence.
+        evidence, _ = process(command, cwd, gate["timeout_seconds"])
+        status = "passed" if evidence["exit_code"] == 0 and not evidence["timeout"] else "failed"
+        if not evidence["termination_confirmed"]:
+            status = "blocked"
+        return {"status": status, "profile": profile, **evidence}
+    from .gates import test_status
+    with tempfile.TemporaryDirectory(prefix="engos-report-") as reports:
+        report = Path(reports) / "report.json"
+        split = 2 if package else 1
+        extra, env = reporter_args(profile, command[split + len(mandatory):], report)
+        command = command[:split + len(mandatory)] + extra
+        evidence, _ = process(command, cwd, gate["timeout_seconds"], env={**os.environ, **env} if env else None)
+        counts = report_counts(profile, report)
+    status, reason = test_status(evidence, counts)
+    result = {"status": status, "profile": profile, **evidence, "tests": counts}
+    if reason:
+        result["reason"] = reason
+    return result
