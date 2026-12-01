@@ -1,70 +1,70 @@
-# Engineering OS
+<p align="center"><img src="assets/engineering-os.svg" alt="Engineering OS" width="560"></p>
 
-[English](README.md) | Português
+<p align="center"><b>Skills de engenharia para agentes de código: investigar antes, alterar com cuidado, provar que funciona.</b></p>
 
-Sete skills modulares para engenharia de software, IA/MCP, dados, UI/UX, entrega em campo e Git. Descreva o problema naturalmente; o agente deve investigar, implementar e apresentar evidências. Os três agentes especializados e o Harness local são opcionais.
+<p align="center"><a href="README.md">English</a> · Português</p>
 
-## Instalação individual
+O Engineering OS é um conjunto de sete [Agent Skills](https://agentskills.io) que dão ao Claude Code, ao Codex e a outros agentes compatíveis com skills os hábitos de um engenheiro sênior cuidadoso. Peça em linguagem natural: “corrija este bug”, “revise meu diff em stage”, “por que este relatório duplica os totais?”. O agente pode selecionar a skill adequada pela descrição dela, ou você pode citá-la pelo nome (“use a git-quality para…”). Se a skill é ativada automaticamente depende do agente e de como o pedido é formulado. Cada skill segue um ciclo:
 
-Clone a versão estável com `git clone --branch v2.0.3 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os` e execute `cd engineering-os`. A partir desse checkout, copie uma skill para seu projeto com um comando:
+- **Construir:** ler o código e as convenções existentes, combinar o que significa "pronto" e fazer a menor alteração que resolve.
+- **Revisar:** verificar comportamento, segurança e contratos. Em interfaces, verificar também hierarquia, responsividade e acessibilidade.
+- **Entregar:** informar o que mudou, quais verificações realmente rodaram e o que ainda está em aberto. Nada de resultados de teste inventados.
+
+## Instalação
 
 ```bash
-python3 -c "from shutil import copytree; copytree('skills/software-engineering', '../my-project/.agents/skills/software-engineering')"
+npx skills add dheimemocelin/skill
 ```
 
-Substitua `../my-project` pelo caminho do projeto. O comando recusa sobrescrever um destino existente. Codex usa `.agents/skills/`; Claude Code usa `.claude/skills/`. No Windows, use `python` se esse for seu executável Python 3.11+. Isso é uma cópia local segura, não um instalador de download/bootstrap em um comando.
+O [CLI `skills`](https://github.com/vercel-labs/skills) pergunta quais skills instalar e quais agentes você usa, e depois as instala no seu projeto. Selecione os agentes que você realmente usa, ou informe-os com `-a`:
 
-Copie a pasta inteira, incluindo referências. Comece com `software-engineering` e, se necessário, `git-quality`. Mescle as orientações de [AGENTS.md](templates/AGENTS.md) ou [CLAUDE.md](templates/CLAUDE.md), preservando personalizações. Não substitua arquivos existentes nem instale em pastas globais automaticamente. Reabra a sessão quando o ambiente exigir nova descoberta.
+```bash
+npx skills add dheimemocelin/skill -a claude-code   # Claude Code → .claude/skills/
+npx skills add dheimemocelin/skill -a codex         # Codex e outros agentes que leem .agents/skills/
+```
 
-[Instalação completa, agentes opcionais, atualização por staging e rollback](docs/installation.md).
+Para instalar uma única skill:
 
-## Escolha pelo problema
+```bash
+npx skills add dheimemocelin/skill --skill software-engineering
+```
 
-| Skill | Exemplo de pedido |
+Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.1.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
+
+## Escolha uma skill
+
+| Skill | Use quando você disser… |
 | --- | --- |
-| [Software Engineering](skills/software-engineering/SKILL.md) | “Investigue esse bug da API e crie um teste de regressão.” |
-| [AI Engineering](skills/ai-engineering/SKILL.md) | “Avalie este agente com entradas adversariais e respostas sem fundamento.” |
-| [Data Engineering](skills/data-engineering/SKILL.md) | “Descubra por que o join duplica o faturamento e reconcilie o total.” |
-| [FDE Delivery](skills/fde-delivery/SKILL.md) | “Transforme este processo manual em um piloto seguro e mensurável.” |
-| [UI/UX Design](skills/ui-ux-design/SKILL.md) | “Melhore tipografia, layout móvel e recuperação de erros deste formulário.” |
-| [Git Quality](skills/git-quality/SKILL.md) | “Revise apenas o diff staged, preservando minhas alterações locais.” |
-| [Engineering OS](skills/engineering-os/SKILL.md) | “Planeje esta funcionalidade entre dados, API e interface.” |
+| [software-engineering](skills/software-engineering/SKILL.md) | “Corrija este bug da API e adicione um teste de regressão.” |
+| [git-quality](skills/git-quality/SKILL.md) | “Revise só o meu diff em stage e escreva o commit.” |
+| [ui-ux-design](skills/ui-ux-design/SKILL.md) | “Faça este formulário de cadastro funcionar no celular e passar nas verificações de acessibilidade.” |
+| [data-engineering](skills/data-engineering/SKILL.md) | “Por que este join duplica os totais das notas?” |
+| [ai-engineering](skills/ai-engineering/SKILL.md) | “Avalie este agente RAG quanto a respostas fundamentadas e chamadas de ferramenta erradas.” |
+| [fde-delivery](skills/fde-delivery/SKILL.md) | “Transforme este processo manual em um piloto pequeno e mensurável.” |
+| [engineering-os](skills/engineering-os/SKILL.md) | “Entregue esta funcionalidade passando pelo modelo de dados, pela API e pela interface.” |
 
-Não é necessário memorizar nomes de skills. O ambiente faz a seleção; a qualidade dessa seleção precisa de avaliação comportamental.
+Na dúvida, comece com `software-engineering` e `git-quality`. A `engineering-os` apenas coordena trabalhos que envolvem várias das outras skills, por isso instale-a junto com elas.
 
-## Práticas de trabalho
-
-**BUILD:** entender domínio e código existente, definir critérios observáveis e implementar a menor mudança compatível.
-
-**REVIEW:** verificar comportamento, segurança e contratos; quando houver interface, validar identidade visual, tipografia, responsividade, acessibilidade e interação com renderização real disponível.
-
-**DELIVER:** informar resultado, verificações executadas e limitações. Nunca inventar testes, economia de tokens ou aprovação visual.
-
-Disciplina de engenharia e qualidade visual são princípios centrais. Use a linguagem e as ferramentas do projeto.
-
-## Compatibilidade comprovada e limites
-
-- **Codex CLI:** há execuções reais e evidências de descoberta para versões e commits registrados. Os adaptadores também têm testes estruturais. Evidências históricas não validam automaticamente instruções posteriores.
-- **Claude Code:** há descoberta/ativação real e revisão somente leitura. A implementação foi bloqueada por permissões no ambiente registrado; não há paridade completa comprovada.
-- **T3 Code:** integração ponta a ponta experimental. Trabalhar neste repositório por esse ambiente não equivale a um benchmark independente de instalação, despacho e execução. Use o adaptador do provedor real e respeite as diferenças de ferramentas e permissões.
-
-A falta de navegador ou de permissão em um ambiente não é uma limitação geral do Engineering OS. Registre a verificação pendente. Não há economia geral de tokens demonstrada.
-
-## Testar e contribuir
+## Experimente em dois minutos
 
 ```bash
-python3 scripts/validate_skills.py
-python3 -m unittest discover -s tests -v
+mkdir try-engos && cd try-engos && git init -q
+npx skills add dheimemocelin/skill --skill software-engineering -a claude-code -y   # ou -a codex
+curl -fsSLO https://raw.githubusercontent.com/dheimemocelin/skill/main/examples/try-it/calculator.py
 ```
 
-Os testes básicos não fazem chamadas pagas. Localmente, as verificações JSON Schema usam `jsonschema` quando disponível e são puladas sem ele. A CI instala o pacote e falha se qualquer teste for pulado. Avaliações reais exigem CLI autenticado, autorização de consumo e limites apropriados.
+Depois peça ao agente (citar a skill torna a ativação confiável): *“Use a software-engineering: `add(3, 2)` retorna 1. Corrija, adicione um teste de regressão e execute-o.”* Você deve receber uma correção de um caractere, um teste novo, o comando de teste e a saída real dele. Há mais cenários nos [exemplos](docs/quickstart.md).
 
-- [Como contribuir](CONTRIBUTING.md) e [reportar segurança](SECURITY.md).
-- [Benchmarks reproduzíveis](docs/benchmarks.md) e [mapa de capacidades](docs/behavioral-capability-map.md).
-- [Auditoria de adoção open source](docs/open-source-readiness.md).
-- [Política de versões e releases](docs/releases.md), [CHANGELOG](CHANGELOG.md), [licença MIT](LICENSE) e [fontes](SOURCES.md).
-- [Harness opcional](docs/harness.md) e [evidências da avaliação](docs/harness-evolution-evaluation.md).
+## Extras opcionais
 
-Não há merge, deploy ou publicação automática. Instale a tag publicada v2.0.3.
+Nenhum destes itens é necessário para usar as skills.
 
-[Quickstart examples](docs/quickstart.md) · [Release 2.0.3](docs/release-2.0.3.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
+- **Orientações do projeto:** copie as linhas relevantes de [AGENTS.md](templates/AGENTS.md) ou [CLAUDE.md](templates/CLAUDE.md) para o seu próprio arquivo de instruções.
+- **Agentes especializados:** um Software Engineer, um AI Engineer e um Quality Reviewer somente leitura, para [Claude Code](adapters/claude/README.md) e [Codex](adapters/codex/README.md).
+- **Harness:** um [executor local experimental](docs/harness.md) para planos explícitos, checkpoints e gates de teste. Está congelado na versão 1.1.1.
+
+## Saiba mais
+
+[Instalação](docs/installation.md) · [Exemplos](docs/quickstart.md) · [Compatibilidade](docs/compatibility.md) · [Fluxo diário](docs/daily-workflow.md) · [Contribuição](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Histórico do projeto](docs/history/README.md)
+
+[MIT](LICENSE) · Os créditos das práticas adaptadas estão em [SOURCES.md](SOURCES.md) · [Relate um problema ou envie feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
