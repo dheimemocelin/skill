@@ -21,7 +21,7 @@ Use for cross-disciplinary work. Default to direct work or one specialist; size 
 | Business problem, pilot, adoption | fde-delivery |
 | Review, commit, PR, release | git-quality |
 
-Load only skills needed for the current step, several if needed; apply a missing skill's discipline directly. The metadata in agents/<role>.md is the canonical agent-to-skill mapping.
+Load only skills needed for the current step, several if needed; apply a missing skill's discipline directly. Choose by where failure would hurt most, not by wording. The metadata in agents/<role>.md is the canonical agent-to-skill mapping.
 
 ## Plan by dependencies
 
@@ -29,9 +29,9 @@ Load only skills needed for the current step, several if needed; apply a missing
 2. **Accept:** write observable acceptance criteria (input → outcome).
 3. **Order:** list slices with skill and dependencies (contract, schema, decision). Start with unblocked, high-risk slices; a changed contract reopens dependents.
 4. **Parallelize:** run or delegate independent slices in parallel only when the environment supports it; never assume unavailable orchestration.
-5. **Checkpoint:** for long work, keep done / verified / pending visible.
+5. **Checkpoint:** for long or multi-session work, keep a progress note for the next session and load context per slice; see [coordination](references/coordination.md).
 
-Build each slice with the smallest compatible change, secure defaults and no unrelated edits, verify it, then review the full diff (independently when risk justifies it). When UI changed, include visual quality and accessibility checks.
+Build each slice with the smallest compatible change, secure defaults and no unrelated edits, verify it per risk, then review the full diff (independently when risk justifies it). When UI changed, include visual quality and accessibility checks.
 
 ```
 **Result:** per acceptance criterion (met / not met)
@@ -40,11 +40,11 @@ Build each slice with the smallest compatible change, secure defaults and no unr
 **Needs approval:** merge, deploy, data change, if any
 ```
 
-Simple tasks need only Result and Checks run.
+Simple tasks: Result and Checks run only.
 
 ## Guardrails
 
 - Human approval is required for merge, deploy, publication, destructive operations and external side effects.
 - Never expose secrets or claim unrun checks; keep failures, skips and truncation visible.
 - No real personal data in code, fixtures, logs or prompts.
-- Stop once acceptance criteria are met.
+- Stop when acceptance is met.
