@@ -16,7 +16,7 @@ You do not need skill names, agent names or JSON plans. The host selects skills 
 
 ## Quick install — individual skills
 
-Skills are ordinary folders containing `SKILL.md` and conditional references; agents and the Harness are optional. Clone the stable release with `git clone --branch v2.0.2 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os`, then run `cd engineering-os`. From that checkout, this **single copy command** installs one skill into a sibling project, refusing to overwrite an existing destination:
+Skills are ordinary folders containing `SKILL.md` and conditional references; agents and the Harness are optional. Clone the stable release with `git clone --branch v2.0.3 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os`, then run `cd engineering-os`. From that checkout, this **single copy command** installs one skill into a sibling project, refusing to overwrite an existing destination:
 
 ```bash
 python3 -c "from shutil import copytree; copytree('skills/software-engineering', '../my-project/.agents/skills/software-engineering')"
@@ -89,7 +89,7 @@ Tests cover canonical skills/agents, adapter generation and the optional Harness
 
 ## Contribute and release
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [security reporting](SECURITY.md), [release policy](docs/releases.md) and [CHANGELOG.md](CHANGELOG.md). The project uses the [MIT license](LICENSE). Releases/tags are not automated; install the published v2.0.2 tag.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [security reporting](SECURITY.md), [release policy](docs/releases.md) and [CHANGELOG.md](CHANGELOG.md). The project uses the [MIT license](LICENSE). Releases/tags are not automated; install the published v2.0.3 tag.
 
 ## Optional and reference material
 
@@ -108,4 +108,4 @@ Documentation moved to [the optional Harness guide](docs/harness.md#engineering-
 
 See [the v1.1 guide](docs/harness.md#engineering-harness-lite-v11). Existing Harness commands and formats are unchanged.
 
-[Quickstart examples](docs/quickstart.md) · [Release 2.0.2](docs/release-2.0.2.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
+[Quickstart examples](docs/quickstart.md) · [Release 2.0.3](docs/release-2.0.3.md) · [User feedback](https://github.com/dheimemocelin/skill/issues/new/choose)
