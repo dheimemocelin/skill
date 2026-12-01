@@ -31,13 +31,13 @@ Load only skills needed for the current step, several if needed; apply a missing
 4. **Parallelize:** run or delegate independent slices in parallel only when the environment supports it; never assume unavailable orchestration.
 5. **Checkpoint:** for long work, keep done / verified / pending visible.
 
-Build each slice with the smallest compatible change and secure defaults, verify it, then review the full diff (independently when risk justifies it). When UI changed, include visual quality and accessibility checks.
+Build each slice with the smallest compatible change, secure defaults and no unrelated edits, verify it, then review the full diff (independently when risk justifies it). When UI changed, include visual quality and accessibility checks.
 
 ```
 **Result:** per acceptance criterion (met / not met)
 **Checks run:** command → result
 **Not verified / risks:** …
-**Needs approval:** if any
+**Needs approval:** merge, deploy, data change, if any
 ```
 
 Simple tasks need only Result and Checks run.
