@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.2.0 — 2026-12-01
+- Skills: decision-focused additions to all seven SKILL.md files and 10 new on-demand references. They cover systematic debugging, TDD and safe refactoring; agent architecture, context, state, RAG and evaluation; idempotent incremental pipelines, schema evolution and governance; visual identity and visual evaluation; process mapping, prioritization, ROI and adoption; adversarial review; and multi-session coordination. Skill names, descriptions and individual installation are unchanged.
+- Evaluation: six reproducible A/B/C scenarios with deterministic checkers (examples/evaluation). No agent comparison has been run; no behavioral improvement is claimed.
+- CI: one run per change, outdated runs cancelled, actions on Node 24, a single macOS job with a timeout.
+
 ## 2.1.1 — 2026-12-01
 - Skills: descriptions lead with each skill's responsibility while keeping the v2.1.0 triggers and boundaries; proportional ceremony for small, low-risk work; AI evaluations sized by criticality with adversarial cases for tool-using systems; observability rule; neutral data example; credential rule in every skill, enforced by a test.
 - engineering-os: planning by dependencies, complexity and risk instead of a fixed order; delegation and parallel work only when the environment supports them.
