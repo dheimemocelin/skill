@@ -59,7 +59,7 @@ Depois peça ao agente (citar a skill torna a ativação confiável): *“Use a 
 
 Nenhum destes itens é necessário para usar as skills.
 
-- **Orientações do projeto:** copie as linhas relevantes de [AGENTS.md](templates/AGENTS.md) ou [CLAUDE.md](templates/CLAUDE.md) para o seu próprio arquivo de instruções.
+- **Orientações do projeto:** preencha o [AGENTS.md](templates/AGENTS.md) com sua stack, seus comandos e suas regras. O [CLAUDE.md](templates/CLAUDE.md) o importa para o Claude Code, então os dois agentes compartilham uma única fonte.
 - **Agentes especializados:** um Software Engineer, um AI Engineer e um Quality Reviewer somente leitura, para [Claude Code](adapters/claude/README.md) e [Codex](adapters/codex/README.md).
 - **Harness:** um [executor local experimental](docs/harness.md) para planos explícitos, checkpoints e gates de teste. Está congelado na versão 1.1.1.
 

@@ -59,7 +59,7 @@ Then ask your agent (naming the skill makes activation reliable): *“Use softwa
 
 You don't need any of these to use the skills.
 
-- **Project guidance:** paste the relevant lines from [AGENTS.md](templates/AGENTS.md) or [CLAUDE.md](templates/CLAUDE.md) into your own instruction file.
+- **Project guidance:** fill in [AGENTS.md](templates/AGENTS.md) with your stack, commands and rules. [CLAUDE.md](templates/CLAUDE.md) imports it for Claude Code, so both agents share one source.
 - **Specialist agents:** a Software Engineer, an AI Engineer and a read-only Quality Reviewer, for [Claude Code](adapters/claude/README.md) and [Codex](adapters/codex/README.md).
 - **Harness:** an [experimental local runner](docs/harness.md) for explicit plans, checkpoints and test gates. It is frozen at 1.1.1.
 
