@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 236" width="880" height="236" role="img" aria-labelledby="t d">
+  <title id="t">Skill Lifecycle</title>
+  <desc id="d">How skills evolve: Build, Run, Measure, Evaluate, Improve, then back to Build. Every change needs evidence and human approval.</desc>
+  <style>
+    .card{fill:#f6f8fa;stroke:#d0d7de}
+    .h{fill:#1f2328;font:700 16px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .s{fill:#59636e;font:12px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .k{fill:#59636e;font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+    .ln{stroke:#8c959f;fill:none}
+    .ah{fill:#8c959f}
+    .a1{fill:#0284c7}.a2{fill:#7c3aed}.a3{fill:#059669}
+    .loop{stroke:#7c3aed;fill:none}
+    @media (prefers-color-scheme:dark){
+      .card{fill:#161b22;stroke:#30363d}
+      .h{fill:#e6edf3}.s,.k{fill:#9198a1}
+      .ln{stroke:#6e7681}.ah{fill:#6e7681}
+      .a1{fill:#38bdf8}.a2{fill:#a78bfa}.a3{fill:#34d399}
+      .loop{stroke:#a78bfa}
+    }
+  </style>
+  <text class="k" x="440" y="22" text-anchor="middle">SKILL LIFECYCLE · HOW THE SKILLS EVOLVE</text>
+
+  <g transform="translate(15,44)">
+    <rect class="card" width="150" height="96" rx="12"/><rect class="a1" x="0" y="0" width="150" height="4" rx="2"/>
+    <text class="k" x="16" y="28">01</text><text class="h" x="16" y="52">Build</text>
+    <text class="s" x="16" y="72">Contracts per skill,</text><text class="s" x="16" y="87">checked by a linter</text>
+  </g>
+  <g transform="translate(190,44)">
+    <rect class="card" width="150" height="96" rx="12"/><rect class="a1" x="0" y="0" width="150" height="4" rx="2"/>
+    <text class="k" x="16" y="28">02</text><text class="h" x="16" y="52">Run</text>
+    <text class="s" x="16" y="72">Real work; problems</text><text class="s" x="16" y="87">become papercuts</text>
+  </g>
+  <g transform="translate(365,44)">
+    <rect class="card" width="150" height="96" rx="12"/><rect class="a2" x="0" y="0" width="150" height="4" rx="2"/>
+    <text class="k" x="16" y="28">03</text><text class="h" x="16" y="52">Measure</text>
+    <text class="s" x="16" y="72">Reproduce it as a</text><text class="s" x="16" y="87">failing test or case</text>
+  </g>
+  <g transform="translate(540,44)">
+    <rect class="card" width="150" height="96" rx="12"/><rect class="a2" x="0" y="0" width="150" height="4" rx="2"/>
+    <text class="k" x="16" y="28">04</text><text class="h" x="16" y="52">Evaluate</text>
+    <text class="s" x="16" y="72">Outcome, trajectory</text><text class="s" x="16" y="87">A · B · C · ablation</text>
+  </g>
+  <g transform="translate(715,44)">
+    <rect class="card" width="150" height="96" rx="12"/><rect class="a3" x="0" y="0" width="150" height="4" rx="2"/>
+    <text class="k" x="16" y="28">05</text><text class="h" x="16" y="52">Improve</text>
+    <text class="s" x="16" y="72">Human approval,</text><text class="s" x="16" y="87">release, history</text>
+  </g>
+
+  <g stroke-width="1.5">
+    <path class="ln" d="M167 92h19"/><path class="ah" d="M187 92l-7-4v8z"/>
+    <path class="ln" d="M342 92h19"/><path class="ah" d="M362 92l-7-4v8z"/>
+    <path class="ln" d="M517 92h19"/><path class="ah" d="M537 92l-7-4v8z"/>
+    <path class="ln" d="M692 92h19"/><path class="ah" d="M712 92l-7-4v8z"/>
+  </g>
+  <path class="loop" stroke-width="1.5" stroke-dasharray="5 5" d="M790 142v34q0 14-14 14H104q-14 0-14-14v-30"/>
+  <path class="a2" d="M90 142l-5 9h10z"/>
+  <text class="s" x="440" y="212" text-anchor="middle">No change without evidence · no release without a person's approval · nothing sent externally</text>
+</svg>
