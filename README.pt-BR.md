@@ -29,7 +29,7 @@ Para instalar uma única skill:
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.1.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
+Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.1.1`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
 
 ## Escolha uma skill
 
