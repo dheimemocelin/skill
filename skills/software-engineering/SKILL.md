@@ -17,6 +17,8 @@ Read existing project instructions, then the README, dependency/build manifests,
 
 Project rules override this skill whenever they conflict.
 
+**Ambiguity:** when an unanswered question would change the design, scope or acceptance criteria, first read the available evidence. Then ask one question at a time and pick the next one from the previous answer. Use the native question tool if there is one, otherwise ask in conversation. Offer likely options with a recommendation, and keep free answers possible. For longer discovery, keep the decisions and open questions in a local notes file so work can resume. Do not interview for simple or clearly specified tasks. State a cheap, reversible assumption instead.
+
 ## 1. Pick the workflow
 
 | Request | Do this |

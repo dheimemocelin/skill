@@ -87,3 +87,22 @@ class SkillFrontmatterYamlTest(unittest.TestCase):
                         self.assertNotIn(": ", value)
                         self.assertFalse(value.endswith(":"))
                         self.assertNotIn(" #", value)
+
+
+class InteractiveDiscoveryTest(unittest.TestCase):
+    """Every skill may interview on relevant ambiguity; none makes it mandatory for simple tasks."""
+
+    def test_each_skill_has_optional_one_question_discovery(self):
+        skills = Path(__file__).resolve().parents[1] / "skills"
+        for skill in sorted(p for p in skills.iterdir() if (p / "SKILL.md").is_file()):
+            text = (skill / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=skill.name):
+                self.assertIn("one question at a time", text)
+                self.assertIn("native question tool", text)
+                self.assertRegex(text, r"(?i)(do not interview|skip the interview)")
+
+    def test_fde_reference_covers_resume_transcripts_and_stop(self):
+        ref = Path(__file__).resolve().parents[1] / "skills/fde-delivery/references/interactive-discovery.md"
+        text = ref.read_text(encoding="utf-8")
+        for needle in ("Transcripts as input", "Open questions", "enough to proceed", "Never record credentials"):
+            self.assertIn(needle, text)

@@ -23,6 +23,8 @@ Use for cross-disciplinary work. Default to direct work or one specialist; size 
 
 Load only skills needed for the current step, several if needed; apply a missing skill's discipline directly. Choose by where failure would hurt most, not by wording. The metadata in agents/<role>.md is the canonical agent-to-skill mapping.
 
+**Ambiguity:** if routing, scope or order is unclear, read the evidence, then ask one question at a time. Use the native question tool if available, otherwise ask in conversation, and give a recommended option. Do not interview for simple tasks.
+
 ## Plan by dependencies
 
 1. **Resume:** recover the original goal and user corrections, then compare claims with current branch, commits, files, and validations. Preserve edits and authorship; resume pending work only.

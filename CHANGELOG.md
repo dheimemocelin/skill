@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- Interactive discovery. `fde-delivery` can run an adaptive, evidence-first interview to map an organization, department, process or business problem. It asks one question per turn and picks the next from the previous answer. It uses the agent's native question tool when there is one and falls back to conversation. It offers options with a reasoned recommendation and still accepts free answers. It challenges premises, flags contradictions and accepts interview transcripts as input. Context, decisions, evidence and open questions go to a local notes file, so the interview can resume in a later session. It stops once there is enough to proceed. See `skills/fde-delivery/references/interactive-discovery.md`.
+- The other six skills apply the same method briefly when an ambiguity would change the outcome. It stays optional for simple or clearly specified tasks. Every skill remains self-contained, technology-neutral and dependency-free.
+
 ## 2.2.0 — 2026-12-01
 - Skills: decision-focused additions to all seven SKILL.md files and 10 new on-demand references. They cover systematic debugging, TDD and safe refactoring; agent architecture, context, state, RAG and evaluation; idempotent incremental pipelines, schema evolution and governance; visual identity and visual evaluation; process mapping, prioritization, ROI and adoption; adversarial review; and multi-session coordination. Skill names, descriptions and individual installation are unchanged.
 - Fix: ai-engineering frontmatter was invalid YAML in v2.1.1 (unquoted colon in the description), so the `skills` CLI skipped that skill; a test now rejects mapping indicators in plain frontmatter values.

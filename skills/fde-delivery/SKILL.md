@@ -9,7 +9,17 @@ Go from "we have a problem" to a small working solution that real users adopt, w
 
 ## 1. Discover
 
-Use real artifacts first (spreadsheets, screenshots, current process, tickets, system docs) and fill this brief. Ask only for what is missing and blocks delivery.
+Use real artifacts first (spreadsheets, screenshots, current process, tickets, system docs, interview transcripts) and fill this brief. Ask only for what is missing and blocks delivery.
+
+When gaps remain that would change the solution, run an interactive discovery interview:
+- Ask one question at a time and pick the next one from the previous answer.
+- Use the native question tool when available, otherwise ask in conversation.
+- Offer likely answers with a reasoned recommendation, and always leave room for a free answer.
+- Challenge premises and name contradictions.
+- Keep context, decisions, evidence and open questions in a local file such as `discovery/<topic>.md`, so the work can resume in a later session.
+- Stop when the brief is complete enough to act.
+
+Skip the interview for clear, simple requests. See [interactive discovery](references/interactive-discovery.md).
 
 ```
 Problem: what hurts, in the user's words

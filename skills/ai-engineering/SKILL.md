@@ -18,6 +18,8 @@ Before writing prompts or picking a model, write down:
 
 Verify model names, parameters and SDK features against the provider's current docs and the installed SDK version; do not rely on memory.
 
+**Ambiguity:** when an unanswered question would change the expected behavior, risk or evaluation criteria, first read the available evidence. Then ask one question at a time and pick the next one from the previous answer. Use the native question tool if there is one, otherwise ask in conversation. Offer likely options with a recommendation, and keep free answers possible. For longer discovery, keep the decisions and open questions in a local notes file so work can resume. Do not interview for simple or clearly specified tasks. State a cheap, reversible assumption instead.
+
 ## 2. Build iteratively
 
 1. Start with the simplest baseline (one prompt, one model, no agent loop).
