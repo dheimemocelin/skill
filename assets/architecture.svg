@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" width="880" height="660" role="img" aria-labelledby="t d">
+  <title id="t">Engineering OS Architecture</title>
+  <desc id="d">Requests from users, business and engineering reach an agent runtime. Seven independent skills: engineering-os optionally coordinates six specialties. Skills load progressively and produce deliverables. The Skill Workshop is an optional maintenance layer that is not installed.</desc>
+  <style>
+    .card{fill:#f6f8fa;stroke:#d0d7de}
+    .zone{fill:none;stroke:#d0d7de}
+    .opt{fill:none;stroke:#8c959f;stroke-dasharray:5 4}
+    .h{fill:#1f2328;font:700 15px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .m{fill:#1f2328;font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .s{fill:#59636e;font:12px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .k{fill:#59636e;font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+    .ln{stroke:#8c959f;fill:none}.ah{fill:#8c959f}
+    .a1{fill:#0284c7}.a2{fill:#7c3aed}.a3{fill:#059669}
+    .t1{fill:#e0f2fe}.t2{fill:#ede9fe}.t3{fill:#d1fae5}
+    @media (prefers-color-scheme:dark){
+      .card{fill:#161b22;stroke:#30363d}.zone{stroke:#30363d}.opt{stroke:#6e7681}
+      .h,.m{fill:#e6edf3}.s,.k{fill:#9198a1}
+      .ln{stroke:#6e7681}.ah{fill:#6e7681}
+      .a1{fill:#38bdf8}.a2{fill:#a78bfa}.a3{fill:#34d399}
+      .t1{fill:#0c2a3d}.t2{fill:#241a3d}.t3{fill:#0b2e24}
+    }
+  </style>
+  <text class="k" x="440" y="22" text-anchor="middle">ARCHITECTURE · HOW THE SYSTEM IS ORGANIZED</text>
+
+  <!-- Requesters -->
+  <g transform="translate(160,40)"><rect class="card" width="160" height="40" rx="20"/><text class="h" x="80" y="25" text-anchor="middle">User</text></g>
+  <g transform="translate(360,40)"><rect class="card" width="160" height="40" rx="20"/><text class="h" x="80" y="25" text-anchor="middle">Business</text></g>
+  <g transform="translate(560,40)"><rect class="card" width="160" height="40" rx="20"/><text class="h" x="80" y="25" text-anchor="middle">Engineering</text></g>
+  <path class="ln" stroke-width="1.5" d="M440 82v18"/><path class="ah" d="M440 104l-4-7h8z"/>
+
+  <!-- Runtime -->
+  <g transform="translate(160,106)">
+    <rect class="card" width="560" height="50" rx="12"/>
+    <text class="h" x="280" y="22" text-anchor="middle">Agent Runtime</text>
+    <text class="s" x="280" y="40" text-anchor="middle">Claude Code · Codex · other Agent Skills hosts</text>
+  </g>
+  <path class="ln" stroke-width="1.5" d="M440 158v14"/><path class="ah" d="M440 176l-4-7h8z"/>
+
+  <!-- Skills zone -->
+  <rect class="zone" x="20" y="180" width="840" height="236" rx="14"/>
+  <text class="k" x="40" y="204">SEVEN SKILLS · EACH INSTALLS AND WORKS ON ITS OWN</text>
+  <g transform="translate(40,218)">
+    <rect class="opt" width="220" height="180" rx="12"/>
+    <rect class="a2" x="16" y="18" width="28" height="4" rx="2"/>
+    <text class="m" x="16" y="44">engineering-os</text>
+    <text class="h" x="16" y="70">Adaptive coordinator</text>
+    <text class="s" x="16" y="92">Optional. Routes cross-</text>
+    <text class="s" x="16" y="108">disciplinary work to the</text>
+    <text class="s" x="16" y="124">right specialties and orders</text>
+    <text class="s" x="16" y="140">slices by dependency.</text>
+    <text class="s" x="16" y="164">Never required by the others.</text>
+  </g>
+  <path class="ln" stroke-width="1.5" stroke-dasharray="4 4" d="M262 308h22"/><path class="ah" d="M288 308l-7-4v8z"/>
+  <g>
+    <g transform="translate(292,218)"><rect class="card" width="176" height="84" rx="12"/><rect class="a1" x="16" y="16" width="28" height="4" rx="2"/><text class="m" x="16" y="42">software-engineering</text><text class="s" x="16" y="62">Code, APIs, bugs,</text><text class="s" x="16" y="76">architecture</text></g>
+    <g transform="translate(478,218)"><rect class="card" width="176" height="84" rx="12"/><rect class="a1" x="16" y="16" width="28" height="4" rx="2"/><text class="m" x="16" y="42">ai-engineering</text><text class="s" x="16" y="62">LLMs, RAG, agents,</text><text class="s" x="16" y="76">MCP, evaluations</text></g>
+    <g transform="translate(664,218)"><rect class="card" width="176" height="84" rx="12"/><rect class="a1" x="16" y="16" width="28" height="4" rx="2"/><text class="m" x="16" y="42">data-engineering</text><text class="s" x="16" y="62">SQL, pipelines,</text><text class="s" x="16" y="76">KPIs, reconciliation</text></g>
+    <g transform="translate(292,314)"><rect class="card" width="176" height="84" rx="12"/><rect class="a3" x="16" y="16" width="28" height="4" rx="2"/><text class="m" x="16" y="42">ui-ux-design</text><text class="s" x="16" y="62">Screens, states,</text><text class="s" x="16" y="76">accessibility</text></g>
+    <g transform="translate(478,314)"><rect class="card" width="176" height="84" rx="12"/><rect class="a3" x="16" y="16" width="28" height="4" rx="2"/><text class="m" x="16" y="42">fde-delivery</text><text class="s" x="16" y="62">Discovery, pilots,</text><text class="s" x="16" y="76">adoption, handoff</text></g>
+    <g transform="translate(664,314)"><rect class="card" width="176" height="84" rx="12"/><rect class="a3" x="16" y="16" width="28" height="4" rx="2"/><text class="m" x="16" y="42">git-quality</text><text class="s" x="16" y="62">Review, commits,</text><text class="s" x="16" y="76">PRs, releases</text></g>
+  </g>
+
+  <!-- Progressive disclosure -->
+  <text class="k" x="40" y="446">PROGRESSIVE DISCLOSURE · CONTEXT LOADED ONLY WHEN NEEDED</text>
+  <g transform="translate(40,458)">
+    <rect class="t1" width="250" height="44" rx="10"/><text class="h" x="16" y="20">Metadata</text><text class="s" x="16" y="36">name + description · always visible</text>
+  </g>
+  <path class="ln" stroke-width="1.5" d="M292 480h14"/><path class="ah" d="M310 480l-7-4v8z"/>
+  <g transform="translate(315,458)">
+    <rect class="t2" width="250" height="44" rx="10"/><text class="h" x="16" y="20">SKILL.md</text><text class="s" x="16" y="36">decisions · on activation</text>
+  </g>
+  <path class="ln" stroke-width="1.5" d="M567 480h14"/><path class="ah" d="M585 480l-7-4v8z"/>
+  <g transform="translate(590,458)">
+    <rect class="t3" width="250" height="44" rx="10"/><text class="h" x="16" y="20">references/</text><text class="s" x="16" y="36">depth · on demand, per step</text>
+  </g>
+
+  <!-- Deliverables -->
+  <text class="k" x="40" y="532">DELIVERABLES</text>
+  <text class="s" x="40" y="552">Tested changes · review findings · reconciled numbers · accessible interfaces · evaluated AI systems · briefs and pilots</text>
+  <text class="s" x="40" y="568">Each delivery reports the checks that actually ran and what is still open.</text>
+
+  <!-- Workshop -->
+  <g transform="translate(20,586)">
+    <rect class="opt" width="840" height="56" rx="12"/>
+    <text class="h" x="20" y="24">Skill Workshop</text>
+    <text class="s" x="20" y="42">Optional maintenance layer, not installed with the skills: contracts · linter · papercuts · trajectory evals · ablation</text>
+  </g>
+</svg>

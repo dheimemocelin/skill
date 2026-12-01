@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0 882 340" width="880" height="340" role="img" aria-labelledby="t d">
+  <title id="t">Execution Workflow</title>
+  <desc id="d">How an agent works with the skills: Understand, Decide, Execute, Verify, Deliver. Steps are used as needed, with loops back when evidence changes, and feedback can become a papercut for the optional Skill Workshop.</desc>
+  <style>
+    .card{fill:#f6f8fa;stroke:#d0d7de}
+    .opt{fill:none;stroke:#8c959f;stroke-dasharray:5 4}
+    .h{fill:#1f2328;font:700 16px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .s{fill:#59636e;font:12px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+    .k{fill:#59636e;font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+    .n{fill:#ffffff;font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .ln{stroke:#8c959f;fill:none}.ah{fill:#8c959f}
+    .back{stroke:#7c3aed;fill:none}.bh{fill:#7c3aed}
+    .a1{fill:#0284c7}.a2{fill:#7c3aed}.a3{fill:#059669}
+    @media (prefers-color-scheme:dark){
+      .card{fill:#161b22;stroke:#30363d}.opt{stroke:#6e7681}
+      .h{fill:#e6edf3}.s,.k{fill:#9198a1}.n{fill:#0d1117}
+      .ln{stroke:#6e7681}.ah{fill:#6e7681}
+      .back{stroke:#a78bfa}.bh{fill:#a78bfa}
+      .a1{fill:#38bdf8}.a2{fill:#a78bfa}.a3{fill:#34d399}
+    }
+  </style>
+  <text class="k" x="440" y="22" text-anchor="middle">EXECUTION WORKFLOW · HOW THE AGENT WORKS</text>
+
+  <!-- loops back -->
+  <path class="back" stroke-width="1.5" stroke-dasharray="5 5" d="M260 84v-20q0-10-10-10H90q-10 0-10 10v16"/><path class="bh" d="M80 84l-5-9h10z"/>
+  <text class="s" x="170" y="46" text-anchor="middle">new ambiguity → ask</text>
+  <path class="back" stroke-width="1.5" stroke-dasharray="5 5" d="M620 84v-20q0-10-10-10H450q-10 0-10 10v16"/><path class="bh" d="M440 84l-5-9h10z"/>
+  <text class="s" x="530" y="46" text-anchor="middle">check fails → fix, re-verify</text>
+
+  <g transform="translate(0,86)">
+    <rect class="card" width="160" height="128" rx="12"/>
+    <circle class="a1" cx="28" cy="28" r="12"/><text class="n" x="28" y="32" text-anchor="middle">1</text>
+    <text class="h" x="16" y="66">Understand</text>
+    <text class="s" x="16" y="88">Read evidence first;</text><text class="s" x="16" y="103">Interactive Discovery</text><text class="s" x="16" y="118">when it matters</text>
+  </g>
+  <g transform="translate(180,86)">
+    <rect class="card" width="160" height="128" rx="12"/>
+    <circle class="a1" cx="28" cy="28" r="12"/><text class="n" x="28" y="32" text-anchor="middle">2</text>
+    <text class="h" x="16" y="66">Decide</text>
+    <text class="s" x="16" y="88">Choose skills from</text><text class="s" x="16" y="103">context; references</text><text class="s" x="16" y="118">load on demand</text>
+  </g>
+  <g transform="translate(360,86)">
+    <rect class="card" width="160" height="128" rx="12"/>
+    <circle class="a2" cx="28" cy="28" r="12"/><text class="n" x="28" y="32" text-anchor="middle">3</text>
+    <text class="h" x="16" y="66">Execute</text>
+    <text class="s" x="16" y="88">Smallest change that</text><text class="s" x="16" y="103">meets the goal,</text><text class="s" x="16" y="118">within agreed scope</text>
+  </g>
+  <g transform="translate(540,86)">
+    <rect class="card" width="160" height="128" rx="12"/>
+    <circle class="a2" cx="28" cy="28" r="12"/><text class="n" x="28" y="32" text-anchor="middle">4</text>
+    <text class="h" x="16" y="66">Verify</text>
+    <text class="s" x="16" y="88">Run real checks;</text><text class="s" x="16" y="103">review the change,</text><text class="s" x="16" y="118">independent if risky</text>
+  </g>
+  <g transform="translate(720,86)">
+    <rect class="card" width="160" height="128" rx="12"/>
+    <circle class="a3" cx="28" cy="28" r="12"/><text class="n" x="28" y="32" text-anchor="middle">5</text>
+    <text class="h" x="16" y="66">Deliver</text>
+    <text class="s" x="16" y="88">Report what changed,</text><text class="s" x="16" y="103">what ran and what</text><text class="s" x="16" y="118">is still open</text>
+  </g>
+  <g stroke-width="1.5">
+    <path class="ln" d="M162 150h13"/><path class="ah" d="M178 150l-7-4v8z"/>
+    <path class="ln" d="M342 150h13"/><path class="ah" d="M358 150l-7-4v8z"/>
+    <path class="ln" d="M522 150h13"/><path class="ah" d="M538 150l-7-4v8z"/>
+    <path class="ln" d="M702 150h13"/><path class="ah" d="M718 150l-7-4v8z"/>
+  </g>
+
+  <!-- feedback -->
+  <path class="ln" stroke-width="1.5" stroke-dasharray="4 4" d="M800 216v40"/><path class="ah" d="M800 262l-4-7h8z"/>
+  <g transform="translate(578,264)">
+    <rect class="opt" width="300" height="52" rx="12"/>
+    <text class="h" x="16" y="22" style="font-size:14px">Feedback (optional)</text>
+    <text class="s" x="16" y="40">A skill misled the agent → local papercut</text>
+  </g>
+  <text class="s" x="0" y="284">Adaptive, not a fixed sequence: simple tasks go straight to the</text>
+  <text class="s" x="0" y="300">matching skill and a focused check; complex or risky work uses</text>
+  <text class="s" x="0" y="316">every step, and loops back whenever the evidence changes.</text>
+</svg>
