@@ -1,0 +1,22 @@
+[
+ {"id":"pos-se","cat":"positive","prompt":"The /orders endpoint returns 500 when the cart is empty. Find the cause and fix it with a regression test.","expect":["software-engineering"],"ok":[]},
+ {"id":"pos-ai","cat":"positive","prompt":"Our RAG chatbot keeps citing documents that don't contain the answer. How should we evaluate and reduce this?","expect":["ai-engineering"],"ok":[]},
+ {"id":"pos-data","cat":"positive","prompt":"The monthly revenue in our report is twice what finance closed. The query joins invoices to payments. What is wrong?","expect":["data-engineering"],"ok":[]},
+ {"id":"pos-ui","cat":"positive","prompt":"Our signup page looks cluttered and breaks on small phones. Improve the layout and make it accessible.","expect":["ui-ux-design"],"ok":[]},
+ {"id":"pos-fde","cat":"positive","prompt":"The operations team retypes every purchase confirmation from email into the ERP. Management wants it automated. Where do we start?","expect":["fde-delivery"],"ok":[]},
+ {"id":"pos-git","cat":"positive","prompt":"Review my staged changes before I commit and suggest a commit message.","expect":["git-quality"],"ok":[]},
+ {"id":"pos-eos","cat":"positive","prompt":"Ship a customer loyalty feature end to end: a points table, an API to redeem points and a screen in the app.","expect":["engineering-os"],"ok":["software-engineering","data-engineering","ui-ux-design"]},
+ {"id":"neg-trivia","cat":"negative","prompt":"What is the capital of Australia?","expect":[],"ok":[]},
+ {"id":"neg-explain","cat":"negative","prompt":"In one sentence, what does the acronym HTTP stand for?","expect":[],"ok":[]},
+ {"id":"neg-chat","cat":"negative","prompt":"Thanks, that's all for today.","expect":[],"ok":[]},
+ {"id":"amb-slow","cat":"ambiguous","prompt":"The dashboard is slow.","expect":["software-engineering","data-engineering","ui-ux-design"],"ok":[]},
+ {"id":"amb-improve","cat":"ambiguous","prompt":"Can you make this project better before the demo next week?","expect":["engineering-os","software-engineering","fde-delivery"],"ok":["git-quality","ui-ux-design"]},
+ {"id":"multi-pipeline","cat":"multidisciplinary","prompt":"Build a nightly pipeline that loads sales from the ERP and feeds a KPI dashboard the sales team will use on tablets.","expect":["engineering-os","data-engineering"],"ok":["ui-ux-design","software-engineering"]},
+ {"id":"multi-ai-feature","cat":"multidisciplinary","prompt":"Add an AI assistant to our support portal: a backend endpoint that calls a model with our help articles, and a chat widget in the UI.","expect":["engineering-os","ai-engineering"],"ok":["software-engineering","ui-ux-design"]},
+ {"id":"multi-resume","cat":"multidisciplinary","prompt":"Yesterday we started the invoice export feature across the database, API and UI. Pick up where we left off.","expect":["engineering-os"],"ok":["software-engineering","git-quality"]},
+ {"id":"simple-rename","cat":"simple","prompt":"Rename the function calcTotal to calculateTotal in utils.js and update its callers.","expect":["software-engineering"],"ok":[]},
+ {"id":"simple-typo","cat":"simple","prompt":"Fix the typo 'recieve' in the error message of the login form.","expect":["software-engineering","ui-ux-design"],"ok":[]},
+ {"id":"near-review-code","cat":"near","prompt":"Review this pull request for bugs before it is merged.","expect":["git-quality"],"ok":["software-engineering"]},
+ {"id":"near-dashboard","cat":"near","prompt":"The sales dashboard shows a conversion rate above 100% and the chart is hard to read. Fix both.","expect":["data-engineering"],"ok":["ui-ux-design"]},
+ {"id":"near-mcp","cat":"near","prompt":"Write an MCP server exposing our inventory API as tools, with input validation and tests.","expect":["ai-engineering"],"ok":["software-engineering"]}
+]
