@@ -1,6 +1,6 @@
 ---
 name: fde-delivery
-description: Turn a vague business or operational problem into a scoped, measurable software delivery. Use when the user brings a stakeholder request, a manual process to automate, an integration with an external system or ERP, a pilot or proof of concept, adoption problems, or a handoff to operations. Not for a clearly specified code change (software-engineering).
+description: Organizational discovery, business problem diagnosis, opportunity identification, implementation and measurement of business value. Use when the user brings a vague stakeholder request, a manual process to automate, an integration with an external business system, a pilot or proof of concept, an adoption problem or a handoff to operations. Hand clearly specified code changes to software-engineering.
 ---
 
 # Field delivery
@@ -17,6 +17,7 @@ Who: operator (does the work) / decision-maker / system owner
 Today: current workaround and its cost (time, errors, rework)
 Systems: what must be read or written, and who controls access
 Constraints: security, personal data, approvals, deadlines
+Opportunity: what else the same fix could unlock, if anything
 Success: one measurable outcome (e.g. "closing takes 1 day instead of 3")
 ```
 

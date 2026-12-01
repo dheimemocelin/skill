@@ -1,6 +1,6 @@
 ---
 name: data-engineering
-description: Write or debug SQL, build or fix data pipelines and ETL, define metrics and KPIs, analyze datasets, and specify or check BI dashboards. Use when the user asks for a query, a report number that looks wrong, a reconciliation, a data quality check, an ingestion job, or a KPI definition. Not for dashboard visual styling alone (ui-ux-design).
+description: Integrity, quality, grain, reconciliation, transformation and meaning of data. Use when the user wants a SQL query or data pipeline built or fixed, a number that looks wrong explained, totals reconciled, data quality checked, an ingestion job built, or a metric or KPI defined. Combine with ui-ux-design when the same task also needs a readable chart or dashboard.
 ---
 
 # Data engineering
@@ -9,7 +9,7 @@ Numbers must be correct and explainable before they are pretty.
 
 ## 1. Fix the data contract
 
-Answer these before writing the query or pipeline (from schemas, existing queries and docs; ask only what cannot be found):
+For a quick query on a well-known table, confirm grain and filters and go. For new metrics, pipelines or disputed numbers, answer these before writing the query or pipeline (from schemas, existing queries and docs; ask only what cannot be found):
 
 - **Grain:** one row = what? (one order, one order line, one customer per day)
 - **Source of truth:** which table/system is authoritative for each figure.
@@ -48,7 +48,7 @@ Recalculate one or two figures by hand from a small sample and compare with the 
 
 ### Example
 
-> "Revenue Oct/2026 = R$ 1.284.310,22 (paid date, BRT, excluding cancelled and internal orders). Reconciled with the finance closing: difference R$ 0,00. Profile: 0 duplicate order IDs, 12 orders without customer (kept, flagged)."
+> "Revenue for October 2026 = 1,284,310.22 (paid date, company time zone, excluding cancelled and internal orders). Reconciled with the finance closing: difference 0.00. Profile: 0 duplicate order IDs, 12 orders without customer (kept, flagged)."
 
 ## 5. Data protection
 

@@ -1,6 +1,6 @@
 ---
 name: ai-engineering
-description: Build, evaluate or debug features powered by LLMs, including prompts, agents, tool calling, RAG and embeddings, MCP servers and clients, structured outputs and model evaluation. Use when the user asks to create or improve a chatbot, agent, prompt, retrieval pipeline or MCP tool, compare models, reduce hallucination, latency or token cost, or test model behavior. Not for ordinary deterministic code (software-engineering).
+description: Architecture and reliability of AI systems: LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user wants to build, debug or evaluate a chatbot, agent, prompt, retrieval pipeline or MCP integration, reduce hallucination, cost or latency, or measure model behavior. Combine with software-engineering for the surrounding deterministic code.
 ---
 
 # AI engineering
@@ -14,7 +14,7 @@ Before writing prompts or picking a model, write down:
 - **Task:** what the model must do and what it must never do (e.g. never invent a policy, never execute a payment).
 - **Data:** what data enters the prompt and its sensitivity. Personal or confidential data needs a reason, minimization and masking.
 - **Targets:** acceptable latency, cost per request and error tolerance.
-- **Eval set:** 10–30 representative cases — typical, edge, adversarial (prompt injection, out-of-scope) — each with the expected outcome. Store them in the repo (e.g. `evals/cases.jsonl`).
+- **Eval set:** representative cases (a handful for a prompt tweak, 10–30 for a feature) — typical, edge, adversarial (prompt injection, out-of-scope) — each with the expected outcome. Store them in the repo (e.g. `evals/cases.jsonl`).
 
 Verify model names, parameters and SDK features against the provider's current docs and the installed SDK version; do not rely on memory.
 
@@ -32,6 +32,7 @@ Verify model names, parameters and SDK features against the provider's current d
 - **Tools:** give each tool the narrowest permission; enforce authorization on the server, not in the prompt; require human approval for consequential actions (send, pay, delete, publish).
 - **RAG:** chunk by document structure, keep source IDs, filter by the user's access rights before retrieval, show citations, and answer "not found" when evidence is insufficient.
 - **Data protection:** no credentials in prompts, code or traces (use environment variables); mask personal data in logs and traces; respect retention rules.
+- **Observability:** record prompt and model versions, tool calls, latency, token counts and failures per request, without personal data, so regressions can be traced.
 - **Resilience:** set timeouts, bounded retries with backoff, max tokens and max agent steps; make retried writes idempotent.
 
 For MCP servers or clients, read [MCP integration contracts](references/mcp-engineering.md).

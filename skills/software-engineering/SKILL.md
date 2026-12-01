@@ -1,6 +1,6 @@
 ---
 name: software-engineering
-description: Implement, debug, refactor, test or design application code, backends, APIs, CLIs and integrations. Use when the user asks to fix a bug, add a feature, change an endpoint, refactor a module, write tests, investigate an error or stack trace, or decide a technical design. Not for metric reconciliation (data-engineering), model or prompt behavior (ai-engineering), visual design (ui-ux-design) or commit, PR and release work (git-quality).
+description: Software architecture, implementation, bug fixing, refactoring, testing and preserving existing contracts in application code, backends, APIs, CLIs and integrations. Use when the user wants to fix a bug or error, add or change a feature or endpoint, refactor, write or repair tests, or decide a technical design. Combine with another skill when the task also involves data correctness, model behavior or interface quality.
 ---
 
 # Software engineering
@@ -22,10 +22,11 @@ Project rules override this skill whenever they conflict.
 | Request | Do this |
 |---|---|
 | **Bug** | Reproduce → write a failing test or exact repro command → find the cause → fix narrowly → show the test now passes → run the related suite. |
+| **Small, clear change** | Make it, run the nearest relevant check, report briefly. No plan or acceptance list needed. |
 | **Feature** | Write 2–5 acceptance examples (input → expected result, including one edge and one error case) → implement one end-to-end slice → cover the examples with tests. |
 | **Refactor** | Confirm existing tests cover the behavior (add characterization tests if not) → change in small steps → tests stay green after each step. Behavior must not change. |
 | **Design question** | Read [design review](references/design-review.md) and answer with options, trade-offs and a recommendation. No code unless asked. |
-| **Review only** | Report findings (format in section 4). Do not edit files unless asked. |
+| **Review only** | Report findings (format in section 4). Do not edit files unless asked. For an independent review of a diff or PR, git-quality applies when installed. |
 
 ## 2. Investigate with evidence
 
@@ -42,15 +43,13 @@ Project rules override this skill whenever they conflict.
 - No new dependency, framework or abstraction unless the task needs it; say why when you add one.
 - **Secrets and personal data:** never hardcode credentials, tokens or connection strings — read them from environment variables or the project's secret store, and use placeholders like `<API_KEY>` in examples. Never put real personal data (names with documents, emails, phone numbers, salaries, health data) in code, fixtures, logs or test names; use synthetic data. If a secret appears in the code or chat, do not repeat it; tell the user to rotate it.
 
-For a bug fix, report the failing reproduction, cause, correction and passing regression command. Distinguish focused checks from suites blocked by unavailable dependencies.
-
 ## 4. Review and deliver
 
 Before finishing: run the project's tests for changed code, plus lint/typecheck if configured; re-read your diff for leftovers (debug prints, commented code, unrelated edits). A regression test must fail without the fix.
 
 For architecture, public contract, dependency or security changes, read [Architecture and regression review](references/design-review.md).
 
-Finish with this format (in the user's language):
+Finish with this format (in the user's language). For a bug fix, **Result** names the cause and **Checks run** shows the regression test failing before and passing after. For a small change, **Result** and **Checks run** are enough:
 
 ```
 **Result:** what changed and why (1–3 lines)
