@@ -29,7 +29,7 @@ Para instalar uma única skill:
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.3.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
+Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.4.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
 
 ## Escolha uma skill
 
@@ -68,6 +68,36 @@ Se não conseguir abrir o GitHub, cole este prompt:
 ```text
 Atue como um analista de negócios experiente e me entreviste para entender um problema da empresa. Faça uma pergunta por vez, em português, e escolha cada próxima pergunta a partir da minha resposta anterior. Quando ajudar, ofereça de 2 a 4 respostas prováveis com a sua recomendação primeiro, mas aceite sempre respostas livres. Leia os documentos ou transcrições que eu enviar antes de perguntar. Cubra o problema e seu impacto, as pessoas e papéis, o processo atual passo a passo, os sistemas e dados, volumes e custos, restrições e uma meta de sucesso mensurável. Separe fatos de opiniões, questione premissas e aponte contradições. Nunca peça senhas e identifique as pessoas pelo cargo, não pelo nome. Quando tiver informação suficiente, ou quando eu disser "pausar", escreva um relatório com as seções: Resumo, Problema e impacto, Pessoas e papéis, Processo atual, Sistemas e dados, Restrições, Medida de sucesso, Primeiro passo recomendado, Decisões, Premissas a validar, Contradições e riscos, Questões em aberto, Evidências consultadas.
 ```
+
+## Como as skills evoluem (opcional, para mantenedores)
+
+As skills só mudam com evidência: **Build → Run → Measure → Evaluate → Improve**.
+
+1. **Build (construir):** cada skill tem um contrato de manutenção em [workshop/specs](workshop/specs). O `scripts/validate_skills.py` confere a skill contra ele.
+2. **Run (usar):** use as skills em trabalho real. Quando uma delas induzir o agente ao erro ou falhar, registre um papercut.
+3. **Measure (medir):** reproduza o problema como um teste ou cenário de avaliação que falha.
+4. **Evaluate (avaliar):** compare sem skills, a versão estável, a candidata e uma ablation, avaliando o resultado e as decisões do agente. As ferramentas só tratam uma diferença como evidência a partir de três execuções comparáveis por cenário e variante.
+5. **Improve (melhorar):** uma pessoa aprova a mudança num pull request, ela é publicada e entra no [histórico](workshop/history.md).
+
+Registre um papercut (arquivo local, nada é enviado):
+
+```bash
+python3 scripts/skill_workshop.py new --skill git-quality --agent "Codex" --title "git log falha em repositório vazio"
+# preencha Expected, Observed e um trecho curto e sanitizado em Evidence; depois:
+python3 scripts/skill_workshop.py check     # campos obrigatórios, etapas do fluxo, segredos e dados pessoais
+python3 scripts/skill_workshop.py status
+```
+
+Execute uma avaliação:
+
+```bash
+python3 examples/evaluation/run_eval.py prepare se-boundary-bug C /tmp/ws-c     # A sem skills · B estável · C candidata · D --ablate skill:Seção
+# rode seu agente em /tmp/ws-c com o TASK.md como prompt; depois:
+python3 examples/evaluation/run_eval.py check se-boundary-bug /tmp/ws-c --variant C --record results.jsonl
+python3 examples/evaluation/run_eval.py compare results.jsonl
+```
+
+Nada disso é necessário para usar as skills, e nada roda automaticamente. Veja o [Skill Workshop](workshop/README.md) para logs de trajetória e exemplos.
 
 ## Extras opcionais
 

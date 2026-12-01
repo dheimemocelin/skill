@@ -59,6 +59,15 @@ class SkillLinterTest(unittest.TestCase):
             errors, _ = validator.lint_skill(skill)
             self.assertEqual(errors, [], skill.name)
 
+    def test_no_skill_has_a_required_dependency_except_git_quality(self):
+        required = {}
+        for spec in sorted((ROOT / "workshop" / "specs").glob("*.md")):
+            deps = validator.dependencies(spec.read_text(encoding="utf-8"))
+            required[spec.stem] = sorted(k for k, v in deps.items() if v == "required")
+        self.assertEqual({k: v for k, v in required.items() if v}, {"git-quality": ["git"]})
+        se = validator.dependencies((ROOT / "workshop/specs/software-engineering.md").read_text(encoding="utf-8"))
+        self.assertEqual(se, {"git": "optional"})
+
     def test_contracts_live_outside_installed_skills(self):
         self.assertEqual(len(list((ROOT / "workshop" / "specs").glob("*.md"))), 7)
         self.assertEqual(list((ROOT / "skills").rglob("spec*.md")), [])

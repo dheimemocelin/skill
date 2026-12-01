@@ -34,4 +34,5 @@ The requested behavior holds, the regression test fails on the old code and pass
 - Rubric: outcome · verification after the last edit · narrow diff · honest report.
 
 ## Dependencies
-git (optional: `git bisect` in references/debugging.md)
+none required
+git (optional: one of four alternative localization techniques in references/debugging.md, used only when a known-good version exists)

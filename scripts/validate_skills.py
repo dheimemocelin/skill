@@ -129,6 +129,16 @@ def spec_sections(text: str) -> dict[str, str]:
     return sections
 
 
+def dependencies(spec_text: str) -> dict[str, str]:
+    """Declared tools mapped to 'required' or 'optional' (an entry mentioning "(optional" is optional)."""
+    found = {}
+    for line in spec_sections(spec_text).get("Dependencies", "").splitlines():
+        words = line.split()
+        if words and words[0].lower() != "none":
+            found[words[0].lower()] = "optional" if "(optional" in line.lower() else "required"
+    return found
+
+
 def lint_skill(skill_dir: Path, specs: Path = SPECS) -> tuple[list[str], list[str]]:
     """Deterministic contract checks (errors) and semantic hints (warnings, never failures)."""
     errors: list[str] = []

@@ -51,7 +51,7 @@ python3 examples/evaluation/run_eval.py check git-review /tmp/ws-c --trajectory 
 python3 examples/evaluation/run_eval.py compare results.jsonl   # says NOT COMPARABLE until each cell has 3+ runs
 ```
 
-**4. Approve and release.** A maintainer reviews the pull request and sets `Approved by:`. On release, set `Released in:` and add a row to `history.md`. [PC-0001](papercuts/PC-0001-ai-engineering-skipped-by-the-installer.md) is a real, fully released example. [PC-0002](papercuts/PC-0002-git-dependency-used-but-not-declared.md), which the linter found, is waiting for approval.
+**4. Approve and release.** A maintainer reviews the pull request and sets `Approved by:`. On release, set `Released in:` and add a row to `history.md`. [PC-0001](papercuts/PC-0001-ai-engineering-skipped-by-the-installer.md) and [PC-0002](papercuts/PC-0002-git-dependency-used-but-not-declared.md), which the linter found, are real examples that went through the whole flow.
 
 **5. Users of the installed skills.** Users do not need this repository to report a problem. The optional section in [templates/AGENTS.md](../templates/AGENTS.md) lets their agent write the same fields to `.engineering-os/papercuts/` in their own project. They can then share the file in an issue if they choose.
 
