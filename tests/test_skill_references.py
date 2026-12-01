@@ -56,3 +56,17 @@ class SkillReferenceTests(unittest.TestCase):
         self.assertFalse(review['agent_dispatched'])
         with self.assertRaises(ValueError):
             route(['mcp-builder'])
+
+
+class SkillSafetyRulesTest(unittest.TestCase):
+    """Each skill can be installed alone, so each must carry its own safety rules."""
+
+    def test_every_skill_keeps_credential_and_personal_data_rules(self):
+        root = Path(__file__).resolve().parents[1] / "skills"
+        skills = sorted(p for p in root.iterdir() if (p / "SKILL.md").is_file())
+        self.assertEqual(len(skills), 7)
+        for skill in skills:
+            text = (skill / "SKILL.md").read_text(encoding="utf-8").lower()
+            with self.subTest(skill=skill.name):
+                self.assertTrue(any(w in text for w in ("credential", "secret")), "credential rule missing")
+                self.assertIn("personal data", text)
