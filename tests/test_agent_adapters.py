@@ -156,8 +156,9 @@ class AgentAdapterLoadingTests(unittest.TestCase):
     def test_engineering_os_is_compact_without_losing_routing_or_guardrails(self) -> None:
         router = (ROOT / "skills" / "engineering-os" / "SKILL.md").read_text(encoding="utf-8")
         # Bound kept as a guard against bloat, not a goal; raised in Phase 3 to keep the stable
-        # activation examples alongside dependency-based planning.
-        self.assertLessEqual(len(router.split()), 450)
+        # activation examples alongside dependency-based planning; raised again in 2.3.0 for the
+        # optional one-question-at-a-time discovery rule (about 35 words).
+        self.assertLessEqual(len(router.split()), 490)
         for requirement in (
             "cross-disciplinary",
             "canonical agent-to-skill mapping",

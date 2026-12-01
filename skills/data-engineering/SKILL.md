@@ -18,6 +18,8 @@ Skip this checklist only when grain, filters and the data contract are already e
 - **Filters:** cancelled, test, internal and deleted records — included or not?
 - **Owner:** who decides the KPI definition.
 
+**Ambiguity:** when an unanswered question would change the data contract, grain or business definition, first read the available evidence. Then ask one question at a time and pick the next one from the previous answer. Use the native question tool if there is one, otherwise ask in conversation. Offer likely options with a recommendation, and keep free answers possible. For longer discovery, keep the decisions and open questions in a local notes file so work can resume. Do not interview for simple or clearly specified tasks. State a cheap, reversible assumption instead.
+
 ## 2. Profile before trusting
 
 Check row counts, nulls, duplicates on the key, value ranges, orphan foreign keys and gaps by date. Distinguish *missing*, *zero* and *not applicable*. Report any exclusion or imputation and how many rows it affects.

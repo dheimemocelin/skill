@@ -29,7 +29,7 @@ To install a single skill:
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Pin a release with `npx skills add https://github.com/dheimemocelin/skill/tree/v2.2.0`. If you'd rather not use npm, copy any folder under [`skills/`](skills) into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex). See [installation](docs/installation.md) for updates, removal and manual setup.
+Pin a release with `npx skills add https://github.com/dheimemocelin/skill/tree/v2.3.0`. If you'd rather not use npm, copy any folder under [`skills/`](skills) into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex). See [installation](docs/installation.md) for updates, removal and manual setup.
 
 ## Pick a skill
 
@@ -54,6 +54,20 @@ curl -fsSLO https://raw.githubusercontent.com/dheimemocelin/skill/main/examples/
 ```
 
 Then ask your agent (naming the skill makes activation reliable): *“Use software-engineering: `add(3, 2)` returns 1. Fix it, add a regression test and run it.”* You should get a one-character fix, a new test, the test command and its real output. More scenarios are in [examples](docs/quickstart.md).
+
+## Business discovery (no installation)
+
+Not technical? Map any company, department, process or business problem with ChatGPT, Claude or another AI assistant:
+
+1. Open [DISCOVERY.md](DISCOVERY.md), select **Raw**, copy everything and paste it into a new chat.
+2. Answer one question at a time. Attach documents, spreadsheets or meeting transcripts if you have them.
+3. At the end you get a structured report you can forward to an engineer. Say "pause" to get a report you can paste back later to resume.
+
+If you can't open GitHub, paste this prompt instead:
+
+```text
+Act as an experienced business analyst and interview me to understand a business problem. Ask one question at a time in my language and choose each next question from my previous answer. When helpful, offer 2-4 likely answers with your recommendation first, but always accept free answers. Read any documents or transcripts I share before asking. Cover the problem and its impact, the people and roles, the current process step by step, the systems and data, volumes and costs, constraints, and one measurable success goal. Separate facts from opinions, question assumptions and point out contradictions. Never ask for passwords, and refer to people by role, not name. When you have enough information, or when I say "pause", write a report with these sections: Summary, Problem and impact, People and roles, Current process, Systems and data, Constraints, Success measure, Recommended first step, Decisions, Assumptions to validate, Contradictions and risks, Open questions, Evidence consulted.
+```
 
 ## Optional extras
 

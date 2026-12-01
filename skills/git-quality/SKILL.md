@@ -13,6 +13,8 @@ Always run first: `git status`, `git branch --show-current`, `git log --oneline 
 
 Learn the repo's conventions from contribution guidelines, project instructions, recent commit messages and CI configuration. If none exist, use `type(scope): summary` (types: feat, fix, refactor, test, docs, chore), imperative, ≤ 72 characters.
 
+**Ambiguity:** when an unanswered question would change the scope of the review, commit or release, first read the available evidence. Then ask one question at a time and pick the next one from the previous answer. Use the native question tool if there is one, otherwise ask in conversation. Offer likely options with a recommendation, and keep free answers possible. For longer discovery, keep the decisions and open questions in a local notes file so work can resume. Do not interview for simple or clearly specified tasks. State a cheap, reversible assumption instead.
+
 ## 1. Review a change
 
 1. Establish exactly what is being reviewed: staged index (`git diff --cached`), a commit, a branch against its merge base (`git diff main...HEAD`), or working files. Read callers and tests **from that same version**.

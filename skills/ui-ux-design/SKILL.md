@@ -11,6 +11,8 @@ The interface must help the user finish their task, look intentional and work fo
 
 From the request and existing product, identify: who uses it, the main task, what success looks like, and constraints (brand, existing design system, devices). Reuse existing components, tokens, spacing and colors before creating new ones.
 
+**Ambiguity:** when an unanswered question would change the users, primary task or constraints, first read the available evidence. Then ask one question at a time and pick the next one from the previous answer. Use the native question tool if there is one, otherwise ask in conversation. Offer likely options with a recommendation, and keep free answers possible. For longer discovery, keep the decisions and open questions in a local notes file so work can resume. Do not interview for simple or clearly specified tasks. State a cheap, reversible assumption instead.
+
 ## 2. Structure before style
 
 1. List the content and actions in priority order — the primary action must be the most visible element.
