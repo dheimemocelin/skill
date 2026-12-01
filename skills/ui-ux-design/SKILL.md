@@ -1,6 +1,6 @@
 ---
 name: ui-ux-design
-description: Design, build, critique or polish user interfaces and flows, including screens, forms, navigation, design systems, responsive layout, accessibility and visual quality. Use when the user asks to create or improve a page or component, make it look better, fix layout or mobile issues, review UX, or check accessibility. Not for backend errors behind a screen (software-engineering) or metric correctness (data-engineering).
+description: Visual quality, user experience, usability, accessibility and consistency of interfaces. Use when the user asks to create or improve a page, screen, form, flow or component, make it look better, fix layout or mobile issues, review UX, work on a design system, or check accessibility. Not for backend errors behind a screen (software-engineering) or metric correctness (data-engineering).
 ---
 
 # UI/UX design
@@ -55,4 +55,4 @@ Small request → change only the affected component and its states; do not rede
 **Not verified:** e.g. screen reader, real devices
 ```
 
-Never display real personal data in mockups or screenshots; use realistic synthetic data.
+Never display real personal data in mockups or screenshots; use realistic synthetic data. Never put credentials or API keys in client code; they belong on the server, read from environment variables or the secret store.

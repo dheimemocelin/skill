@@ -1,6 +1,6 @@
 ---
 name: git-quality
-description: Safe Git operations and change review. Use when the user asks to review a diff, staged changes, a branch or a pull request, write a commit or commit message, create or switch branches, open or update a PR, check CI results, or prepare a release or changelog. Not for writing the code change itself (software-engineering).
+description: Independent review, change quality, evidence, versioning and safe delivery with Git. Use when the user asks to review a diff, staged changes, a branch or a pull request, write a commit or commit message, create or switch branches, open or update a PR, check CI results, or prepare a release or changelog. Not for writing the code change itself (software-engineering).
 ---
 
 # Git quality
