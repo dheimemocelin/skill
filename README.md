@@ -4,7 +4,7 @@
 
 <p align="center">English · <a href="README.pt-BR.md">Português</a></p>
 
-Engineering OS is a set of seven [Agent Skills](https://agentskills.io) that give Claude Code, Codex and other skill-aware agents the habits of a careful senior engineer. Ask in plain language: “fix this bug”, “review my staged diff”, “why does this report double the totals?”. Your agent picks the right skill and follows one loop:
+Engineering OS is a set of seven [Agent Skills](https://agentskills.io) that give Claude Code, Codex and other skill-aware agents the habits of a careful senior engineer. Ask in plain language: “fix this bug”, “review my staged diff”, “why does this report double the totals?”. Your agent can select the matching skill from its description, or you can name it (“use git-quality to…”). Whether a skill activates on its own depends on your agent and how you phrase the request. Each skill follows one loop:
 
 - **Build:** read the existing code and conventions, agree on what "done" means, make the smallest change that does it.
 - **Review:** check behavior, security and contracts. For UI work, also check hierarchy, responsiveness and accessibility.
@@ -16,13 +16,20 @@ Engineering OS is a set of seven [Agent Skills](https://agentskills.io) that giv
 npx skills add dheimemocelin/skill
 ```
 
-The [`skills` CLI](https://github.com/vercel-labs/skills) asks which skills and which agents to install into, then copies them into your project. To install a single skill:
+The [`skills` CLI](https://github.com/vercel-labs/skills) asks which skills to install and which agents you use, then installs them into your project. Select the agents you actually use, or name them with `-a`:
+
+```bash
+npx skills add dheimemocelin/skill -a claude-code   # Claude Code → .claude/skills/
+npx skills add dheimemocelin/skill -a codex         # Codex and other agents that read .agents/skills/
+```
+
+To install a single skill:
 
 ```bash
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Pin a release with `npx skills add https://github.com/dheimemocelin/skill/tree/v2.0.3`. If you'd rather not use npm, copy any folder under [`skills/`](skills) into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex). See [installation](docs/installation.md) for updates, removal and manual setup.
+Pin a release with `npx skills add https://github.com/dheimemocelin/skill/tree/v2.1.0`. If you'd rather not use npm, copy any folder under [`skills/`](skills) into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex). See [installation](docs/installation.md) for updates, removal and manual setup.
 
 ## Pick a skill
 
@@ -42,11 +49,11 @@ Not sure? Start with `software-engineering` and `git-quality`. `engineering-os` 
 
 ```bash
 mkdir try-engos && cd try-engos && git init -q
-npx skills add dheimemocelin/skill --skill software-engineering -y
+npx skills add dheimemocelin/skill --skill software-engineering -a claude-code -y   # or -a codex
 curl -fsSLO https://raw.githubusercontent.com/dheimemocelin/skill/main/examples/try-it/calculator.py
 ```
 
-Then ask your agent: *“`add(3, 2)` returns 1. Fix it, add a regression test and run it.”* You should get a one-character fix, a new test, the test command and its real output. More scenarios are in [examples](docs/quickstart.md).
+Then ask your agent (naming the skill makes activation reliable): *“Use software-engineering: `add(3, 2)` returns 1. Fix it, add a regression test and run it.”* You should get a one-character fix, a new test, the test command and its real output. More scenarios are in [examples](docs/quickstart.md).
 
 ## Optional extras
 

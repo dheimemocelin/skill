@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 2.1.0 — 2026-12-01
 - Documentation: one-command install with `npx skills add dheimemocelin/skill` (tested with skills 1.9.1 in Claude Code and Codex); short English README with a Portuguese equivalent; wordmark; reproducible try-it example; new installation and compatibility guides; historical audits and release notes moved to docs/history. Skills, agents and Harness unchanged.
 
 ## 2.0.3 — 2026-12-01

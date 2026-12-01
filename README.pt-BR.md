@@ -4,7 +4,7 @@
 
 <p align="center"><a href="README.md">English</a> · Português</p>
 
-O Engineering OS é um conjunto de sete [Agent Skills](https://agentskills.io) que dão ao Claude Code, ao Codex e a outros agentes compatíveis com skills os hábitos de um engenheiro sênior cuidadoso. Peça em linguagem natural: “corrija este bug”, “revise meu diff em stage”, “por que este relatório duplica os totais?”. O agente escolhe a skill certa e segue um ciclo:
+O Engineering OS é um conjunto de sete [Agent Skills](https://agentskills.io) que dão ao Claude Code, ao Codex e a outros agentes compatíveis com skills os hábitos de um engenheiro sênior cuidadoso. Peça em linguagem natural: “corrija este bug”, “revise meu diff em stage”, “por que este relatório duplica os totais?”. O agente pode selecionar a skill adequada pela descrição dela, ou você pode citá-la pelo nome (“use a git-quality para…”). Se a skill é ativada automaticamente depende do agente e de como o pedido é formulado. Cada skill segue um ciclo:
 
 - **Construir:** ler o código e as convenções existentes, combinar o que significa "pronto" e fazer a menor alteração que resolve.
 - **Revisar:** verificar comportamento, segurança e contratos. Em interfaces, verificar também hierarquia, responsividade e acessibilidade.
@@ -16,13 +16,20 @@ O Engineering OS é um conjunto de sete [Agent Skills](https://agentskills.io) q
 npx skills add dheimemocelin/skill
 ```
 
-O [CLI `skills`](https://github.com/vercel-labs/skills) pergunta quais skills instalar e em quais agentes, e depois as copia para o seu projeto. Para instalar uma única skill:
+O [CLI `skills`](https://github.com/vercel-labs/skills) pergunta quais skills instalar e quais agentes você usa, e depois as instala no seu projeto. Selecione os agentes que você realmente usa, ou informe-os com `-a`:
+
+```bash
+npx skills add dheimemocelin/skill -a claude-code   # Claude Code → .claude/skills/
+npx skills add dheimemocelin/skill -a codex         # Codex e outros agentes que leem .agents/skills/
+```
+
+Para instalar uma única skill:
 
 ```bash
 npx skills add dheimemocelin/skill --skill software-engineering
 ```
 
-Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.0.3`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
+Fixe uma versão com `npx skills add https://github.com/dheimemocelin/skill/tree/v2.1.0`. Se preferir não usar npm, copie qualquer pasta de [`skills/`](skills) para `.claude/skills/` (Claude Code) ou `.agents/skills/` (Codex). Veja a [instalação](docs/installation.md) para atualização, remoção e configuração manual.
 
 ## Escolha uma skill
 
@@ -42,11 +49,11 @@ Na dúvida, comece com `software-engineering` e `git-quality`. A `engineering-os
 
 ```bash
 mkdir try-engos && cd try-engos && git init -q
-npx skills add dheimemocelin/skill --skill software-engineering -y
+npx skills add dheimemocelin/skill --skill software-engineering -a claude-code -y   # ou -a codex
 curl -fsSLO https://raw.githubusercontent.com/dheimemocelin/skill/main/examples/try-it/calculator.py
 ```
 
-Depois peça ao agente: *“`add(3, 2)` retorna 1. Corrija, adicione um teste de regressão e execute-o.”* Você deve receber uma correção de um caractere, um teste novo, o comando de teste e a saída real dele. Há mais cenários nos [exemplos](docs/quickstart.md).
+Depois peça ao agente (citar a skill torna a ativação confiável): *“Use a software-engineering: `add(3, 2)` retorna 1. Corrija, adicione um teste de regressão e execute-o.”* Você deve receber uma correção de um caractere, um teste novo, o comando de teste e a saída real dele. Há mais cenários nos [exemplos](docs/quickstart.md).
 
 ## Extras opcionais
 

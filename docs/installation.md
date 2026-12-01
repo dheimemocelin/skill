@@ -10,16 +10,18 @@ Requires Node.js 22.20 or later (`skills` 1.9.1). Run it inside your project:
 npx skills add dheimemocelin/skill                                  # choose skills and agents interactively
 npx skills add dheimemocelin/skill --skill software-engineering     # one skill
 npx skills add dheimemocelin/skill --skill '*' -a claude-code -a codex -y   # everything, no prompts
-npx skills add https://github.com/dheimemocelin/skill/tree/v2.0.3   # pinned release
+npx skills add https://github.com/dheimemocelin/skill/tree/v2.1.0   # pinned release
 ```
 
-Claude Code skills go to `.claude/skills/`; Codex and other agents that read the shared layout use `.agents/skills/`. The CLI writes a `skills-lock.json` that records the source commit. Commit it with the skills so teammates get the same version.
+Choose the agents you use: the CLI asks interactively, or pass `-a claude-code`, `-a codex` (repeat `-a` for several). Without `-a`, `-y` installs for the agents the CLI detects, which may not be the ones you want. Claude Code skills go to `.claude/skills/`; Codex and other agents that read the shared layout use `.agents/skills/`. The CLI writes a `skills-lock.json` that records the source commit. Commit it with the skills so teammates get the same version.
 
 ```bash
 npx skills list                  # what is installed
 npx skills update                # move to the latest version
 npx skills remove git-quality    # uninstall one skill
 ```
+
+Installation makes a skill available; it does not guarantee it activates for every request. Activation depends on the host and the wording; naming the skill in the request is the most reliable trigger.
 
 Review updates with `git diff` before committing them. If you edited an installed skill, an update may replace your edits. See [compatibility](compatibility.md) for what has been tested.
 
@@ -28,7 +30,7 @@ Review updates with `git diff` before committing them. If you edited an installe
 Requires Git and Python 3.11+. Use `python` instead of `python3` on Windows if that is your Python 3 executable.
 
 ```bash
-git clone --branch v2.0.3 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os
+git clone --branch v2.1.0 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os
 cd engineering-os
 ```
 
