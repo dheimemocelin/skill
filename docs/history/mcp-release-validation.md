@@ -49,11 +49,11 @@ LIA não foi aberta, editada ou implantada. Codex CLI 0.166.0 foi usado em sandb
 - Zero falsos positivos observados no caso válido/opcional do bundle final; isto não é estimativa geral de precisão. Baseline também passou: não há melhoria comportamental comparativa demonstrada.
 - Claude indisponível, not_run. Não se simularam execuções.
 
-[Evidências e respostas por caso](../tests/evidence/mcp-release-2026-11-05.json). Streams privados ficam em .local-evidence/behavioral/<run_id>. A comparação pré-fix versus corrigida utiliza os mesmos arquivos e prompt por par; as diferenças entre cenários explícito/histórico não são tratadas como efeito da skill.
+[Evidências e respostas por caso](../../tests/evidence/mcp-release-2026-11-05.json). Streams privados ficam em .local-evidence/behavioral/<run_id>. A comparação pré-fix versus corrigida utiliza os mesmos arquivos e prompt por par; as diferenças entre cenários explícito/histórico não são tratadas como efeito da skill.
 
 ## Prontidão de integração
 
-Candidata registrada: **2.0.1-rc.1**, sem publicação/tag/commit automático. O [manifesto do núcleo validado](../tests/evidence/release-core-manifest.json) registra o commit base, hashes exatos de skills, agentes, Harness, scripts, testes e fixtures, e content_id. Ele identifica os arquivos validados ainda locais; não afirma que 9a774be contém a correção. Documentação e relatórios de evidência não integram esse content_id para evitar autorreferência. Para distribuição, transportar o snapshot correspondente ao manifesto, não apenas clonar a main remota.
+Candidata registrada: **2.0.1-rc.1**, sem publicação/tag/commit automático. O [manifesto do núcleo validado](../../tests/evidence/release-core-manifest.json) registra o commit base, hashes exatos de skills, agentes, Harness, scripts, testes e fixtures, e content_id. Ele identifica os arquivos validados ainda locais; não afirma que 9a774be contém a correção. Documentação e relatórios de evidência não integram esse content_id para evitar autorreferência. Para distribuição, transportar o snapshot correspondente ao manifesto, não apenas clonar a main remota.
 
 Validação: 69 testes passaram em 12,201 s, sem skips neste ambiente; inclui seis testes JSON Schema e um novo teste de leitura nativa com JSON aninhado. Validator de sete skills e links passou, git diff --check passou. Testes existentes confirmam três agentes canônicos, mapeamentos, geração dos adaptadores e contratos retrocompatíveis. Nenhuma nova skill ou agente; Harness inalterado nesta etapa. Se jsonschema não estiver disponível no ambiente de destino, os seis testes ficam explicitamente não executados até haver validador aprovado.
 

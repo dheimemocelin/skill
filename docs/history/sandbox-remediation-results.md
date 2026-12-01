@@ -26,7 +26,7 @@ Os includes efetivos do perfil são `local/bwrap-userns-restrict` (original da d
 
 ## Validação sem modelo
 
-Com `PATH=/usr/local/libexec/engineering-os:$PATH`, executou-se Codex como usuário ubuntu usando `-c 'sandbox_mode="read-only"' sandbox -- COMMAND`. Fixture efêmera em um diretório sob home, com workspace filho e sentinel fora dele; listener TCP em loopback do host com porta efêmera. [Resultados capturados](../tests/evidence/sandbox-security-2026-11-05.json):
+Com `PATH=/usr/local/libexec/engineering-os:$PATH`, executou-se Codex como usuário ubuntu usando `-c 'sandbox_mode="read-only"' sandbox -- COMMAND`. Fixture efêmera em um diretório sob home, com workspace filho e sentinel fora dele; listener TCP em loopback do host com porta efêmera. [Resultados capturados](../../tests/evidence/sandbox-security-2026-11-05.json):
 
 - `/usr/bin/true`: exit 0.
 - Leitura de fixture permitida: exit 0, conteúdo sintético exato.
@@ -53,7 +53,7 @@ PATH=/usr/local/libexec/engineering-os:$PATH python3 scripts/evaluate_engineerin
 PATH=/usr/local/libexec/engineering-os:$PATH python3 scripts/evaluate_engineering_behavior.py --execute --provider all --case security --case staged-review --case mcp --case negative --baseline 9a774be --timeout 180
 ```
 
-Runs `20261105T142852Z` e `20261105T143007Z`: dez chamadas reais concluídas, sem bloqueio do sandbox. [Evidência sintetizada e respostas sintéticas](../tests/evidence/behavioral-after-sandbox-2026-11-05.json); streams, stderr e configuração completa permanecem ignorados em `.local-evidence/behavioral/<run_id>/`. Baseline e atual receberam os mesmos prompts/fixtures por par. Nenhum agente foi delegado e nenhum provider alternativo foi selecionado.
+Runs `20261105T142852Z` e `20261105T143007Z`: dez chamadas reais concluídas, sem bloqueio do sandbox. [Evidência sintetizada e respostas sintéticas](../../tests/evidence/behavioral-after-sandbox-2026-11-05.json); streams, stderr e configuração completa permanecem ignorados em `.local-evidence/behavioral/<run_id>/`. Baseline e atual receberam os mesmos prompts/fixtures por par. Nenhum agente foi delegado e nenhum provider alternativo foi selecionado.
 
 | Cenário | Baseline | Atual | Leitura da nova referência na atual |
 | --- | --- | --- | --- |

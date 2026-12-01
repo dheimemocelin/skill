@@ -65,4 +65,4 @@ Prioridade: restaurar o funcionamento do sandbox read-only do Codex neste ambien
 
 Final validation: `python3 -m unittest discover -s tests -q` — 62 tests passed in 10.151 s; after adding a native code-mode-output assertion, all six evaluator tests passed again. `python3 scripts/validate_skills.py` and `git diff --check` exited 0. These are evaluation-mechanism/regression checks, not additional model trials.
 
-Follow-up: the [MCP release validation](mcp-release-validation.md) corrects the historical required-field rubric, records explicit-contract retests and preserves these earlier observations.
+Follow-up: the [MCP release validation](history/mcp-release-validation.md) corrects the historical required-field rubric, records explicit-contract retests and preserves these earlier observations.

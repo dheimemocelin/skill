@@ -1,10 +1,10 @@
-# Try Engineering OS
+# Examples
 
-Install software-engineering in a temporary project using the README command. Add the indicated specialty for each further task. Use only synthetic files.
+Install software-engineering in a temporary project with `npx skills add dheimemocelin/skill --skill software-engineering`. Add the indicated specialty for each further task. Use only synthetic files.
 
 ## Bug and regression
 
-Create calculator.py containing a function add(a, b) that returns a - b.
+Copy [examples/try-it/calculator.py](../examples/try-it/calculator.py) into the project. Its `add(a, b)` returns `a - b`.
 
 Ask your agent: “Investigate why add(3, 2) returns 1. Fix it, add a regression test and run it. Preserve the public interface.”
 

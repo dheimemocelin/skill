@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="140" viewBox="0 0 640 140" role="img" aria-labelledby="t d">
+  <title id="t">Engineering OS</title>
+  <desc id="d">Engineering OS wordmark with the Build, Review, Deliver loop</desc>
+  <rect width="640" height="140" rx="16" fill="#0f172a"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M70 46a30 30 0 0 1 30 0" stroke="#38bdf8"/>
+    <path d="M115 72a30 30 0 0 1-15 26" stroke="#a78bfa"/>
+    <path d="M70 98a30 30 0 0 1-15-26" stroke="#34d399"/>
+  </g>
+  <circle cx="85" cy="70" r="7" fill="#f8fafc"/>
+  <text x="150" y="78" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#f8fafc">Engineering OS</text>
+  <text x="152" y="108" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#94a3b8">BUILD → REVIEW → DELIVER</text>
+</svg>

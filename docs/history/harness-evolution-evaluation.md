@@ -75,7 +75,7 @@ Stable main is untouched. Before any future approved publication, review the sco
 
 ## Results
 
-[Sanitized execution evidence](../tests/evidence/harness-evolution-2026-11-30.json) retains native counters/configuration hashes, failed and rejected trials. Raw answers are deliberately excluded because ambient Claude instructions introduced unrelated organizational references.
+[Sanitized execution evidence](../../tests/evidence/harness-evolution-2026-11-30.json) retains native counters/configuration hashes, failed and rejected trials. Raw answers are deliberately excluded because ambient Claude instructions introduced unrelated organizational references.
 
 ### Stable A/A controls, not candidate gains
 

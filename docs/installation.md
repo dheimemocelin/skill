@@ -1,15 +1,41 @@
-# Project-scoped installation and updates
+# Installation
 
-Requires Git and Python 3.11+ for the examples/generator. Use `python` instead of `python3` where appropriate. Nothing installs globally or grants permissions. The stable library release is v2.0.3.
+Skills are plain folders containing a `SKILL.md` and optional `references/`. Installing them grants your agent no extra permissions.
+
+## With the `skills` CLI (recommended)
+
+Requires Node.js 22.20 or later (`skills` 1.9.1). Run it inside your project:
+
+```bash
+npx skills add dheimemocelin/skill                                  # choose skills and agents interactively
+npx skills add dheimemocelin/skill --skill software-engineering     # one skill
+npx skills add dheimemocelin/skill --skill '*' -a claude-code -a codex -y   # everything, no prompts
+npx skills add https://github.com/dheimemocelin/skill/tree/v2.0.3   # pinned release
+```
+
+Claude Code skills go to `.claude/skills/`; Codex and other agents that read the shared layout use `.agents/skills/`. The CLI writes a `skills-lock.json` that records the source commit. Commit it with the skills so teammates get the same version.
+
+```bash
+npx skills list                  # what is installed
+npx skills update                # move to the latest version
+npx skills remove git-quality    # uninstall one skill
+```
+
+Review updates with `git diff` before committing them. If you edited an installed skill, an update may replace your edits. See [compatibility](compatibility.md) for what has been tested.
+
+## Manual copy (no npm)
+
+Requires Git and Python 3.11+. Use `python` instead of `python3` on Windows if that is your Python 3 executable.
 
 ```bash
 git clone --branch v2.0.3 --depth 1 https://github.com/dheimemocelin/skill.git engineering-os
 cd engineering-os
 ```
 
-The version tag pins the installation. For later updates, select another reviewed tag or commit. Do not execute an unreviewed remote install script.
+The version tag pins the installation. Do not run unreviewed remote install scripts.
 
-## One skill, one local copy command
+### One skill
+
 
 From the checkout above, with a sibling consumer named `my-project`:
 
@@ -17,7 +43,7 @@ From the checkout above, with a sibling consumer named `my-project`:
 python3 -c "from shutil import copytree; copytree('skills/software-engineering', '../my-project/.agents/skills/software-engineering')"
 ```
 
-This creates missing parents and refuses an existing skill destination, preserving its content. It copies the full folder including references. Use `.claude/skills/software-engineering` for Claude Code. Replace the source/destination skill name together to select another skill. Names and intended tasks are indexed in the [README](../README.md#skills-and-practical-examples); the canonical `SKILL.md` is the detailed documentation, not a duplicate catalog.
+This creates missing parents and refuses an existing skill destination, preserving its content. It copies the full folder including references. Use `.claude/skills/software-engineering` for Claude Code. Replace the source/destination skill name together to select another skill. Names and intended tasks are listed in the [README](../README.md#pick-a-skill); the canonical `SKILL.md` is the detailed documentation, not a duplicate catalog.
 
 Minimal software work needs `software-engineering`; add `git-quality` for review/versioning. Install other specialties as needed. The optional `engineering-os` router coordinates installed specialties and does not replace them or automatically install dependencies. Global skill directories are deliberately not touched.
 

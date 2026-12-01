@@ -41,7 +41,7 @@ Historical evaluation reports describe their original local-only stage and old b
 - Run the interactive discovery and independent adversarial protocols before changing canonical instructions.
 - Obtain maintainer decisions for repository description/topics, private vulnerability reporting and a first tagged release.
 
-Execution results and scans are recorded in [sanitized readiness evidence](../tests/evidence/open-source-readiness-2026-11-30.json). This audit is not a numeric adoption score or proof that more documentation improves agent behavior.
+Execution results and scans are recorded in [sanitized readiness evidence](../../tests/evidence/open-source-readiness-2026-11-30.json). This audit is not a numeric adoption score or proof that more documentation improves agent behavior.
 
 ## Executed results
 
