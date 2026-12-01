@@ -62,4 +62,4 @@ python3 examples/evaluation/run_eval.py compare results.jsonl   # says NOT COMPA
 - **Remove before adding.** When an ablation shows an instruction makes no difference, prefer deleting it over adding more text.
 - **Local and optional.** No telemetry, no server, no database.
 
-The approach is adapted, not copied, from [How Uber Evals 1 Million Agent Skill Invocations a Month](https://www.uber.com/be/en/blog/optimizing-ubers-agent-skills/) (Uber Engineering, 2026): spec-first skills, a linter, papercut reports, trajectory evaluations and ablation, scaled down to files in one repository.
+Technical references and credits are listed in [SOURCES.md](../SOURCES.md).
