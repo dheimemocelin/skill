@@ -16,8 +16,8 @@ Learn the repo's conventions from contribution guidelines, project instructions,
 ## 1. Review a change
 
 1. Establish exactly what is being reviewed: staged index (`git diff --cached`), a commit, a branch against its merge base (`git diff main...HEAD`), or working files. Read callers and tests **from that same version**.
-2. Read the full diff, then the surrounding code of each changed function and its consumers.
-3. Apply [code review checklist](references/code-review.md).
+2. Read the full diff, then the surrounding code of each changed function and its consumers. Compare against the code before the change: a regression is behavior the diff removes or alters implicitly (a lost check, a changed default, order or error type), not only a flaw in new lines.
+3. Apply [code review checklist](references/code-review.md). For security, money, data deletion, migrations, concurrency or public contracts, also attack the change with [adversarial review](references/adversarial-review.md).
 4. Report findings in this format, most severe first:
 
 ```
@@ -27,7 +27,7 @@ Learn the repo's conventions from contribution guidelines, project instructions,
   Fix: filter by (id, tenant_id) and return 404 when absent.
 ```
 
-Severity: `critical` (security breach, data loss), `high` (wrong behavior in a main path), `medium` (edge case, missing test for risky logic), `low` (minor robustness). Style goes under `nit`. Separate confirmed defects from questions. "No material findings" is a valid result — do not invent issues.
+Severity: `critical` (security breach, data loss), `high` (wrong behavior in a main path), `medium` (edge case, missing test for risky logic), `low` (minor robustness). Style goes under `nit`. A finding is confirmed only when you can show the trigger, the code path and the wrong outcome; before reporting, look for a guard, constraint or test that refutes it. Unconfirmed concerns are questions. Separate confirmed defects from questions, and lead with the few findings that matter. "No material findings" is a valid result — do not invent issues.
 
 ## 2. Commit (only when authorized)
 
