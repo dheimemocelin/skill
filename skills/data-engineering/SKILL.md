@@ -1,6 +1,6 @@
 ---
 name: data-engineering
-description: Integrity, quality, grain, reconciliation, transformation and meaning of data. Use when the user wants a SQL query or data pipeline built or fixed, a number that looks wrong explained, totals reconciled, data quality checked, an ingestion job built, or a metric or KPI defined. Combine with ui-ux-design when the same task also needs a readable chart or dashboard.
+description: Integrity, quality, grain, reconciliation, transformation and meaning of data. Use when the user asks for a SQL query, a data pipeline or ETL, a report number that looks wrong, a reconciliation, a data quality check, an ingestion job, a dataset analysis, a KPI definition or a BI dashboard check. Not for dashboard visual styling alone (ui-ux-design); combine with it when both the numbers and the presentation need work.
 ---
 
 # Data engineering
@@ -9,7 +9,7 @@ Numbers must be correct and explainable before they are pretty.
 
 ## 1. Fix the data contract
 
-For a quick query on a well-known table, confirm grain and filters and go. For new metrics, pipelines or disputed numbers, answer these before writing the query or pipeline (from schemas, existing queries and docs; ask only what cannot be found):
+Skip this checklist only when grain, filters and the data contract are already established (for example, an existing documented query or table); state them and proceed. Reconciliation (section 4) still applies to any figure you report. Otherwise, answer these before writing the query or pipeline (from schemas, existing queries and docs; ask only what cannot be found):
 
 - **Grain:** one row = what? (one order, one order line, one customer per day)
 - **Source of truth:** which table/system is authoritative for each figure.

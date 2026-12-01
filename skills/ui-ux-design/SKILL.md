@@ -1,6 +1,6 @@
 ---
 name: ui-ux-design
-description: Visual quality, user experience, usability, accessibility and consistency of interfaces. Use when the user wants a screen, form, flow or component created, improved or critiqued, a layout fixed on mobile, an interface made clearer or better looking, or accessibility checked. Combine with software-engineering or data-engineering when the problem is also in the logic or the numbers behind the screen.
+description: Visual quality, user experience, usability, accessibility and consistency of interfaces. Use when the user asks to create or improve a page, screen, form, flow or component, make it look better, fix layout or mobile issues, review UX, work on a design system, or check accessibility. Not for backend errors behind a screen (software-engineering) or metric correctness (data-engineering).
 ---
 
 # UI/UX design

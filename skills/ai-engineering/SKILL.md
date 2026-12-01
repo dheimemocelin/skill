@@ -1,6 +1,6 @@
 ---
 name: ai-engineering
-description: Architecture and reliability of AI systems: LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user wants to build, debug or evaluate a chatbot, agent, prompt, retrieval pipeline or MCP integration, reduce hallucination, cost or latency, or measure model behavior. Combine with software-engineering for the surrounding deterministic code.
+description: Architecture and reliability of AI systems: LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user asks to create or improve a chatbot, agent, prompt, retrieval pipeline or MCP tool, compare models, reduce hallucination, latency or token cost, or test model behavior. Not for ordinary deterministic code (software-engineering); combine with it for the code around the model.
 ---
 
 # AI engineering
@@ -14,7 +14,7 @@ Before writing prompts or picking a model, write down:
 - **Task:** what the model must do and what it must never do (e.g. never invent a policy, never execute a payment).
 - **Data:** what data enters the prompt and its sensitivity. Personal or confidential data needs a reason, minimization and masking.
 - **Targets:** acceptable latency, cost per request and error tolerance.
-- **Eval set:** representative cases (a handful for a prompt tweak, 10–30 for a feature) — typical, edge, adversarial (prompt injection, out-of-scope) — each with the expected outcome. Store them in the repo (e.g. `evals/cases.jsonl`).
+- **Eval set:** sized by criticality, not by the size of the change: a handful of cases for a low-risk internal prompt, 10–30 for anything users rely on. Always include adversarial cases (prompt injection, out-of-scope) when the system holds authorization, calls tools or has external effects — typical, edge, adversarial (prompt injection, out-of-scope) — each with the expected outcome. Store them in the repo (e.g. `evals/cases.jsonl`).
 
 Verify model names, parameters and SDK features against the provider's current docs and the installed SDK version; do not rely on memory.
 

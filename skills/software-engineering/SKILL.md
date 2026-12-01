@@ -1,6 +1,6 @@
 ---
 name: software-engineering
-description: Software architecture, implementation, bug fixing, refactoring, testing and preserving existing contracts in application code, backends, APIs, CLIs and integrations. Use when the user wants to fix a bug or error, add or change a feature or endpoint, refactor, write or repair tests, or decide a technical design. Combine with another skill when the task also involves data correctness, model behavior or interface quality.
+description: Software architecture, implementation, bug fixing, refactoring, testing and preserving existing contracts. Use when the user asks to fix a bug, add a feature, change an endpoint, refactor a module, write tests, investigate an error or stack trace, or decide a technical design for application code, backends, APIs, CLIs and integrations. Not for metric reconciliation (data-engineering), model or prompt behavior (ai-engineering), visual design (ui-ux-design) or commit, PR and release work (git-quality); combine with those skills when a task genuinely spans them.
 ---
 
 # Software engineering
@@ -22,7 +22,7 @@ Project rules override this skill whenever they conflict.
 | Request | Do this |
 |---|---|
 | **Bug** | Reproduce → write a failing test or exact repro command → find the cause → fix narrowly → show the test now passes → run the related suite. |
-| **Small, clear change** | Make it, run the nearest relevant check, report briefly. No plan or acceptance list needed. |
+| **Small, low-risk change** (no public contract or data affected; bugs use the Bug row) | Make it, run the nearest relevant check plus checks for affected callers, report briefly. No plan or acceptance list needed. |
 | **Feature** | Write 2–5 acceptance examples (input → expected result, including one edge and one error case) → implement one end-to-end slice → cover the examples with tests. |
 | **Refactor** | Confirm existing tests cover the behavior (add characterization tests if not) → change in small steps → tests stay green after each step. Behavior must not change. |
 | **Design question** | Read [design review](references/design-review.md) and answer with options, trade-offs and a recommendation. No code unless asked. |

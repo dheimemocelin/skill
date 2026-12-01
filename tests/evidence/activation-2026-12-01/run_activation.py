@@ -41,14 +41,24 @@ def run(skills_dir, label, out, budget, spent, ids=None):
     if ids:
         cases = [c for c in cases if c["id"] in ids]
     env = {k: v for k, v in os.environ.items()}
+    run_dir = tempfile.mkdtemp(prefix="engos-activation-")
+    try:
+        return _run_cases(cases, skills_dir, label, out, budget, spent, env, run_dir)
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def _run_cases(cases, skills_dir, label, out, budget, spent, env, run_dir):
     with open(out, "a") as fh:
         for case in cases:
             if spent + float(PER_CALL_CAP) > budget:
                 print(f"STOP budget: spent={spent:.4f}")
                 break
-            # A fixed project path keeps the system prompt prefix identical, so the prompt cache applies.
-            tmp = str(Path(tempfile.gettempdir(), "engos-activation-probe"))
-            shutil.rmtree(tmp, ignore_errors=True)
+            # One project path per run keeps the system prompt prefix identical across cases,
+            # so the prompt cache applies. Only the directory this run created is ever removed.
+            tmp = str(Path(run_dir, "project"))
+            if Path(tmp).exists():
+                shutil.rmtree(tmp)
             if True:
                 shutil.copytree(skills_dir, Path(tmp, ".claude", "skills"))
                 subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
