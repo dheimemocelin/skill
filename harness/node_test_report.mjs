@@ -10,8 +10,10 @@ export default async function* report(source) {
     if (event.type === "test:enqueue" && data.nesting === 0) {
       enqueued.set(data.file, (enqueued.get(data.file) ?? 0) + 1);
     } else if ((event.type === "test:pass" || event.type === "test:fail") && data.details?.type !== "suite") {
-      results.push({ file: data.file, nesting: data.nesting, failed: event.type === "test:fail",
-                     skipped: Boolean(data.skip || data.todo) });
+      // Skipped and TODO tests are classified first: a failing TODO does not fail the run.
+      const skipped = Boolean(data.skip || data.todo);
+      results.push({ file: data.file, nesting: data.nesting, skipped,
+                     failed: event.type === "test:fail" && !skipped });
     }
   }
   const counts = { total: 0, skipped: 0, failed: 0, placeholders: 0 };

@@ -58,8 +58,11 @@ def report_counts(profile, report):
                 return None
             counts = {"total": data["numTotalTests"], "skipped": data["numPendingTests"] + data["numTodoTests"], "failed": data["numFailedTests"]}
         else:
-            stats = data["stats"]
-            counts = {"total": stats["expected"] + stats["unexpected"] + stats["flaky"] + stats["skipped"], "skipped": stats["skipped"], "failed": stats["unexpected"]}
+            stats = {key: data["stats"][key] for key in ("expected", "unexpected", "flaky", "skipped")}
+            # Validate each counter before summing: bool is an int subclass and would sum silently.
+            if any(type(value) is not int or value < 0 for value in stats.values()):
+                return None
+            counts = {"total": sum(stats.values()), "skipped": stats["skipped"], "failed": stats["unexpected"]}
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return consistent_counts(counts)

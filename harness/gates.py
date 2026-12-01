@@ -17,7 +17,7 @@ def test_status(evidence, counts):
         return "failed", None
     if counts is None:
         return "blocked", "test_report_unavailable"
-    if counts["failed"]:
+    if counts["failed"] or counts.get("fixture_failed"):
         return "failed", "test_failures_reported"
     if counts["total"] - counts["skipped"] <= 0:
         skipped = counts["skipped"] or counts.get("fixture_skipped", 0)
@@ -40,7 +40,7 @@ def read_counts(path):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         counts = consistent_counts({key: data[key] for key in ("total", "skipped", "failed")})
-        extra = {key: data[key] for key in ("fixture_skipped", "subtests_skipped")}
+        extra = {key: data[key] for key in ("fixture_skipped", "subtests_skipped", "subtests_failed", "fixture_failed")}
         if counts is None or set(data) != set(counts) | set(extra) or any(type(v) is not int or v < 0 for v in extra.values()):
             return None
         return {**counts, **extra}

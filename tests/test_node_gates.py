@@ -114,6 +114,11 @@ class NodeGatesTests(unittest.TestCase):
             "node unknown key": ("node-test", {"total": 1, "skipped": 0, "failed": 0, "placeholders": 0, "x": 1}),
             "node negative placeholders": ("node-test", {"total": 1, "skipped": 0, "failed": 0, "placeholders": -1}),
             "node junit xml": ("node-test", "<testsuites><testcase name='a'/></testsuites>"),
+            "playwright bool expected": ("playwright", {"stats": {"expected": True, "unexpected": 0, "flaky": 0, "skipped": 0}}),
+            "playwright bool unexpected": ("playwright", {"stats": {"expected": 1, "unexpected": False, "flaky": 0, "skipped": 0}}),
+            "playwright negative flaky": ("playwright", {"stats": {"expected": 2, "unexpected": 0, "flaky": -1, "skipped": 0}}),
+            "playwright float skipped": ("playwright", {"stats": {"expected": 1, "unexpected": 0, "flaky": 0, "skipped": 0.0}}),
+            "playwright missing counter": ("playwright", {"stats": {"expected": 1, "unexpected": 0, "skipped": 0}}),
         }
         for name, (profile, data) in cases.items():
             with self.subTest(name):
@@ -125,6 +130,22 @@ class NodeGatesTests(unittest.TestCase):
         (self.root / "same.test.cjs").write_text("require('node:test')('same.test.cjs', () => {});")
         result = evaluate_node(gate(args=["same.test.cjs"]), self.root)
         self.assertEqual((result["status"], result["tests"]), ("passed", {"total": 1, "skipped": 0, "failed": 0}))
+
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable")
+    def test_real_node_failing_todo_and_skip_are_not_failures(self):
+        (self.root / "todo.test.cjs").write_text(
+            "const t = require('node:test');"
+            "t('todo fails', {todo: true}, () => { throw Error('expected'); });"
+            "t('skip', {skip: true}, () => { throw Error('never runs'); }); t('ok', () => {});")
+        result = evaluate_node(gate(args=["todo.test.cjs"]), self.root)
+        self.assertEqual((result["status"], result["exit_code"], result["tests"]), ("passed", 0, {"total": 3, "skipped": 2, "failed": 0}))
+
+    @unittest.skipUnless(shutil.which("node"), "Node unavailable")
+    def test_real_node_genuine_failure_is_still_counted(self):
+        (self.root / "fail.test.cjs").write_text(
+            "const t = require('node:test'); t('todo', {todo: true}, () => {}); t('bad', () => { throw Error('x'); });")
+        result = evaluate_node(gate(args=["fail.test.cjs"]), self.root)
+        self.assertEqual((result["status"], result["tests"]), ("failed", {"total": 2, "skipped": 1, "failed": 1}))
 
     @unittest.skipUnless(shutil.which("node"), "Node unavailable")
     def test_real_node_mixed_results_are_counted_from_runner_events(self):

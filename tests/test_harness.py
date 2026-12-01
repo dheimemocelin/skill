@@ -197,7 +197,7 @@ class HarnessTests(unittest.TestCase):
             "class Sub(unittest.TestCase):\n"
             " def test_sub(self):\n  for i in range(3):\n   with self.subTest(i=i): self.skipTest('sub')\n")
         self.assertEqual(final["state"], "completed")
-        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 0, "failed": 0, "fixture_skipped": 1, "subtests_skipped": 3})
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 0, "failed": 0, "fixture_skipped": 1, "subtests_skipped": 3, "subtests_failed": 0, "fixture_failed": 0})
 
     def test_unittest_only_fixture_skips_never_pass(self):
         final = self.unittest_gate(
@@ -208,14 +208,35 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(final["state"], "blocked")
         self.assertEqual(final["gates"]["test"]["reason"], "all_tests_skipped")
 
+    def test_unittest_subtest_failures_are_counted_per_method_and_kept_as_evidence(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class T(unittest.TestCase):\n"
+            " def test_sub(self):\n  for i in range(3):\n   with self.subTest(i=i): self.assertEqual(i, -1)\n"
+            " def test_ok(self): pass\n")
+        self.assertEqual(final["state"], "failed")
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 0, "failed": 1, "fixture_skipped": 0,
+                                                           "subtests_skipped": 0, "subtests_failed": 3, "fixture_failed": 0})
+
+    def test_unittest_fixture_failure_is_evidence_not_a_method(self):
+        final = self.unittest_gate(
+            "import unittest\n"
+            "class T(unittest.TestCase):\n"
+            " @classmethod\n def setUpClass(cls): raise RuntimeError('fixture broke')\n"
+            " def test_a(self): pass\n"
+            "class Ok(unittest.TestCase):\n def test_b(self): pass\n")
+        self.assertEqual(final["state"], "failed")
+        tests = final["gates"]["test"]["tests"]
+        self.assertEqual((tests["total"], tests["failed"], tests["fixture_failed"]), (1, 0, 1))
+
     def test_inconsistent_unittest_report_is_rejected(self):
         from harness.gates import read_counts
         cases = {
-            "skips exceed total": {"total": 1, "skipped": 2, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0},
-            "negative": {"total": 1, "skipped": 0, "failed": -1, "fixture_skipped": 0, "subtests_skipped": 0},
+            "skips exceed total": {"total": 1, "skipped": 2, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0},
+            "negative": {"total": 1, "skipped": 0, "failed": -1, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0},
             "unknown key": {"total": 1, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "x": 1},
             "missing key": {"total": 1, "skipped": 0, "failed": 0},
-            "bool count": {"total": True, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0},
+            "bool count": {"total": True, "skipped": 0, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0},
         }
         for name, data in cases.items():
             with self.subTest(name):
@@ -243,7 +264,7 @@ class HarnessTests(unittest.TestCase):
     def test_unittest_gate_reports_structured_counts(self):
         final = self.unittest_gate("import unittest\nclass T(unittest.TestCase):\n def test_a(self): pass\n @unittest.skip('x')\n def test_b(self): pass\n")
         self.assertEqual(final["state"], "completed")
-        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 1, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0})
+        self.assertEqual(final["gates"]["test"]["tests"], {"total": 2, "skipped": 1, "failed": 0, "fixture_skipped": 0, "subtests_skipped": 0, "subtests_failed": 0, "fixture_failed": 0})
 
     def test_unittest_gate_without_report_is_blocked(self):
         from harness.gates import test_status
