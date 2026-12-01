@@ -1,6 +1,6 @@
 ---
 name: engineering-os
-description: Coordination of multidisciplinary deliveries, including planning, dependencies, delegation and resuming work. Use when one request spans several areas, such as data, backend and interface, or when continuing multi-step work from an earlier session. Single-area tasks go to that area's skill.
+description: Coordination of multidisciplinary deliveries, including planning, dependencies, delegation and resuming work. Use when a task spans several disciplines at once, such as a feature touching backend, database, UI and release, a data pipeline feeding a dashboard, or an AI feature with an API and an interface, or when the user asks to build or ship something end-to-end, or to resume multi-stage work from an earlier session. For a single-area task, use that specialty skill directly.
 ---
 
 # Engineering OS
@@ -31,7 +31,7 @@ Load only skills needed for the current step, several if needed; apply a missing
 4. **Parallelize:** run or delegate independent slices in parallel only when the environment supports it; never assume unavailable orchestration.
 5. **Checkpoint:** for long work, keep done / verified / pending visible.
 
-Build each slice with the smallest compatible change and secure defaults, verify it, then review the full diff (independently when risk justifies it).
+Build each slice with the smallest compatible change and secure defaults, verify it, then review the full diff (independently when risk justifies it). When UI changed, include visual quality and accessibility checks.
 
 ```
 **Result:** per acceptance criterion (met / not met)
