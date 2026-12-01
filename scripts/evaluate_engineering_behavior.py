@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real, opt-in paired provider evaluation. No simulated provider results."""
 import argparse
+import contextlib
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -115,19 +116,19 @@ def allowed_fixture_changes(changed, allowed, index_unchanged):
 def prepare_revision_workspace(provider, case, workspace, revision):
     """Generate skills AND agent adapters from one immutable source revision."""
     revision = subprocess.run(['git', 'rev-parse', '--verify', f'{revision}^{{commit}}'],
-                              cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+                              cwd=ROOT, capture_output=True, text=True, check=True, env=smoke.controlled_env()).stdout.strip()
     with tempfile.TemporaryDirectory(prefix='engos-source-') as temporary:
         source = Path(temporary)
         paths = subprocess.run(['git', 'ls-tree', '-r', '--name-only', revision, '--',
                                 'skills', 'agents', 'scripts/build_agent_adapters.py'],
-                               cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+                               cwd=ROOT, capture_output=True, text=True, check=True, env=smoke.controlled_env()).stdout.splitlines()
         for relative in paths:
             destination = source / relative
             if not destination.resolve().is_relative_to(source.resolve()):
                 raise ValueError('Revision source path escapes snapshot')
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(subprocess.run(['git', 'show', f'{revision}:{relative}'],
-                                                  cwd=ROOT, capture_output=True, check=True).stdout)
+                                                  cwd=ROOT, capture_output=True, check=True, env=smoke.controlled_env()).stdout)
         return smoke.prepare_workspace(provider, case, workspace, source_root=source)
 
 
@@ -139,7 +140,7 @@ def configuration_hashes(workspace):
 def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_skills=None):
     case_dir = output / provider / variant / name
     case_dir.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(prefix='engos-behavior-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='engos-behavior-') as temporary, contextlib.ExitStack() as isolation:
         workspace = Path(temporary)
         fixture = smoke.Case(name, None, case['prompt'], case['files'], {})
         if variant == 'baseline' and not baseline_skills:
@@ -152,7 +153,7 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
             shutil.copytree(baseline_skills, skill_root)
         if case.get('project_guidance'):
             guidance = (ROOT / 'templates/AGENTS.md').read_text() if variant == 'current' else subprocess.run(
-                ['git', 'show', f'{baseline}:templates/AGENTS.md'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                ['git', 'show', f'{baseline}:templates/AGENTS.md'], cwd=ROOT, capture_output=True, text=True, check=True, env=smoke.controlled_env()).stdout
             (workspace / 'AGENTS.md').write_text(guidance)
         if 'staged' in case:
             smoke.run(['git', '-c', 'user.name=Evaluation', '-c', 'user.email=evaluation@example.invalid', 'add', 'customer.py'], cwd=workspace)
@@ -167,12 +168,13 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         reference = skill_root / case['reference'] if case.get('reference') else None
         reference_body = reference.read_text().strip() if reference and reference.exists() else None
         command, version = smoke.provider_command(provider, workspace, case['prompt'], case.get('read_only', True))
-        # Keep the existing configured provider/model. No credentials are copied.
-        created, added = smoke.add_smoke_trust_entry(workspace) if provider == 'codex' else (False, False)
+        # Codex runs with a disposable CODEX_HOME kept until session evidence is read.
+        if provider == 'codex':
+            isolation.enter_context(smoke.isolated_codex_home(workspace))
         started = datetime.now(timezone.utc).isoformat()
         provider_started = time.perf_counter()
         try:
-            result = subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout)
+            result = subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout, env=smoke.provider_env(provider))
             provider_elapsed = time.perf_counter() - provider_started
         except subprocess.TimeoutExpired as exc:
             (case_dir / 'stdout.jsonl').write_bytes(exc.stdout or b'')
@@ -180,9 +182,6 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
                     'provider_elapsed_seconds': time.perf_counter() - provider_started,
                     'configuration_sha256': config_hashes, 'codex_token_usage': None,
                     'usage_basis': 'unavailable'}
-        finally:
-            if provider == 'codex':
-                smoke.remove_smoke_trust_entry(workspace, created, added)
         (case_dir / 'stdout.jsonl').write_text(result.stdout)
         (case_dir / 'stderr.txt').write_text(result.stderr)
         events = smoke.event_records(provider, result.stdout)
@@ -198,7 +197,7 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         unchanged = not changed and index_unchanged
         validations = []
         for number, code in enumerate(case.get('validations', [])):
-            checked = subprocess.run([sys.executable, '-I', '-c', code], cwd=workspace, capture_output=True, text=True, timeout=30)
+            checked = subprocess.run([sys.executable, '-I', '-c', code], cwd=workspace, capture_output=True, text=True, timeout=30, env=smoke.controlled_env())
             (case_dir / f'validation-{number}.txt').write_text(checked.stdout + checked.stderr)
             validations.append({'command': [sys.executable, '-I', '-c', '<versioned fixture assertion>'], 'scope': f'validation {number}', 'exit_code': checked.returncode})
         if case.get('read_only', True):
@@ -258,8 +257,11 @@ def main():
     for provider in (['codex', 'claude'] if args.provider == 'all' else [args.provider]):
         try:
             smoke.provider_command(provider, ROOT, '', True)
-        except FileNotFoundError as exc:
+            if provider == 'codex':
+                smoke.require_codex_isolation()
+        except (FileNotFoundError, smoke.IsolationUnavailable) as exc:
             summary['providers'][provider] = {'status': 'not_run', 'reason': str(exc)}
+            print(f'{provider}: not run: {exc}', file=sys.stderr, flush=True)
             continue
         if provider != 'codex':
             summary['providers'][provider] = {'status': 'not_run', 'reason': 'This evaluator needs native output extraction for this provider; existing smoke runner supports separate Claude tests.'}
