@@ -85,7 +85,7 @@ python3 scripts/validate_skills.py
 python3 -m unittest discover -s tests -v
 ```
 
-Tests cover canonical skills/agents, adapter generation and the optional Harness. JSON Schema checks use an existing `jsonschema` installation; absence is reported as skip, not standards validation. Real provider runs can consume quota and remain separate. See the [evidence policy](tests/evidence/README.md) and [behavioral evaluation procedure](docs/skill-evaluation.md).
+Tests cover canonical skills/agents, adapter generation and the optional Harness. Locally, JSON Schema checks use an existing `jsonschema` installation and are skipped without it. CI installs it and fails if any test is skipped. Real provider runs can consume quota and remain separate. See the [evidence policy](tests/evidence/README.md) and [behavioral evaluation procedure](docs/skill-evaluation.md).
 
 ## Contribute and release
 

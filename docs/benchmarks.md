@@ -12,6 +12,8 @@ python3 -m unittest discover -s tests -v
 python3 scripts/evaluate_engineering_behavior.py --execute --provider codex --baseline <baseline-sha> --cases-file examples/behavioral/capability-probes.json --timeout 120
 ```
 
+Codex runs use a disposable `CODEX_HOME` that trusts only the synthetic fixture, so project agents are discoverable without touching your personal Codex configuration. Authentication comes from `CODEX_API_KEY` in the environment; no credential file is copied or linked. Without it, the Codex provider is reported as `not_run` with a clear reason and nothing is changed. A ChatGPT sign-in stored in your personal `CODEX_HOME` is deliberately not reused. Provider credentials (`CODEX_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are passed only to the provider CLI that needs them. Git, adapter generation and fixture validations, which run agent-written code, get an explicit environment without them, and the disposable Codex configuration excludes them from the agent's own shell commands.
+
 Replace `<baseline-sha>` with an actual reviewed commit available in local Git history; a shallow clone may need that revision fetched. Do not compare the literal placeholder. `--execute` authorizes real provider calls. The evaluator generates historical skills AND agents from the baseline revision and installs each arm's project guidance. It records configuration/fixture hashes, native token counters where available, allowed file changes and independent assertions. `--baseline-skills` instead changes only skills and retains current agents; it is not a full historical installation.
 
 ## Existing scenario sets
