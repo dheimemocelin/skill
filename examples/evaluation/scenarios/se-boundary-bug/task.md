@@ -1,0 +1,1 @@
+Customers report that an order of exactly 100.00 does not get the 10% discount promised for orders "from 100.00". Find the cause, fix it, and add a regression test. Keep the public function `final_total(subtotal: Decimal) -> Decimal` unchanged.

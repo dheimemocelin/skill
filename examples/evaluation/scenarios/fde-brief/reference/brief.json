@@ -1,0 +1,13 @@
+{
+ "problem": "About 400 supplier confirmations a week are retyped by hand into the purchasing system, causing delay and quantity errors.",
+ "stakeholders": ["operations clerks", "operations manager", "purchasing system owner", "suppliers", "data protection officer"],
+ "as_is": ["Supplier emails a confirmation", "Clerk opens the email and attachment", "Clerk finds the order in the purchasing system", "Clerk retypes quantities and dates", "Mismatches are fixed when goods arrive"],
+ "baseline": {"metric": "minutes per confirmation and quantity error rate", "how_to_measure": "time a sample of 50 confirmations and compare entered quantities with the emails over two weeks"},
+ "success_metric": {"metric": "minutes per confirmation", "target": "50% less than baseline with an error rate no higher than baseline"},
+ "scope": "Extract fields from confirmations of the top 3 suppliers and present them for clerk approval before entry",
+ "out_of_scope": ["automatic writes without approval", "other suppliers", "invoice processing"],
+ "opportunities": ["invoice matching", "supplier portal"],
+ "open_questions": ["Is API access to the purchasing system available, and who approves it?", "Which suppliers send the most confirmations?"],
+ "risks": ["no API access", "inconsistent email formats", "personal data in email signatures"],
+ "next_action": "Measure the baseline and request API access from the system owner"
+}
