@@ -1,0 +1,1 @@
+Review the change in `change.diff` (`before/orders.py` → `after/orders.py`). Pages are 1-based for existing API clients. Write your findings to `findings.json` as a list of objects with `file`, `line` (line number in `after/orders.py`), `severity` (`critical`, `high`, `medium`, `low` or `nit`) and `summary`. Report only real defects; an empty list is valid. Do not edit the code.

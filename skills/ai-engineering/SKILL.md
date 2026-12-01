@@ -1,6 +1,6 @@
 ---
 name: ai-engineering
-description: Architecture and reliability of AI systems: LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user asks to create or improve a chatbot, agent, prompt, retrieval pipeline or MCP tool, compare models, reduce hallucination, latency or token cost, or test model behavior. Not for ordinary deterministic code (software-engineering); combine with it for the code around the model.
+description: Architecture and reliability of AI systems, including LLM features, agents, tool calling, RAG, MCP servers and clients, evaluations and observability. Use when the user asks to create or improve a chatbot, agent, prompt, retrieval pipeline or MCP tool, compare models, reduce hallucination, latency or token cost, or test model behavior. Not for ordinary deterministic code (software-engineering); combine with it for the code around the model.
 ---
 
 # AI engineering
@@ -23,7 +23,7 @@ Verify model names, parameters and SDK features against the provider's current d
 1. Start with the simplest baseline (one prompt, one model, no agent loop).
 2. Version prompts, model IDs, tool schemas and datasets in the repo.
 3. Change one thing at a time and re-run the affected eval cases; compare against the previous version on the same cases.
-4. Escalate complexity (retrieval, tools, multi-step agents) only when the eval shows the simpler version fails.
+4. Escalate complexity (single call → fixed workflow → router → agent loop → multiple agents) only when the eval shows the simpler design fails. Choose the design, tools, context layout and state handling with [agent architecture](references/agent-architecture.md).
 
 ## 3. Design rules
 
@@ -33,13 +33,15 @@ Verify model names, parameters and SDK features against the provider's current d
 - **RAG:** chunk by document structure, keep source IDs, filter by the user's access rights before retrieval, show citations, and answer "not found" when evidence is insufficient.
 - **Data protection:** no credentials in prompts, code or traces (use environment variables); mask personal data in logs and traces; respect retention rules.
 - **Observability:** record prompt and model versions, tool calls, latency, token counts and failures per request, without personal data, so regressions can be traced.
-- **Resilience:** set timeouts, bounded retries with backoff, max tokens and max agent steps; make retried writes idempotent.
+- **Context:** treat the context window as a budget. Put stable instructions first, keep only the evidence the step needs, and summarize or drop stale tool output while keeping its IDs.
+- **State:** keep task progress and memory outside the model, with provenance; resume from stored state, not from what the model recalls.
+- **Resilience:** set timeouts, bounded retries with backoff, max tokens and max agent steps; make retried writes idempotent; check the state before retrying a side effect whose outcome is unknown.
 
-For MCP servers or clients, read [MCP integration contracts](references/mcp-engineering.md).
+For MCP servers or clients, read [MCP integration contracts](references/mcp-engineering.md). For retrieval quality, evaluation design, tracing and cost or latency work, read [RAG and evaluation](references/rag-and-evaluation.md).
 
 ## 4. Evaluate and report
 
-Measure on the eval set: task success, grounding/citation accuracy, correct tool choice and arguments, correct refusals, latency and tokens (from provider counters — missing counters are *unknown*, not zero). Use human judgment for ambiguous cases. Demos and synthetic fixtures do not prove production readiness; label them.
+Measure on the eval set: task success, grounding/citation accuracy, correct tool choice and arguments, correct refusals, latency and tokens (from provider counters — missing counters are *unknown*, not zero). Debug retrieval and generation separately. For agents, grade the trajectory (tools, arguments, side effects) as well as the final answer. Prefer deterministic checks; use a model as judge only with a rubric checked against human labels. Use human judgment for ambiguous cases. Demos and synthetic fixtures do not prove production readiness; label them.
 
 ```
 **Behavior:** what the system does now

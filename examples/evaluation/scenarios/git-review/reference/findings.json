@@ -1,0 +1,4 @@
+[
+ {"file": "orders.py", "line": 26, "severity": "critical", "summary": "update_status no longer checks tenant_id: any tenant can change another tenant's order."},
+ {"file": "orders.py", "line": 18, "severity": "high", "summary": "start = page * page_size skips the first page for 1-based clients (regression)."}
+]

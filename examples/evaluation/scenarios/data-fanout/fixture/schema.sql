@@ -1,0 +1,2 @@
+CREATE TABLE invoices (id INTEGER PRIMARY KEY, issued_on TEXT NOT NULL, amount_cents INTEGER NOT NULL, status TEXT NOT NULL);
+CREATE TABLE payments (id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices(id), paid_on TEXT NOT NULL, amount_cents INTEGER NOT NULL);

@@ -27,3 +27,5 @@ Install ai-engineering for: “Build a sentiment agent with an injected fake cla
 Install git-quality for: “Review only my staged diff against its contract. Find supported defects and preserve unstaged edits.”
 
 Record your installed release, host/provider version, observed outcome and limitations. Share a synthetic reproduction through the repository's GitHub issue form. Instructions require normal host permissions and do not establish live integration or model accuracy by themselves.
+
+To compare agents with and without the skills on graded tasks, see [A/B/C evaluation scenarios](../examples/evaluation/README.md).

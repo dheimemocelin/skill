@@ -26,15 +26,18 @@ Check row counts, nulls, duplicates on the key, value ranges, orphan foreign key
 
 **SQL**
 - Check every join for fan-out: compare `COUNT(*)` before and after the join.
-- Aggregate at the declared grain; never `SUM` a value already repeated by a join.
+- Aggregate at the declared grain; never `SUM` a value already repeated by a join. Pre-aggregate the many side to the key before joining.
+- Use half-open date ranges (`>= start AND < next_start`) so the last day and timestamps are included.
 - Use CTEs with clear names; comment the business rule next to each filter.
 - For performance issues, read the query plan before rewriting.
 
 **Pipelines**
 - Document lineage: source → transformations → destination → consumers.
-- Make loads idempotent (re-running gives the same result) with incremental checkpoints.
+- Make loads idempotent (re-running gives the same result): merge on a key or overwrite a partition, never blind appends. Commit the watermark only after the data, and reprocess an overlap window for late records.
+- Treat schema changes as contract changes: additive changes are safe; renames, type changes and removals go expand → migrate → contract, with consumers found through lineage.
 - Add checks for completeness, uniqueness, validity and freshness, with alerts that say what to do.
 - Keep raw input untouched; transform into new tables.
+- For table design, incremental strategy, schema evolution, quality monitoring and governance, read [modeling, pipelines and governance](references/pipelines-and-modeling.md).
 
 **Analysis and dashboards**
 - State the decision the analysis supports, the audience and the comparison period.

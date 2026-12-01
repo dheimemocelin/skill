@@ -1,0 +1,18 @@
+<html>
+<head><title>Signup</title></head>
+<body>
+  <div class="card">
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <div class="btn" onclick="submitForm()">Go</div>
+    <div id="msg" style="color:red"></div>
+  </div>
+  <script>
+    function submitForm() {
+      const e = document.getElementById('email').value;
+      if (!e.includes('@')) { document.getElementById('msg').innerText = 'Error'; return; }
+      fetch('/signup', {method: 'POST'});
+    }
+  </script>
+</body>
+</html>

@@ -70,3 +70,20 @@ class SkillSafetyRulesTest(unittest.TestCase):
             with self.subTest(skill=skill.name):
                 self.assertTrue(any(w in text for w in ("credential", "secret")), "credential rule missing")
                 self.assertIn("personal data", text)
+
+
+class SkillFrontmatterYamlTest(unittest.TestCase):
+    """Installers parse frontmatter as strict YAML; an unquoted ': ' in a plain scalar makes it invalid."""
+
+    def test_plain_frontmatter_values_have_no_mapping_indicator(self):
+        root = Path(__file__).resolve().parents[1] / "skills"
+        for skill in sorted(p for p in root.iterdir() if (p / "SKILL.md").is_file()):
+            front = (skill / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+            for line in front.strip().splitlines():
+                key, _, value = line.partition(":")
+                value = value.strip()
+                with self.subTest(skill=skill.name, key=key):
+                    if value[:1] not in ("'", '"', "|", ">"):
+                        self.assertNotIn(": ", value)
+                        self.assertFalse(value.endswith(":"))
+                        self.assertNotIn(" #", value)

@@ -19,11 +19,14 @@ From the request and existing product, identify: who uses it, the main task, wha
 
 ## 3. Visual quality rules
 
+- **Identity:** before styling a new screen or product, write one sentence for the visual direction (tone, density, one distinctive element) derived from the product and its brand, and apply it consistently. Extend an existing design system through its tokens instead of adding parallel styles.
+
 - **Hierarchy:** one clear focal point per screen; at most 3 text sizes in a section; group related items and separate groups with space, not lines.
 - **Spacing:** use a consistent scale (e.g. 4/8/12/16/24/32 px); align to a grid; equal spacing for equal relationships.
 - **Typography:** body text ≥ 16px on mobile, line length 45–80 characters, line height ~1.5.
 - **Color:** text contrast ≥ 4.5:1 (3:1 for large text and UI controls); never use color alone to convey status — add icon or text.
-- **Restraint:** avoid generic card grids, gratuitous gradients, shadows and animation that compete with the content. Every element must earn its place.
+- **Restraint:** avoid the generic AI look: uniform card grids for unlike content, decorative gradients and glow, centered text everywhere, filler copy and placeholder statistics. Every element must earn its place.
+- **Feedback:** every action shows a pressed state, progress when it takes longer than about 300 ms, and a result. Destructive actions offer undo or confirmation.
 - **Motion:** short (150–250ms), purposeful, and disabled for reduced-motion preferences.
 
 ## 4. Accessibility (non-negotiable)
@@ -35,7 +38,7 @@ From the request and existing product, identify: who uses it, the main task, wha
 
 ## 5. Verify for real
 
-Render and look at the result when a renderer or preview is available: check mobile and desktop widths, every state from step 2, keyboard navigation and contrast. Source or structural assertions alone do not prove visual quality. If rendering is not available, say exactly what was not visually verified.
+Render and look at the result when a renderer or preview is available: check mobile and desktop widths, every state from step 2, keyboard navigation and contrast. Source or structural assertions alone do not prove visual quality. If rendering is not available, say exactly what was not visually verified. For new interfaces, design systems or visual sign-off, use the checklist in [visual craft and evaluation](references/visual-craft.md).
 
 ## Scope discipline
 
