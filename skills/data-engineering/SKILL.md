@@ -9,11 +9,11 @@ Numbers must be correct and explainable before they are pretty. Architecture mus
 
 ## Size the work first
 
-- **Query, KPI or number check:** sections 1–4 and Deliver.
+- **Query, KPI or number check:** sections 1–5 and Deliver.
 - **Pipeline or dataset:** sections 1–5, plus the matching references.
 - **Platform, architecture, migration or simplification:** the lifecycle below, plus the matching references.
 
-Every flow, including the smallest, keeps reconciliation or verification, honest evidence, data protection and the authorization limits: no paid APIs, cloud resources, deployments or destructive changes without explicit authorization.
+Every flow, including the smallest, keeps reconciliation or verification, honest evidence, data protection (section 5: no personal data exported, pasted or logged; credentials only from the secret store) and the authorization limits: no paid APIs, cloud resources, deployments or destructive changes without explicit authorization.
 
 Read only the references the current task and step need:
 
@@ -82,7 +82,7 @@ Check row counts, nulls, duplicates on the key, value ranges, orphan foreign key
 **Pipelines**
 - Document lineage: source → transformations → destination → consumers.
 - Make loads idempotent (re-running gives the same result): merge on a key or overwrite a partition, never blind appends. Commit the watermark only after the data, and reprocess an overlap window for late records.
-- Treat schema changes as contract changes: additive changes are safe; renames, type changes and removals go expand → migrate → contract, with consumers found through lineage.
+- Treat schema changes as contract changes: additive changes (a new column) are often compatible but not automatically safe: positional consumers (`SELECT *`, CSV by column order, `INSERT` without a column list), strict schemas, contract validators and serializers can break. Before publishing any change, check the contract, the consumers found through lineage, strict schemas and dependencies, and test compatibility. Renames, type changes and removals go expand → migrate → contract.
 - Add checks for completeness, uniqueness, validity and freshness, with alerts that say what to do.
 - Keep raw input untouched; transform into new tables.
 - Test with small synthetic inputs, including re-runs, late and duplicate records.

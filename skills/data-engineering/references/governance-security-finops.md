@@ -8,7 +8,7 @@ Read when setting up catalogs, ownership, access control, privacy controls, or w
 - **Metadata:** technical (schemas, lineage, freshness, usage) and business (definitions, glossary terms, metric owners, sensitivity).
 - **Business glossary:** one definition per term, linked to the datasets and metrics that implement it.
 - **Classification:** label columns and datasets by sensitivity (public, internal, confidential, personal, sensitive personal data under the LGPD, payment data) at ingestion; propagate labels through lineage.
-- **Catalog choice:** start with what the platform provides (Unity Catalog, Microsoft Purview, Lake Formation with Glue Data Catalog, DataZone / SageMaker Unified Studio, Dataplex, Snowflake or BigQuery native features) or the transformation tool's documentation. Deploy an open-source catalog (OpenMetadata, DataHub) when many teams, tables and tools need one place for search, lineage, ownership and quality; both require operating several services.
+- **Catalog choice:** start with what the platform provides (Unity Catalog, Microsoft Purview, Lake Formation with Glue Data Catalog, DataZone / SageMaker Unified Studio, Knowledge Catalog (formerly Dataplex Universal Catalog), Snowflake or BigQuery native features) or the transformation tool's documentation. Deploy an open-source catalog (OpenMetadata, DataHub) when many teams, tables and tools need one place for search, lineage, ownership and quality; both require operating several services.
 
 ## Privacy and the LGPD
 

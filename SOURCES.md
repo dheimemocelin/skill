@@ -128,4 +128,14 @@ The data-engineering skill's references (architecture patterns, technology decis
 
 Unavailable: MicrosoftDocs/architecture-center (404 through the GitHub API) and the OpenMetadata/OpenMetadata path (404; the project lives at open-metadata/OpenMetadata).
 
-Not verified and therefore not stated as facts in the references: whether Azure Synapse is retired, which of DataZone or SageMaker Unified Studio AWS recommends for new work, and the current naming of Dataplex catalog features. Prices are never stated; the references point to official pricing pages and calculators. The "Lia" simplification lessons come only from the user's description.
+Google Cloud names were checked on docs.cloud.google.com on 2026-12-06:
+- "Dataplex Universal Catalog has evolved to Knowledge Catalog" (dataplex/docs/introduction).
+- Cloud Run functions (functions/docs/concepts/overview).
+- "Managed Service for Apache Spark serverless" (dataproc-serverless/docs/overview).
+- "Managed Service for Apache Airflow" appears only as the Composer page title, because the page body could not be read.
+
+Not verified, and therefore not stated as facts in the references:
+- whether Azure Synapse is retired;
+- which of DataZone or SageMaker Unified Studio AWS recommends for new work.
+
+License classes are recorded per component and revision: AGPL-3.0 (Grafana) is OSI-approved copyleft open source, while ELv2 (Airbyte, Soda Core) is source-available and not OSI-approved. Prices are never stated; the references point to official pricing pages and calculators. The "Lia" simplification lessons come only from the user's description.

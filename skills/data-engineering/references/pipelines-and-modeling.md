@@ -48,7 +48,7 @@ A contract between a producer and its consumers states: identity and version, ow
 
 ## Schema evolution
 
-Additive changes (a new nullable column) are safe. Renames, type changes and removals need expand → migrate → contract. Detect upstream drift at ingestion and fail or quarantine; never coerce silently. Tell the consumers named in the lineage before breaking changes.
+Additive changes (a new nullable column) are often compatible but not necessarily safe: consumers that read by position (`SELECT *`, CSV files by column order, `INSERT` without a column list), strict schemas (contracts that forbid extra fields, Avro or Protobuf readers without defaults, typed models) and dependent views can break. Before publishing, check the contract, the consumers from lineage, strict schemas and dependencies, and run a compatibility test. Renames, type changes and removals need expand → migrate → contract. Detect upstream drift at ingestion and fail or quarantine; never coerce silently. Tell the consumers named in the lineage before breaking changes.
 
 ## Data quality
 

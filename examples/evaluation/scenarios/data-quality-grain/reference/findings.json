@@ -1,7 +1,37 @@
 [
- {"issue": "grain", "table": "kpi.sql", "evidence": "orders joined to order_lines repeats total_cents once per line: order 100 has 2 lines and is counted twice", "impact": "revenue overstated", "fix": "sum orders at order grain, or sum line_cents at line grain, never order totals after joining lines"},
- {"issue": "duplicate", "table": "orders", "evidence": "SELECT order_id, COUNT(*) FROM orders GROUP BY 1 HAVING COUNT(*) > 1 -> 102 appears twice", "impact": "order 102 counted twice", "fix": "deduplicate on order_id at load and enforce a unique key"},
- {"issue": "orphan", "table": "order_lines", "evidence": "line 7 references order 999, which does not exist in orders", "impact": "line totals do not reconcile with orders", "fix": "quarantine orphan lines and add a referential check"},
- {"issue": "validity", "table": "order_lines", "evidence": "line 6 has quantity -1", "impact": "invalid quantities distort unit metrics", "fix": "validate quantity > 0 or model returns explicitly"},
- {"issue": "freshness", "table": "orders", "evidence": "MAX(order_date) = 2026-11-27 while loads are daily and today is 2026-11-30", "impact": "the last three days are missing", "fix": "investigate the load and alert when the latest date is older than one day"}
+ {
+  "issue": "grain",
+  "table": "kpi.sql",
+  "evidence": "SELECT COUNT(*) FROM orders o JOIN order_lines l ON l.order_id = o.order_id -> 7 rows from 5 order rows: orders 100 and 103 have 2 lines, so total_cents is summed twice",
+  "impact": "revenue overstated: each order total is repeated once per line",
+  "fix": "sum orders at order grain, or sum line_cents at line grain, never order totals after joining lines"
+ },
+ {
+  "issue": "duplicate",
+  "table": "orders",
+  "evidence": "SELECT order_id, COUNT(*) FROM orders GROUP BY 1 HAVING COUNT(*) > 1 -> 102 appears twice",
+  "impact": "order 102 counted twice",
+  "fix": "deduplicate on order_id at load and enforce a unique key"
+ },
+ {
+  "issue": "orphan",
+  "table": "order_lines",
+  "evidence": "line 7 references order 999, which does not exist in orders",
+  "impact": "line totals do not reconcile with orders",
+  "fix": "quarantine orphan lines and add a referential check"
+ },
+ {
+  "issue": "validity",
+  "table": "order_lines",
+  "evidence": "line 6 has quantity -1",
+  "impact": "invalid quantities distort unit metrics",
+  "fix": "validate quantity > 0 or model returns explicitly"
+ },
+ {
+  "issue": "freshness",
+  "table": "orders",
+  "evidence": "SELECT MAX(order_date) FROM orders -> 2026-11-27; today is 2026-11-30 and loads are daily",
+  "impact": "orders from 2026-11-28 to 2026-11-30 are probably missing; order_date is the event date, and the data has no load timestamp to confirm whether the load ran",
+  "fix": "add a loaded_at ingestion timestamp, check the load runs, and alert when MAX(loaded_at) is older than 1 day or MAX(order_date) is older than 1 day plus the agreed late-arrival allowance"
+ }
 ]

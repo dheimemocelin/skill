@@ -1,21 +1,125 @@
 {
- "architecture": {"pattern": "Lakehouse on object storage with an open table format, organised in raw, cleaned and curated layers, with domain-owned data products on a shared platform", "layers": ["raw (immutable landing)", "cleaned and conformed", "curated data products and marts", "semantic layer for BI"], "justification": "400 TB growing 2 TB/day, 1,200 BI users and 40 data scientists on the same data, plus 12 domain teams, justify one governed copy on open storage serving SQL, ML and AI workloads; a single warehouse alone would duplicate data for ML."},
+ "architecture": {
+  "pattern": "Lakehouse on object storage with an open table format, organised in raw, cleaned and curated layers, with domain-owned data products on a shared platform",
+  "layers": [
+   "raw (immutable landing)",
+   "cleaned and conformed",
+   "curated data products and marts",
+   "semantic layer for BI"
+  ],
+  "justification": "R1: 400 TB growing 2 TB/day; R3: 1,200 BI analysts and 40 data scientists on the same data plus an AI assistant; R4: 12 business domains with a small central team; R2: card transactions within 5 minutes for fraud. One governed copy on open storage serves SQL, ML and AI workloads without duplicating data.",
+  "decision": "Adopt a lakehouse on open table formats as the target architecture",
+  "alternatives_considered": [
+   {
+    "pattern": "Cloud data warehouse (for example Snowflake, BigQuery or Redshift) with streaming ingestion",
+    "meets_latency": "yes: streaming ingestion into a warehouse can make card transactions queryable within 5 minutes",
+    "reason": "technically viable for BI, fraud latency and governance; not chosen because 40 data scientists and the AI assistant would need a second copy or warehouse-specific ML features, raising cost and lock-in; reconsider if the proof of concept shows ML on the warehouse is enough"
+   },
+   {
+    "pattern": "Warehouse for BI plus a separate data lake for ML",
+    "meets_latency": "yes, through the warehouse streaming path",
+    "reason": "meets the requirements but keeps two copies and two governance models to reconcile"
+   }
+  ]
+ },
  "cloud_comparison": [
-  {"provider": "aws", "strengths": "two units already run there; mature object storage and streaming services", "limitations": "identity federation with Entra ID to configure; many separate services to integrate", "fit": "good"},
-  {"provider": "azure", "strengths": "native Entra ID integration; Fabric and Databricks available", "limitations": "capacity planning for shared Fabric capacity; overlapping services to choose between", "fit": "good"},
-  {"provider": "gcp", "strengths": "BigQuery serverless scale and streaming", "limitations": "no existing footprint; new skills and migration effort", "fit": "possible"}],
+  {
+   "provider": "aws",
+   "strengths": "two units already run there; mature object storage and streaming services",
+   "limitations": "identity federation with Entra ID to configure; many separate services to integrate",
+   "fit": "good"
+  },
+  {
+   "provider": "azure",
+   "strengths": "native Entra ID integration; Fabric and Databricks available",
+   "limitations": "capacity planning for shared Fabric capacity; overlapping services to choose between",
+   "fit": "good"
+  },
+  {
+   "provider": "gcp",
+   "strengths": "BigQuery serverless scale and streaming",
+   "limitations": "no existing footprint; new skills and migration effort",
+   "fit": "possible"
+  }
+ ],
  "platform_comparison": [
-  {"platform": "databricks", "strengths": "Spark and streaming, ML and governance on open tables", "limitations": "cluster and job cost management needs discipline", "fit": "strong for mixed BI, ML and streaming"},
-  {"platform": "snowflake", "strengths": "simple SQL warehouse with strong concurrency and sharing", "limitations": "ML and sub-5-minute streaming need extra components; credit costs grow with concurrency", "fit": "strong for BI, weaker for ML-heavy work"},
-  {"platform": "bigquery", "strengths": "serverless analytics, streaming ingestion", "limitations": "requires moving to GCP where the company has no footprint", "fit": "weak given the current clouds"},
-  {"platform": "fabric", "strengths": "Power BI and Entra ID integration, OneLake", "limitations": "shared capacity contention and maturity for 2 TB/day streaming must be validated", "fit": "possible for BI-centric domains"}],
- "recommendation": {"choice": "Databricks on the cloud chosen after a proof of concept, with Delta tables on object storage", "why": "covers the 5-minute fraud stream, ML and BI on one governed copy", "simplest_alternative_considered": "A single cloud warehouse with daily batch loads, rejected because of the 5-minute fraud requirement and ML on the same data"},
+  {
+   "platform": "databricks",
+   "strengths": "Spark and streaming, ML and governance on open tables",
+   "limitations": "cluster and job cost management needs discipline",
+   "fit": "strong for mixed BI, ML and streaming"
+  },
+  {
+   "platform": "snowflake",
+   "strengths": "simple SQL warehouse with strong concurrency and sharing",
+   "limitations": "ML and sub-5-minute streaming need extra components; credit costs grow with concurrency",
+   "fit": "strong for BI, weaker for ML-heavy work"
+  },
+  {
+   "platform": "bigquery",
+   "strengths": "serverless analytics, streaming ingestion",
+   "limitations": "requires moving to GCP where the company has no footprint",
+   "fit": "weak given the current clouds"
+  },
+  {
+   "platform": "fabric",
+   "strengths": "Power BI and Entra ID integration, OneLake",
+   "limitations": "shared capacity contention and maturity for 2 TB/day streaming must be validated",
+   "fit": "possible for BI-centric domains"
+  }
+ ],
+ "recommendation": {
+  "choice": "Databricks on the cloud chosen after a proof of concept, with Delta tables on object storage",
+  "why": "covers the 5-minute fraud stream (R2), ML and BI on one governed copy (R3) and domain ownership (R4)",
+  "simplest_alternative_considered": "A single cloud warehouse with streaming ingestion for card transactions and batch for the rest; viable, rejected only for the ML and AI workloads on the same data and kept as the fallback if the proof of concept favors it"
+ },
  "table_format": "Delta Lake (Iceberg acceptable); needed for ACID merges, CDC upserts, time travel and concurrent writers",
- "ingestion": {"card_transactions": "CDC or event streaming into the lakehouse within 5 minutes", "other_sources": "batch or micro-batch hourly or daily, incremental by watermark or CDC where deletes matter", "documents": "batch document pipeline with metadata for the AI assistant"},
- "governance": ["central catalog with owners per domain data product", "classification of personal and payment data", "row-level security by region and column-level masking", "audit logs of access", "retention and deletion workflows for LGPD"],
- "observability": {"infrastructure": "cloud-native monitoring of compute, storage and streaming lag", "pipelines": "orchestrator run status, duration, retries and backlog with alerts to on-call", "data_quality": "freshness, volume, schema and validity checks with lineage to find consumers"},
- "deployment": {"iac": "Terraform or the cloud's IaC for workspaces, storage, networking and permissions", "environments": ["dev", "test", "prod"], "ci_cd": "pipelines and transformations versioned, tested with synthetic data and promoted through environments"},
- "recovery": {"rpo": "1 hour", "rto": "4 hours", "strategy": "cross-region replication of object storage and table metadata, replayable streams, infrastructure as code to rebuild compute, tested restore drills"},
- "costs": {"components": ["storage", "compute", "streaming", "data transfer and egress", "licenses or platform fees", "team operation", "migration"], "source": "current official pricing pages and calculators, confirmed by a proof of concept with real workloads"},
- "risks": ["cost overruns without budgets and tagging", "domain teams with uneven maturity", "dual-cloud networking and egress"]
+ "ingestion": {
+  "card_transactions": "CDC or event streaming for the fraud path, end-to-end latency at most 5 minutes",
+  "other_sources": "batch or micro-batch hourly or daily, incremental by watermark or CDC where deletes matter",
+  "documents": "batch document pipeline with metadata for the AI assistant"
+ },
+ "governance": [
+  "central catalog with owners per domain data product",
+  "classification of personal and payment data",
+  "row-level security by region and column-level masking",
+  "audit logs of access",
+  "retention and deletion workflows for LGPD"
+ ],
+ "observability": {
+  "infrastructure": "cloud-native monitoring of compute, storage and streaming lag",
+  "pipelines": "orchestrator run status, duration, retries and backlog with alerts to on-call",
+  "data_quality": "freshness, volume, schema and validity checks with lineage to find consumers"
+ },
+ "deployment": {
+  "iac": "Terraform or the cloud's IaC for workspaces, storage, networking and permissions",
+  "environments": [
+   "dev",
+   "test",
+   "prod"
+  ],
+  "ci_cd": "pipelines and transformations versioned, tested with synthetic data and promoted through environments"
+ },
+ "recovery": {
+  "rpo": "15 minutes",
+  "rto": "2 hours",
+  "strategy": "cross-region replication of object storage and table metadata, replayable streams, infrastructure as code to rebuild compute, tested restore drills"
+ },
+ "costs": {
+  "components": [
+   "storage",
+   "compute",
+   "streaming",
+   "data transfer and egress",
+   "licenses or platform fees",
+   "team operation",
+   "migration"
+  ],
+  "source": "current official pricing pages and calculators, confirmed by a proof of concept with real workloads"
+ },
+ "risks": [
+  "cost overruns without budgets and tagging",
+  "domain teams with uneven maturity",
+  "dual-cloud networking and egress"
+ ]
 }

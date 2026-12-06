@@ -47,15 +47,15 @@ Evaluate the cloud the company already uses first; moving clouds for a data plat
 | Object storage | S3 | Cloud Storage | ADLS Gen2, OneLake in Fabric |
 | Warehouse | Redshift | BigQuery | Fabric Warehouse, Synapse dedicated pools (check lifecycle; migration tooling points to Fabric) |
 | Serverless SQL on files | Athena | BigQuery external and BigLake tables | Fabric SQL endpoints, Synapse serverless |
-| Spark | EMR, Glue | Dataproc, serverless Spark | Azure Databricks, Fabric Spark |
+| Spark | EMR, Glue | Managed Service for Apache Spark (formerly Dataproc), including serverless mode | Azure Databricks, Fabric Spark |
 | Stream and messaging | Kinesis, MSK | Pub/Sub, Dataflow (Beam) | Event Hubs, Stream Analytics, Fabric Real-Time Intelligence |
 | CDC and replication | Database Migration Service | Datastream | Data Factory, Fabric mirroring |
-| Orchestration | MWAA (managed Airflow), Step Functions | Cloud Composer (managed Airflow), Workflows | Data Factory, Fabric pipelines |
+| Orchestration | MWAA (managed Airflow), Step Functions | Managed Service for Apache Airflow (formerly Cloud Composer), Workflows | Data Factory, Fabric pipelines |
 | SQL transformations | Glue, Redshift procedures, dbt | Dataform, scheduled queries, dbt | Fabric, dbt |
-| Catalog and governance | Glue Data Catalog, Lake Formation, DataZone / SageMaker Unified Studio | Dataplex (Universal Catalog) | Microsoft Purview, Unity Catalog on Databricks |
+| Catalog and governance | Glue Data Catalog, Lake Formation, DataZone / SageMaker Unified Studio | Knowledge Catalog (formerly Dataplex Universal Catalog) | Microsoft Purview, Unity Catalog on Databricks |
 | Monitoring | CloudWatch | Cloud Monitoring | Azure Monitor |
 | Identity and keys | IAM, KMS | IAM, Cloud KMS | Entra ID, Key Vault |
-| Serverless functions and containers | Lambda | Cloud Functions, Cloud Run | Functions, Container Apps |
+| Serverless functions and containers | Lambda | Cloud Run functions (formerly Cloud Functions), Cloud Run | Functions, Container Apps |
 
 Guidance:
 - **Serverless** (pay per query or per run) suits spiky, unpredictable or small workloads; it can become expensive at constant high load, where reserved capacity or clusters may cost less.
@@ -81,4 +81,9 @@ Self-managing open-source engines (Spark, Kafka, Trino, Airflow) avoids license 
 
 ## Licenses to check
 
-Confirm the license of any tool before recommending it, especially source-available ones (for example Elastic License 2.0, Business Source License, AGPL for some observability tools, cloud-vendor licenses that restrict use to that cloud).
+Confirm the license of each component at the version or revision you will use, before recommending it; licenses change between releases. Distinguish:
+
+- **Permissive open source** (Apache-2.0, MIT, BSD): few obligations beyond attribution and notices.
+- **Copyleft open source** (GPL, AGPL): OSI-approved open source, but modified versions must be shared under the same license; the AGPL extends this to software offered over a network, so check obligations before modifying or embedding it (for example Grafana).
+- **Source-available, not open source** (Elastic License 2.0, Business Source License): code is readable but use is restricted, for example offering it as a managed service; not OSI-approved (for example Airbyte, Soda Core).
+- **Vendor licenses** that restrict use to one cloud or product (for example the Amazon Software License).

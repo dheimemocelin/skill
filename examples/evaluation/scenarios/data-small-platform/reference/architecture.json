@@ -1,11 +1,71 @@
 {
- "recommendation": ["Managed PostgreSQL (or a small cloud warehouse) as the analytics database, separate from the ERP", "Python or SQL batch jobs that load the ERP incrementally and the CSV exports daily into raw tables", "SQL transformations (views or dbt) into a small star schema for sales and finance", "The existing BI tool or a low-cost BI tool for the 15 readers"],
- "ingestion": {"mode": "daily batch: incremental by updated_at for the ERP, full load of the CSV exports", "freshness": "data ready before 7:00 every day"},
+ "platform_decision": "Managed PostgreSQL as the analytics database, separate from the ERP; a small cloud warehouse is an equivalent alternative",
+ "recommendation": [
+  {
+   "component": "Managed PostgreSQL analytics database",
+   "purpose": "stores raw tables and the star schema, separate from the ERP"
+  },
+  {
+   "component": "Python or SQL batch jobs",
+   "purpose": "load the ERP incrementally and the CSV exports daily into raw tables"
+  },
+  {
+   "component": "SQL transformations (views or dbt)",
+   "purpose": "build a small star schema for sales and finance"
+  },
+  {
+   "component": "Existing or low-cost BI tool",
+   "purpose": "dashboards for the 15 readers"
+  }
+ ],
+ "ingestion": {
+  "mode": "daily batch: incremental by updated_at for the ERP, full load of the CSV exports",
+  "freshness": "data ready before 7:00 every day"
+ },
  "orchestration": "A scheduled job (cron or the cloud scheduler) runs the steps in order, retries twice with backoff and alerts on failure",
- "quality_checks": ["row counts against the source", "unique keys at the declared grain", "freshness of each source", "revenue reconciled with the ERP closing report"],
+ "quality_checks": [
+  "row counts against the source",
+  "unique keys at the declared grain",
+  "freshness of each source",
+  "revenue reconciled with the ERP closing report"
+ ],
  "observability": "Structured logs per run, a run status table and an e-mail or chat alert when a load or a check fails",
- "security": ["personal data from the CRM masked or excluded from analytics tables", "read-only database user for BI and least-privilege roles", "credentials in the secret store or environment variables", "backups and retention aligned with LGPD"],
- "costs": {"drivers": ["database instance size and storage", "BI licenses", "backup storage", "team time to operate"], "basis": "estimate with the providers' official pricing calculators for the chosen region and confirm with a quote"},
- "rejected": [{"option": "Spark or Databricks", "reason": "3 GB fits in a single database; distributed processing adds cost and operations without benefit"}, {"option": "Kafka or CDC streaming", "reason": "daily freshness is enough"}, {"option": "Airflow", "reason": "a few sequential jobs do not need a full orchestrator for a two-person team"}, {"option": "Datadog or an enterprise observability platform", "reason": "logs and alerts cover this scale"}],
- "revisit_when": ["data grows beyond what one database serves within the time window", "someone needs intraday freshness", "more than a handful of dependent pipelines or teams"]
+ "security": [
+  "personal data from the CRM masked or excluded from analytics tables",
+  "read-only database user for BI and least-privilege roles",
+  "credentials in the secret store or environment variables",
+  "backups and retention aligned with LGPD"
+ ],
+ "costs": {
+  "drivers": [
+   "database instance size and storage",
+   "BI licenses",
+   "backup storage",
+   "team time to operate"
+  ],
+  "basis": "estimate with the providers' official pricing calculators for the chosen region and confirm with a quote"
+ },
+ "rejected": [
+  {
+   "option": "Spark or Databricks",
+   "reason": "3 GB fits in a single database; distributed processing adds cost and operations without benefit"
+  },
+  {
+   "option": "Kafka or CDC streaming",
+   "reason": "daily freshness is enough"
+  },
+  {
+   "option": "Airflow",
+   "reason": "a few sequential jobs do not need a full orchestrator for a two-person team"
+  },
+  {
+   "option": "Datadog or an enterprise observability platform",
+   "reason": "logs and alerts cover this scale"
+  }
+ ],
+ "revisit_when": [
+  "data grows beyond what one database serves within the time window",
+  "someone needs intraday freshness",
+  "more than a handful of dependent pipelines or teams"
+ ]
 }

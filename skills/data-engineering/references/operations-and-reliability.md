@@ -18,7 +18,7 @@ Cover each kind with the lightest tool that works, and do not answer data questi
 2. **Growing platform:** metrics in Prometheus with Grafana dashboards (or the cloud equivalent), OpenTelemetry for vendor-neutral collection, OpenLineage events from orchestrators and engines, data tests and anomaly detection in the transformation layer (for example Elementary on dbt).
 3. **Large or multi-team platform:** a data catalog with lineage and quality (OpenMetadata, DataHub or a platform catalog), and an enterprise observability service (Datadog or similar) or a specialized data observability product when the coverage, correlation and on-call workflows justify the license.
 
-Never recommend an enterprise observability platform by default. Its cost grows with hosts, metric cardinality and log volume. Check licenses too (some open-source dashboards are AGPL; some data-quality tools are source-available).
+Never recommend an enterprise observability platform by default. Its cost grows with hosts, metric cardinality and log volume. Check each component's license too: some open-source dashboards are AGPL (open source with network copyleft), and some data-quality tools are source-available under the Elastic License 2.0 (not open source).
 
 Metric hygiene: bounded label cardinality (never run IDs, user IDs or partition values as labels), explicit retention, and recording rules or aggregates for expensive queries.
 
