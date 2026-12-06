@@ -49,7 +49,15 @@ Minimize what enters prompts, context, memory and traces. Mask or tokenize perso
 
 ## Output safety
 
-Validate outputs before they reach users or systems: schema, allowed values, links and code. Escape model output inserted into HTML, SQL, shells or templates. For public-facing systems, add content policy checks and a reporting path.
+Model output is untrusted input to every system it reaches. Validate it before use (schema, allowed values, links, code), then hand it over safely:
+
+- **SQL:** parameterized queries or the driver's bound parameters; never concatenate model output into a query string. Identifiers (table or column names) come from an allow-list.
+- **Shell and processes:** call programs with an argument list, without a shell, so nothing is interpreted by it; allow-list the program and validate each argument. Prefer a library call over a command.
+- **HTML and other output formats:** encode for the exact output context (HTML body, attribute, URL, JavaScript, CSS, Markdown rendered as HTML) using the framework's auto-escaping, and sanitize when rich text is genuinely required.
+- **Templates:** pass model output only as data to a safe, auto-escaping template engine; never let it become template source, expressions or code to evaluate.
+- **Every boundary:** the receiving side validates input, enforces the caller's permissions and applies its own constraints (types, sizes, rates), whoever produced the input.
+
+For public-facing systems, add content policy checks and a reporting path.
 
 ## Verify
 

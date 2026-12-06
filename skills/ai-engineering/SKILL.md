@@ -11,9 +11,12 @@ Make model-backed behavior measurable, grounded, safe and operable. If plain det
 
 | Request | Scope |
 |---|---|
-| One prompt, model call or bug | Sections 1–4 only. No architecture document, no deployment plan |
+| Low-risk change: one prompt, model call or local bug with no effect on production, authorization, security, personal data or external systems | Simplified flow: sections 1, 3 and 5 |
+| Bug or change touching production, authorization, security, data or external effects | Treat by criticality: reproduce it, add the failing case to the eval set, apply [AI security](references/ai-security.md) and [evaluation](references/evaluation.md), and confirm a rollback |
 | A new AI feature or agent | Add design decisions and an evaluation plan from the references below |
 | A system going to production | Full lifecycle: design → build → evaluate → secure → deploy → operate |
+
+**Every flow, including the simplified one:** evaluate against the relevant cases (section 5), verify with checks that actually ran, report evidence as measured, and get explicit approval before paid model calls, deployment or autonomous effects. Skip architecture documents and deployment planning only when the change does not need them.
 
 Produce only the deliverables the request needs. For a production system they can include: architecture and component diagram, contracts, ADRs, working code with tests, environment and deployment configuration, evaluation strategy and dataset, security plan, observability, runbook and production readiness criteria.
 
@@ -51,6 +54,8 @@ Verify model names, parameters and SDK features against the provider's current d
 - **Observability:** record prompt and model versions, tool calls, latency, token counts, cost and failures per request, without personal data, so regressions can be traced.
 
 ## 4. Read the reference for the step
+
+Read only the references the current task and step need; do not load the others in advance.
 
 | Step | Reference |
 |---|---|

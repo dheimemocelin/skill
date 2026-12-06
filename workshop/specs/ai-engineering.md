@@ -17,7 +17,7 @@ A versioned implementation, an eval set in the repo, and the report block (Behav
 - Validate structured output in code. `anchor: validate it in code before use`
 - Keep untrusted text separate from instructions. `anchor: Separate trust levels`
 - Grade agent trajectories, not only answers. `anchor: grade the trajectory`
-- Size the deliverables to the request; simple tasks get no architecture or deployment plan. `anchor: Sections 1–4 only`
+- Size the deliverables to the request; simple tasks get no architecture or deployment plan. `anchor: Every flow, including the simplified one`
 - Choose the least autonomous design that passes the evals. `anchor: least autonomous design`
 - Take tenant and user from verified identity and filter by them on the server. `anchor: take tenant and user from verified identity only`
 - Gate production releases on critical cases, budgets and a tested rollback. `anchor: critical cases pass, budgets met, rollback tested`

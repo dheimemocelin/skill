@@ -36,7 +36,7 @@ The [`skills` CLI](https://github.com/vercel-labs/skills) asks which skills and 
 npx skills add dheimemocelin/skill -a claude-code                            # → .claude/skills/
 npx skills add dheimemocelin/skill -a codex                                  # → .agents/skills/
 npx skills add dheimemocelin/skill --skill software-engineering              # one skill
-npx skills add https://github.com/dheimemocelin/skill/tree/v2.4.0            # pinned release
+npx skills add https://github.com/dheimemocelin/skill/tree/v2.5.0            # pinned release
 ```
 
 No npm? Copy any folder from [`skills/`](skills) into `.claude/skills/` or `.agents/skills/`. Updates, removal and manual setup are covered in [installation](docs/installation.md).

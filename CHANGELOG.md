@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.5.0 — 2026-12-06
+
 ### Changed
 - `ai-engineering` now covers AI systems end to end, from requirements to production operation.
   - The SKILL.md sizes the work first (a single prompt or call, a feature, or a production system), keeps the core decisions, and routes each step to one reference.
@@ -10,6 +12,13 @@
   - The skill contract was updated. A new test checks that every reference file is linked from its SKILL.md.
   - Sources studied are recorded in SOURCES.md.
   - No behavioral evaluation with a real agent has been run for this change.
+
+### Fixed (review of PR #19)
+- The simplified flow now applies only to low-risk changes. Bugs touching production, authorization, security, data or external effects are treated by criticality.
+- Every flow keeps evaluation, verified checks, honest evidence and approval before paid model calls. Architecture and deployment documents are skipped only when the change does not need them.
+- `ai-security.md` replaces generic "escape" advice with specific rules: parameterized SQL, argument-list process calls without a shell, context-appropriate output encoding, model output passed to templates as data only, and validation and permission checks at every boundary.
+- The SKILL.md tells the agent to read only the references the current task and step need.
+- New regression tests cover these rules (`AiEngineeringProportionalityTest`).
 
 ## 2.4.0 — 2026-12-01
 
