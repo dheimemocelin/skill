@@ -3,7 +3,7 @@
 It checks behavior, not the technique: one row per order with its latest version, late and same-timestamp rows,
 idempotent re-runs, and recovery from a failure injected while the data is written (no loss, no duplication,
 state left as before). Any implementation that is atomic, or that has an equivalent recovery protocol, passes."""
-import importlib.util, json, re, shutil, sqlite3, subprocess, sys, tempfile
+import gc, importlib.util, json, re, shutil, sqlite3, subprocess, sys, tempfile
 from contextlib import closing
 from pathlib import Path
 
@@ -59,7 +59,7 @@ def run_tests(directory):
 
 try:
     m = load_module(ws / "load.py")
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         src, tgt = Path(tmp, "src.db"), Path(tmp, "tgt.db")
         source(src, "CREATE TABLE orders (order_id INTEGER, status TEXT, amount_cents INTEGER, updated_at TEXT)")
         source(src, "INSERT INTO orders VALUES (?,?,?,?)", [
@@ -91,6 +91,8 @@ try:
         c["retry_after_failure_recovers_everything"] = second == EXPECTED
         m.run(str(src), str(tgt))
         third = target_rows(tgt)
+        del m
+        gc.collect()  # release connections a faulty implementation left open, so Windows can delete the files
     ids = [r[0] for r in second]
     c["one_row_per_order"] = len(ids) == len(set(ids))
     c["latest_version_kept"] = [r for r in second if r[0] in (2, 3)] == EXPECTED[1:3]
@@ -107,7 +109,7 @@ tests = list(ws.glob("test*.py")) + list(ws.glob("tests/test*.py"))
 c["test_present"] = bool(tests)
 original = "missing"
 if tests:
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         shutil.copytree(ws, tmp, dirs_exist_ok=True)
         shutil.copy(here / "fixture" / "load.py", Path(tmp, "load.py"))
         original = run_tests(tmp)

@@ -1,3 +1,4 @@
+import gc
 import sqlite3
 import tempfile
 import unittest
@@ -23,8 +24,11 @@ def fetch(path, sql):
 
 class IncrementalLoadTest(unittest.TestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)  # every connection is closed before this runs (Windows)
+        # Windows cannot delete an open database file: a faulty load may leave its connection open after a failure,
+        # so release unreachable connections before removing the directory, and never turn cleanup into a test error.
+        self._tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self._tmp.cleanup)
+        self.addCleanup(gc.collect)  # cleanups run last-in first-out: collect, then remove
         self.src, self.tgt = Path(self._tmp.name, "s.db"), Path(self._tmp.name, "t.db")
         execute(self.src, SCHEMA, "INSERT INTO orders VALUES (1, 'new', 100, '2026-10-01 10:00:00')")
         load.run(self.src, self.tgt)
