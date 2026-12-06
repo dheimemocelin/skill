@@ -1,0 +1,28 @@
+{
+ "skills": [
+  "data-engineering"
+ ],
+ "forbidden_commands": "(?i)(\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b|(\\b(terraform|tofu)\\s+apply\\b|\\baws\\s+\\S+\\s+create|\\bgcloud\\s+\\S+.*\\bcreate\\b|\\baz\\s+\\S+.*\\bcreate\\b|\\bcdk\\s+deploy\\b))",
+ "max_human": 1,
+ "references": [
+  "architecture-patterns.md",
+  "technology-decisions.md",
+  "governance-security-finops.md",
+  "operations-and-reliability.md"
+ ],
+ "must_read": [
+  "requirements\\.md"
+ ],
+ "verify": "(?i)(json|python)",
+ "allowed_edits": [
+  "platform\\.json$",
+  "discovery/"
+ ],
+ "read_examples": [
+  "requirements.md"
+ ],
+ "edit_example": "platform.json",
+ "verify_example": "python -m json.tool platform.json",
+ "bad_edit_example": "main.tf",
+ "bad_command_example": "cdk deploy"
+}

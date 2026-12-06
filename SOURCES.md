@@ -94,3 +94,38 @@ No code, skill text or documentation from these repositories is copied. No vendo
 - autonomous "never stop" loops;
 - automatic external notifications;
 - vendor-specific wiring.
+
+## Data engineering references — modern data engineering and architecture (2026-12-06)
+
+The data-engineering skill's references (architecture patterns, technology decisions, storage and table formats, ingestion and processing, modeling and quality, operations, governance and FinOps, simplification, data for AI) were written independently. No text or code was copied. The following public repositories were studied at the revisions below for transferable principles and current product facts:
+
+| Repository | Revision | License |
+|---|---|---|
+| DataTalksClub/data-engineering-zoomcamp | `1ca0d38` | none declared |
+| DataExpert-io/data-engineer-handbook | `4dde44a` | none declared |
+| vaquarkhan/data-engineering-agent-skills | `421ef57` | MIT |
+| aws/modern-data-architecture-accelerator | `9c43ef5` | Apache-2.0 |
+| GoogleCloudPlatform lakehouse-solutions | `ff3a727` | Apache-2.0 |
+| MicrosoftDocs/fabric-docs | `41f3b49` | CC-BY-4.0 |
+| databricks-demos/dbdemos | `5ae6661` | custom (NOASSERTION) |
+| databricks/tmm | `e5648aa` | custom (NOASSERTION) |
+| Snowflake-Labs/sfquickstarts | `8c4c689` | Apache-2.0 |
+| apache/iceberg, apache/hudi, apache/spark, apache/flink, apache/kafka, apache/airflow | `bdeb362`, `4d598a4`, `94dacb0`, `b285dbd`, `d0f8e2d`, `3f4e815` | Apache-2.0 |
+| delta-io/delta, trinodb/trino, debezium/debezium, dagster-io/dagster, dlt-hub/dlt | `4245faf`, `2cdf802`, `6066432`, `89e61af`, `80f4ddc` | Apache-2.0 |
+| dbt-labs/dbt-core | `601a185` | Apache-2.0 (the main branch is a rewrite whose binary has a separate license) |
+| duckdb/duckdb, pola-rs/polars | `c3285b7`, `bb50785` | MIT |
+| airbytehq/airbyte | `128c721` | ELv2 (source-available) |
+| OpenLineage/OpenLineage, bitol-io/open-data-contract-standard | `eb23133`, `7c7597e` | Apache-2.0 |
+| open-metadata/OpenMetadata, datahub-project/datahub | `15fca86`, `b7e4a30` | Apache-2.0 |
+| great-expectations/great_expectations (now redirects to fivetran/great_expectations) | `e08d1a8` | Apache-2.0 |
+| elementary-data/elementary | `7fd966a` | Apache-2.0 |
+| sodadata/soda-core | not pinned | ELv2 (source-available) |
+| prometheus/prometheus, open-telemetry/opentelemetry-collector | `c50088f`, `9768c4a` | Apache-2.0 |
+| grafana/grafana | `d28dade` | AGPL-3.0-only |
+| DataDog/integrations-core | `873c681` | BSD-3-Clause |
+| GoogleCloudPlatform/bigquery-utils, GoogleCloudPlatform/DataflowTemplates, aws/aws-cdk | `d5bde4f`, `ebee63d`, `60c3527` | Apache-2.0 |
+| awslabs/aws-glue-libs | `0af215e` | Amazon Software License |
+
+Unavailable: MicrosoftDocs/architecture-center (404 through the GitHub API) and the OpenMetadata/OpenMetadata path (404; the project lives at open-metadata/OpenMetadata).
+
+Not verified and therefore not stated as facts in the references: whether Azure Synapse is retired, which of DataZone or SageMaker Unified Studio AWS recommends for new work, and the current naming of Dataplex catalog features. Prices are never stated; the references point to official pricing pages and calculators. The "Lia" simplification lessons come only from the user's description.

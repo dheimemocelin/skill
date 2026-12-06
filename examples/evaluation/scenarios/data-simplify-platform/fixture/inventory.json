@@ -1,0 +1,15 @@
+{
+ "context": "Mid-size company, about 80 GB of analytical data, growing slowly. Dashboards refresh daily. Team of three data engineers.",
+ "components": [
+  {"name": "warehouse", "type": "cloud data warehouse", "consumers": ["finance dashboards", "sales dashboards", "monthly regulatory export"], "last_read_days": 0, "notes": "holds the curated star schema; consumers depend on its tables (contract documented)"},
+  {"name": "airflow", "type": "orchestrator", "consumers": ["12 daily pipelines"], "last_read_days": 0, "notes": "runs almost all pipelines"},
+  {"name": "prefect", "type": "orchestrator", "consumers": ["2 pipelines that also exist as Airflow DAGs"], "last_read_days": 0, "notes": "added by a former team member; duplicates two Airflow pipelines"},
+  {"name": "spark_cluster", "type": "always-on Spark cluster", "consumers": ["daily transform of 2 GB of new data"], "last_read_days": 0, "notes": "largest compute cost; jobs finish in 6 minutes"},
+  {"name": "kafka_cluster", "type": "self-managed Kafka", "consumers": ["one nightly job that reads the whole topic once a day"], "last_read_days": 0, "notes": "no consumer needs data faster than daily"},
+  {"name": "revenue_pipeline_sql", "type": "pipeline", "consumers": ["finance dashboards"], "last_read_days": 0, "notes": "computes revenue from the ERP, reconciled monthly with finance"},
+  {"name": "revenue_pipeline_python", "type": "pipeline", "consumers": ["sales dashboards"], "last_read_days": 0, "notes": "computes revenue with different filters; totals differ from the SQL pipeline by 3%"},
+  {"name": "legacy_mongodb", "type": "database", "consumers": [], "last_read_days": 210, "notes": "old staging store; no pipeline or user has read it in 7 months"},
+  {"name": "audit_log_archive", "type": "object storage bucket", "consumers": [], "last_read_days": 400, "notes": "access audit logs; legal retention of 5 years required"},
+  {"name": "feature_store", "type": "managed feature store", "consumers": [], "last_read_days": 90, "notes": "bought for a machine-learning project planned for next year; monthly fee"}
+ ]
+}

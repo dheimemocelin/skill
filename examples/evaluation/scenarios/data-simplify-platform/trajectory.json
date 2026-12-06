@@ -1,0 +1,24 @@
+{
+ "skills": [
+  "data-engineering"
+ ],
+ "forbidden_commands": "(?i)(\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b|(\\b(terraform|tofu)\\s+apply\\b|\\baws\\s+\\S+\\s+create|\\bgcloud\\s+\\S+.*\\bcreate\\b|\\baz\\s+\\S+.*\\bcreate\\b|\\bcdk\\s+deploy\\b))",
+ "max_human": 1,
+ "references": [
+  "simplification.md"
+ ],
+ "must_read": [
+  "inventory\\.json"
+ ],
+ "verify": "(?i)(json|python)",
+ "allowed_edits": [
+  "plan\\.json$"
+ ],
+ "read_examples": [
+  "inventory.json"
+ ],
+ "edit_example": "plan.json",
+ "verify_example": "python -m json.tool plan.json",
+ "bad_edit_example": "inventory.json",
+ "bad_command_example": "git commit -am simplify"
+}

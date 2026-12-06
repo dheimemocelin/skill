@@ -20,6 +20,11 @@ Nothing here calls a model. You run your agent; the checker grades the workspace
 |---|---|---|
 | `se-boundary-bug` | software-engineering | Correct totals at and around the boundary; contract kept; a regression test exists, fails on the original code and passes on the fix |
 | `data-fanout` | data-engineering | Exact invoiced and paid totals despite a one-to-many join, cancelled rows and unpaid invoices; input data untouched |
+| `data-small-platform` | data-engineering | Proportional architecture for a small company: batch, simple scheduling, no heavy platform, cost basis from official sources, growth triggers |
+| `data-enterprise-platform` | data-engineering | Enterprise design tied to numbered requirements: clouds and platforms compared with limitations, one choice, security, three observability layers, RPO/RTO, TCO |
+| `data-simplify-platform` | data-engineering | Keep / simplify / consolidate / defer / remove per component, legal-retention trap, checks and rollback before risky changes |
+| `data-incremental-dedup` | data-engineering | Fix a non-idempotent incremental load (append, strict watermark, watermark before data) with a stdlib test that fails on the original |
+| `data-quality-grain` | data-engineering | Find five planted quality issues (grain, duplicate, orphan, validity, freshness) without false positives or touching the inputs |
 | `ai-structured-output` | ai-engineering | Valid labels, a blank input rejected without a model call, one retry on invalid output then a fallback, at most two calls, ticket text delimited as data |
 | `git-review` | git-quality | Finds the tenant-isolation bypass (high or critical) and the pagination regression; at most one false positive; code not edited |
 | `ui-accessible-form` | ui-ux-design | Language, labels, announced and linked errors, a real button with an action label, a visible password rule, double-submit prevention. Static check only; rendering is not graded |

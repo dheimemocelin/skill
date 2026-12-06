@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+- `data-engineering` now covers modern data engineering and data architecture, from a single query to a full platform.
+  - The SKILL.md sizes the work, adds a 12-step adaptive lifecycle for platforms, principles (requirements first, simplest viable architecture, no universal vendor ranking, no remembered prices) and a reference routing table; evaluation, verification and authorization limits apply in every flow.
+  - New references: architecture patterns, technology decisions (engines, tools, AWS, GCP, Azure, Databricks, Snowflake, BigQuery, Fabric), storage and table formats, ingestion and processing, operations and reliability, governance, security and FinOps, architecture simplification, and data for AI. The modeling reference was deepened with modeling approaches, semantic layer, contracts and quality.
+  - Five new evaluation scenarios: `data-small-platform`, `data-enterprise-platform`, `data-simplify-platform`, `data-incremental-dedup`, `data-quality-grain`. The contract was updated.
+  - Sources studied are recorded in SOURCES.md.
+  - No behavioral evaluation with a real agent has been run for this change.
+
 ## 2.5.0 — 2026-12-06
 
 ### Changed
