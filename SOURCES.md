@@ -58,3 +58,39 @@ The daily-workflow accounting review also consulted [Caveman accounting and evid
 - turning real failures into regression cases.
 
 None of Uber's infrastructure, tooling, marketplace, metrics pipeline or text is incorporated, and Uber's published numbers are not Engineering OS measurements.
+
+## AI engineering references — end-to-end evolution (2026-12-06)
+
+The ai-engineering skill's system design, model engineering, agent architecture, retrieval, interoperability, security, evaluation, deployment and operations references were written independently. The following public repositories were studied, at the pinned revisions below, for transferable engineering principles:
+
+| Repository | Revision | License |
+|---|---|---|
+| [aws-samples/sample-ai-agent-architectures-agentcore](https://github.com/aws-samples/sample-ai-agent-architectures-agentcore/tree/482e776ad554d42de32dd5c49faa0a99d62e505e) | `482e776` | MIT-0 |
+| [aws-samples/sample-agentic-platform](https://github.com/aws-samples/sample-agentic-platform/tree/d94cc2fe58f530e47a1c51e032fa30f269690198) | `d94cc2f` | MIT-0 |
+| [aws-samples/sample-agentic-ai-acceleration-patterns](https://github.com/aws-samples/sample-agentic-ai-acceleration-patterns/tree/8e31c13b90a51bda48d9cd3cb1324df57a51000f) | `8e31c13` | MIT-0 |
+| [Azure/agentops](https://github.com/Azure/agentops/tree/0f2173d03a63c73b9cf4a4d9978136cc5dec2909) | `0f2173d` | MIT |
+| [muratcankoylan/agent-skills-for-context-engineering](https://github.com/muratcankoylan/agent-skills-for-context-engineering/tree/9f062cad10b9d2d46c0aa4206b025be6bb5a85b1) | `9f062ca` | MIT |
+| [Orchestra-Research/AI-research-SKILLs](https://github.com/Orchestra-Research/AI-research-SKILLs/tree/773a52944ba4747a18bd4ae9ade53fff041adcbc) | `773a529` | MIT |
+| [itsdecodingai/llm-twin-course](https://github.com/itsdecodingai/llm-twin-course/tree/04e12f374f7f4a42bf6b848f8e99b89364fa23a6) | `04e12f3` | MIT |
+| [GokuMohandas/Made-With-ML](https://github.com/GokuMohandas/Made-With-ML/tree/3361aeb8ddfc2affdba9f545c978c38c85cee764) | `3361aeb` | MIT |
+| [openai/openai-agents-python](https://github.com/openai/openai-agents-python/tree/a63c6112882b1c6d9bee9a74b057208d6dd10d92) | `a63c611` | MIT |
+| [microsoft/ai-agents-for-beginners](https://github.com/microsoft/ai-agents-for-beginners/tree/aab2f40139c776699a2f46961ac99c8438c3c184) | `aab2f40` | MIT |
+
+Principles that informed the references, in summary:
+- workflow-first design with agents only when needed;
+- code versus model orchestration, and manager versus handoff patterns;
+- staged tool approval with re-checks and call-ID deduplication;
+- a single owner for conversation state, and versioned run state;
+- tenant identity taken only from verified claims, workload identity, and narrowed short-lived credentials;
+- per-tenant metering and limits, and a uniform invoke and health interface;
+- context failure modes and their fixes, and a memory escalation path;
+- hybrid retrieval, metadata filters, reranking, and re-indexing as a migration;
+- behavioral (invariance and directional) tests and judge calibration;
+- release gates kept in the repository, with distinct exit codes;
+- production readiness reviews, and traces turned into regression cases;
+- parameter-efficient fine-tuning and choosing quantization by target hardware.
+
+No code, skill text or documentation from these repositories is copied. No vendor SDK, service or framework is required, and project names are not used as the skill's identity. Practices that were rejected:
+- autonomous "never stop" loops;
+- automatic external notifications;
+- vendor-specific wiring.

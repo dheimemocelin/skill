@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed
+- `ai-engineering` now covers AI systems end to end, from requirements to production operation.
+  - The SKILL.md sizes the work first (a single prompt or call, a feature, or a production system), keeps the core decisions, and routes each step to one reference.
+  - New references: system design (AI-first and AI-native architectures, requirements, diagrams, contracts, ADRs, technology decisions), model engineering (selection, routing, cascades, local or remote inference, fallbacks, fine-tuning, inference efficiency), AI security, evaluation and release gates, and deployment and operations (runtime, CI/CD, rollout and rollback, health, SLOs, incidents, runbooks, optimization).
+  - Deepened references: agent architecture (orchestration, planning, human approval, autonomy levels, context failure modes, state ownership); knowledge retrieval (embeddings, hybrid search, reranking, agentic and graph-based retrieval, retrieval metrics, knowledge quality); interoperability (agent-to-agent, APIs and events, identity and authorization).
+  - The skill contract was updated. A new test checks that every reference file is linked from its SKILL.md.
+  - Sources studied are recorded in SOURCES.md.
+  - No behavioral evaluation with a real agent has been run for this change.
+
 ## 2.4.0 — 2026-12-01
 
 ### Added

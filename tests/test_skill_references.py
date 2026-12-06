@@ -119,3 +119,15 @@ class StandaloneDiscoveryTest(unittest.TestCase):
             body = (root / readme).read_text(encoding="utf-8")
             self.assertIn("(DISCOVERY.md)", body)
             self.assertIn("```text", body)
+
+
+class ReferenceCoverageTest(unittest.TestCase):
+    """Progressive disclosure: every reference file is reachable from its skill's SKILL.md."""
+
+    def test_no_orphan_references(self):
+        root = Path(__file__).resolve().parents[1] / "skills"
+        for skill in sorted(p for p in root.iterdir() if (p / "SKILL.md").is_file()):
+            text = (skill / "SKILL.md").read_text(encoding="utf-8")
+            for ref in sorted((skill / "references").glob("*.md")) if (skill / "references").is_dir() else []:
+                with self.subTest(skill=skill.name, reference=ref.name):
+                    self.assertIn(f"references/{ref.name}", text)

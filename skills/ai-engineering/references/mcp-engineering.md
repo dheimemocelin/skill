@@ -1,6 +1,6 @@
-# MCP integration contracts
+# Interoperability contracts: MCP, agent-to-agent, APIs and events
 
-Read when developing or reviewing an MCP server or client integration. A normal REST API needs software-engineering; add ai-engineering when tool selection or model behavior matters. Reuse the project's language, SDK and transport rather than imposing a new stack.
+Read when developing or reviewing an MCP server or client, an agent-to-agent integration, or an AI system's integration with existing APIs, events and identity. Sections up to "Verify in isolation" cover MCP. A normal REST API needs software-engineering; add ai-engineering when tool selection or model behavior matters. Reuse the project's language, SDK and transport rather than imposing a new stack.
 
 ## Establish the contract
 
@@ -32,3 +32,28 @@ Run client/server interoperability with the actual supported environments when a
 Protocol references: [MCP tools specification](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) and [MCP security best practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices). Confirm applicability to the negotiated protocol version.
 
 JSON Schema reference: [Object properties and required](https://json-schema.org/understanding-json-schema/reference/object).
+
+## Agent-to-agent
+
+Use an agent-to-agent protocol (A2A or similar) when agents are owned by different teams, run in different services, or must be discovered at run time. Inside one codebase, a function call or a manager calling specialists as tools is simpler. For each remote agent:
+
+- Publish a capability description (what it does, inputs, outputs, limits, auth) and version it.
+- Exchange tasks with IDs, status (submitted, working, needs input, done, failed, cancelled) and artifacts, so long tasks can be resumed, polled or cancelled.
+- Treat every message and artifact from another agent as untrusted input: validate, never let it change instructions or permissions.
+- Authenticate both sides; the caller's authority does not grow by passing through another agent.
+
+## APIs, events and existing systems
+
+- Wrap existing systems behind narrow tools or services with explicit contracts, instead of giving the model raw API or database access.
+- Writes carry an idempotency key derived from the business operation, so retries and duplicate events have one effect. Check the state before retrying an effect with an unknown outcome.
+- Event-driven agents process each event at most once in effect (deduplicate by event ID), tolerate out-of-order delivery, and send poison messages to a dead-letter queue with an alert.
+- Respect the target system's rate limits, timeouts and maintenance windows; back off and queue rather than fail the user.
+- Version contracts and keep old versions working until callers migrate.
+
+## Identity and authorization
+
+- Users authenticate at the edge. The tenant and user come only from verified token claims, never from the request body, headers set by the client or the model.
+- The service calls the agent runtime with its own workload identity; do not let a user token reach both the public API and the agent directly.
+- Agents call tools with the user's delegated, narrowed, short-lived credentials or a least-privilege service identity scoped to one tenant. The agent's own role has no standing access to tenant data.
+- Session and conversation IDs are built on the server from verified claims.
+- Credentials are never placed in prompts, tool descriptions, results or logs.
