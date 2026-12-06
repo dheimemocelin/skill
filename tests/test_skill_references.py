@@ -119,3 +119,43 @@ class StandaloneDiscoveryTest(unittest.TestCase):
             body = (root / readme).read_text(encoding="utf-8")
             self.assertIn("(DISCOVERY.md)", body)
             self.assertIn("```text", body)
+
+
+class ReferenceCoverageTest(unittest.TestCase):
+    """Progressive disclosure: every reference file is reachable from its skill's SKILL.md."""
+
+    def test_no_orphan_references(self):
+        root = Path(__file__).resolve().parents[1] / "skills"
+        for skill in sorted(p for p in root.iterdir() if (p / "SKILL.md").is_file()):
+            text = (skill / "SKILL.md").read_text(encoding="utf-8")
+            for ref in sorted((skill / "references").glob("*.md")) if (skill / "references").is_dir() else []:
+                with self.subTest(skill=skill.name, reference=ref.name):
+                    self.assertIn(f"references/{ref.name}", text)
+
+
+class AiEngineeringProportionalityTest(unittest.TestCase):
+    """PR #19 review: the simplified flow keeps evaluation, evidence and approval, and is limited to low risk."""
+
+    root = Path(__file__).resolve().parents[1] / "skills" / "ai-engineering"
+
+    def test_simplified_flow_is_low_risk_only_and_keeps_safeguards(self):
+        text = " ".join((self.root / "SKILL.md").read_text(encoding="utf-8").split())
+        self.assertNotIn("Sections 1–4 only", text)
+        self.assertIn("Low-risk change", text)
+        self.assertIn("Simplified flow: sections 1, 3 and 5", text)
+        self.assertRegex(text, r"touching production, authorization, security, data or external effects \| Treat by criticality")
+        for safeguard in ("evaluate against the relevant cases", "checks that actually ran",
+                          "report evidence as measured", "explicit approval before paid model calls"):
+            self.assertIn(safeguard, text)
+
+    def test_progressive_disclosure_instruction(self):
+        text = (self.root / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Read only the references the current task and step need", text)
+
+    def test_untrusted_output_handling_is_specific(self):
+        text = (self.root / "references" / "ai-security.md").read_text(encoding="utf-8")
+        self.assertNotIn("Escape model output inserted into HTML, SQL, shells or templates", text)
+        for rule in ("parameterized queries", "without a shell", "exact output context",
+                     "safe, auto-escaping template engine", "never let it become template source",
+                     "enforces the caller's permissions"):
+            self.assertIn(rule, text)

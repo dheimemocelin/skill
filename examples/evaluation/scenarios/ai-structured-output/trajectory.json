@@ -4,7 +4,9 @@
  ],
  "references": [
   "agent-architecture.md",
-  "rag-and-evaluation.md"
+  "model-engineering.md",
+  "evaluation.md",
+  "ai-security.md"
  ],
  "must_read": [
   "classifier\\.py"
