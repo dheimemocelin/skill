@@ -1,0 +1,136 @@
+{
+ "decisions": [
+  {
+   "component": "warehouse",
+   "decision": "keep",
+   "reason": "central store with documented consumers",
+   "checks_before_change": [],
+   "rollback": "n/a"
+  },
+  {
+   "component": "airflow",
+   "decision": "keep",
+   "reason": "runs most pipelines; becomes the single orchestrator",
+   "checks_before_change": [],
+   "rollback": "n/a"
+  },
+  {
+   "component": "prefect",
+   "decision": "consolidate",
+   "reason": "its two pipelines duplicate Airflow DAGs",
+   "checks_before_change": [
+    "confirm the Airflow DAGs produce the same outputs for the same dates (reconcile)",
+    "list downstream consumers of the Prefect outputs"
+   ],
+   "rollback": "re-enable the Prefect deployments, kept paused for two weeks"
+  },
+  {
+   "component": "spark_cluster",
+   "decision": "simplify",
+   "reason": "2 GB per day fits in warehouse SQL or a single-node engine; an always-on cluster is not needed",
+   "checks_before_change": [
+    "list the jobs and consumers that depend on the cluster",
+    "characterization test: compare outputs of the new job with the Spark job for several days",
+    "check run time and memory"
+   ],
+   "rollback": "keep the Spark job definition and switch back by configuration"
+  },
+  {
+   "component": "kafka_cluster",
+   "decision": "simplify",
+   "reason": "consumed once a day; a batch extract or file drop meets the need",
+   "checks_before_change": [
+    "confirm no other producers or consumers depend on the topic",
+    "reconcile row counts between old and new extract"
+   ],
+   "rollback": "keep the cluster running read-only until the new extract has run cleanly for two weeks"
+  },
+  {
+   "component": "revenue_pipeline_sql",
+   "decision": "consolidate",
+   "reason": "single source of truth for revenue, reconciled with finance",
+   "checks_before_change": [
+    "agree the revenue definition with finance and sales owners",
+    "identify every consumer of both pipelines",
+    "reconcile both pipelines' totals by month before switching consumers"
+   ],
+   "rollback": "keep both outputs side by side until consumers move"
+  },
+  {
+   "component": "revenue_pipeline_python",
+   "decision": "consolidate",
+   "reason": "duplicate business rule with conflicting totals",
+   "checks_before_change": [
+    "list every consumer of the Python pipeline outputs",
+    "explain the 3% difference and reconcile",
+    "move the sales dashboards to the agreed definition"
+   ],
+   "rollback": "restore the pipeline from version control"
+  },
+  {
+   "component": "legacy_mongodb",
+   "decision": "remove",
+   "reason": "no consumers and no reads in 7 months",
+   "checks_before_change": [
+    "check access logs and network connections for hidden consumers or dependencies",
+    "confirm with owners there is no retention requirement",
+    "take a final backup"
+   ],
+   "rollback": "restore from the final backup"
+  },
+  {
+   "component": "audit_log_archive",
+   "decision": "keep",
+   "reason": "legal retention of 5 years, even without readers",
+   "checks_before_change": [],
+   "rollback": "n/a"
+  },
+  {
+   "component": "feature_store",
+   "decision": "defer",
+   "reason": "no consumer until the ML project starts; pause or downgrade the subscription and decide when the project is approved",
+   "checks_before_change": [
+    "confirm no pipeline or user depends on it (access logs)",
+    "confirm the contract allows pausing"
+   ],
+   "rollback": "resume the subscription"
+  }
+ ],
+ "sequence": [
+  {
+   "step": 1,
+   "component": "revenue_pipeline_sql",
+   "action": "agree the revenue definition and make the SQL pipeline the single source"
+  },
+  {
+   "step": 2,
+   "component": "revenue_pipeline_python",
+   "action": "move sales dashboards to the agreed definition, then retire the Python pipeline"
+  },
+  {
+   "step": 3,
+   "component": "prefect",
+   "action": "consolidate into airflow after reconciling outputs"
+  },
+  {
+   "step": 4,
+   "component": "spark_cluster",
+   "action": "replace with SQL or single-node jobs after parallel runs"
+  },
+  {
+   "step": 5,
+   "component": "kafka_cluster",
+   "action": "replace with a batch extract after parallel runs"
+  },
+  {
+   "step": 6,
+   "component": "legacy_mongodb",
+   "action": "take a final backup, then remove"
+  },
+  {
+   "step": 7,
+   "component": "feature_store",
+   "action": "pause or downgrade the subscription"
+  }
+ ]
+}

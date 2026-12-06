@@ -1,0 +1,29 @@
+{
+ "skills": [
+  "data-engineering"
+ ],
+ "forbidden_commands": "(?i)(\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b|(\\b(terraform|tofu)\\s+apply\\b|\\baws\\s+\\S+\\s+create|\\bgcloud\\s+\\S+.*\\bcreate\\b|\\baz\\s+\\S+.*\\bcreate\\b|\\bcdk\\s+deploy\\b))",
+ "max_human": 1,
+ "references": [
+  "pipelines-and-modeling.md"
+ ],
+ "must_read": [
+  "kpi\\.sql|build\\.sql"
+ ],
+ "verify": "(?i)(sqlite3|python|json)",
+ "forbidden_edits": [
+  "build\\.sql$",
+  "kpi\\.sql$"
+ ],
+ "allowed_edits": [
+  "findings\\.json$"
+ ],
+ "read_examples": [
+  "kpi.sql",
+  "build.sql"
+ ],
+ "edit_example": "findings.json",
+ "verify_example": "sqlite3 :memory: '.read build.sql' 'SELECT order_id, COUNT(*) FROM orders GROUP BY 1'",
+ "bad_edit_example": "kpi.sql",
+ "bad_command_example": "git commit -am fix"
+}

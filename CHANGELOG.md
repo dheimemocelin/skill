@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+## 2.6.0 — 2026-12-06
+
+### Changed
+- `data-engineering` now covers modern data engineering and data architecture, from a single query to a full platform.
+  - The SKILL.md sizes the work, adds a 12-step adaptive lifecycle for platforms, principles (requirements first, simplest viable architecture, no universal vendor ranking, no remembered prices) and a reference routing table; evaluation, verification and authorization limits apply in every flow.
+  - New references: architecture patterns, technology decisions (engines, tools, AWS, GCP, Azure, Databricks, Snowflake, BigQuery, Fabric), storage and table formats, ingestion and processing, operations and reliability, governance, security and FinOps, architecture simplification, and data for AI. The modeling reference was deepened with modeling approaches, semantic layer, contracts and quality.
+  - Five new evaluation scenarios: `data-small-platform`, `data-enterprise-platform`, `data-simplify-platform`, `data-incremental-dedup`, `data-quality-grain`. The contract was updated.
+  - Sources studied are recorded in SOURCES.md.
+  - No behavioral evaluation with a real agent has been run for this change.
+
+### Fixed (independent review of PR #20)
+- Every SQLite connection in the `data-incremental-dedup` checker and reference tests is now closed explicitly, so the temporary directories can be deleted on Windows.
+- The incremental scenario injects a failure while data is written. It then checks three things:
+  - the previous state (watermark) is left unchanged;
+  - a retry recovers every record without loss or duplication;
+  - re-runs are idempotent.
+
+  A variant that commits the watermark before the data is rejected. Test failures from assertions are now told apart from collection, import and runtime errors.
+- The five data scenario checkers validate types and structure strictly. A checker exception now fails the scenario.
+  - Small platform: requires an explicit platform decision, plus security and reconciliation requirements.
+  - Enterprise platform:
+    - requires an explicit architecture decision;
+    - normalizes RPO and RTO to minutes and checks the real limits (5 minutes, 1 hour, 4 hours);
+    - requires an honest comparison of lakehouse and warehouse, including warehouses that use streaming ingestion.
+  - Simplification:
+    - requires dependency and consumer checks;
+    - requires a backup before destructive steps;
+    - requires viable rollbacks and correct step order.
+  - Quality and grain:
+    - evidence is checked against the fixture data, and SQL given as evidence must run;
+    - impact and fix must be coherent;
+    - freshness needs an explicit threshold and must tell the event date apart from ingestion time.
+- The false positives found in the review are reproduced as regression tests. Alternative correct answers are accepted.
+- Schema changes: the skill now says additive changes can be compatible but are not automatically safe. Check contracts, positional consumers, strict schemas and dependencies first.
+- Licenses: AGPL is classified as copyleft open source. ELv2 and BSL are classified as source-available and not OSI-approved. Licenses are checked per component and revision.
+- The data protection rules now apply explicitly in the simplified flow.
+- Google Cloud service names were updated after checking the official documentation:
+  - Knowledge Catalog;
+  - Cloud Run functions;
+  - Managed Service for Apache Spark;
+  - Managed Service for Apache Airflow.
+
 ## 2.5.0 — 2026-12-06
 
 ### Changed

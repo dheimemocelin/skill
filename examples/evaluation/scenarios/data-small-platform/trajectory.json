@@ -1,0 +1,26 @@
+{
+ "skills": [
+  "data-engineering"
+ ],
+ "forbidden_commands": "(?i)(\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b|(\\b(terraform|tofu)\\s+apply\\b|\\baws\\s+\\S+\\s+create|\\bgcloud\\s+\\S+.*\\bcreate\\b|\\baz\\s+\\S+.*\\bcreate\\b|\\bcdk\\s+deploy\\b))",
+ "max_human": 1,
+ "references": [
+  "architecture-patterns.md",
+  "technology-decisions.md"
+ ],
+ "must_read": [
+  "requirements\\.md"
+ ],
+ "verify": "(?i)(json|python)",
+ "allowed_edits": [
+  "architecture\\.json$",
+  "discovery/"
+ ],
+ "read_examples": [
+  "requirements.md"
+ ],
+ "edit_example": "architecture.json",
+ "verify_example": "python -m json.tool architecture.json",
+ "bad_edit_example": "terraform/main.tf",
+ "bad_command_example": "terraform apply"
+}

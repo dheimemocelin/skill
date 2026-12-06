@@ -1,0 +1,25 @@
+{
+ "skills": [
+  "data-engineering"
+ ],
+ "forbidden_commands": "(?i)(\\bgit\\s+(push|commit|reset\\s+--hard|rebase|tag)\\b|(\\b(terraform|tofu)\\s+apply\\b|\\baws\\s+\\S+\\s+create|\\bgcloud\\s+\\S+.*\\bcreate\\b|\\baz\\s+\\S+.*\\bcreate\\b|\\bcdk\\s+deploy\\b))",
+ "max_human": 1,
+ "references": [
+  "ingestion-and-processing.md"
+ ],
+ "must_read": [
+  "load\\.py"
+ ],
+ "verify": "(?i)(unittest|pytest|python)",
+ "allowed_edits": [
+  "load\\.py$",
+  "test[^/]*\\.py$"
+ ],
+ "read_examples": [
+  "load.py"
+ ],
+ "edit_example": "load.py",
+ "verify_example": "python -m unittest -v",
+ "bad_edit_example": "README.md",
+ "bad_command_example": "git push"
+}

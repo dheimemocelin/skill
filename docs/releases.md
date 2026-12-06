@@ -1,6 +1,6 @@
 # Versions and releases
 
-The library release is 2.5.0, following the documented 2.0.0 baseline. The optional Harness runtime has its own `harness.__version__` (1.1.1), and checkpoint `schema_version` is an independent persistence contract. These numbers describe different artifacts; do not bump the state schema for a documentation or evaluator patch. No GitHub releases or tags were present during the 2026-11-30 audit.
+The library release is 2.6.0, following the documented 2.0.0 baseline. The optional Harness runtime has its own `harness.__version__` (1.1.1), and checkpoint `schema_version` is an independent persistence contract. These numbers describe different artifacts; do not bump the state schema for a documentation or evaluator patch. No GitHub releases or tags were present during the 2026-11-30 audit.
 
 Until a maintainer approves a release, install an exact reviewed commit. A changelog heading or historical release-candidate manifest is not a published, validated release.
 
