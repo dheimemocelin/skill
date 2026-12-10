@@ -9,7 +9,7 @@ Keep the repository safe, reviewable and traceable. Permission is narrow: a revi
 
 ## 0. Look before acting
 
-Always run first: `git status`, `git branch --show-current`, `git log --oneline -5`, and `git remote -v` when pushing. Note uncommitted work that is not yours — it must survive whatever you do.
+Establish status, branch and recent history before acting, and verify the destination before pushing. Reuse current results; refresh facts affected by changes. Preserve unrelated uncommitted work.
 
 Learn the repo's conventions from contribution guidelines, project instructions, recent commit messages and CI configuration. If none exist, use `type(scope): summary` (types: feat, fix, refactor, test, docs, chore), imperative, ≤ 72 characters.
 
@@ -35,7 +35,7 @@ Severity: `critical` (security breach, data loss), `high` (wrong behavior in a m
 
 1. Stage selectively (`git add <paths>` or `git add -p`), never `git add -A` on a tree with unrelated changes.
 2. Inspect `git diff --cached` before committing. **Never stage** `.env` files, credentials, keys, certificates, database dumps, exports with personal data, or large generated artifacts. If one is already tracked, stop and tell the user.
-3. Run the project's relevant tests/lint before committing.
+3. Confirm relevant tests and lint passed for the staged content. Rerun checks if the content, inputs or environment changed or the earlier evidence is incomplete.
 4. One logical change per commit, message in the repo convention, body explaining *why* when not obvious.
 
 ## 3. Branches, push and PRs
@@ -50,6 +50,8 @@ Severity: `critical` (security breach, data loss), `high` (wrong behavior in a m
 Check the changelog and version convention, list included changes since the last tag (`git log <last-tag>..HEAD --oneline`), flag migrations and breaking changes with rollback notes. Prepare; do not publish without approval.
 
 ## Deliver
+
+Reuse the same concise record for handoff and PR preparation. Add documentation only when users, maintainers or project rules need it. In follow-up review, check the changed scope and unresolved findings; expand when the diff or risk warrants it.
 
 ```
 **Operation:** what was done (review / commit abc123 / PR #12 opened)

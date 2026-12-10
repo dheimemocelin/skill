@@ -1,14 +1,17 @@
 ---
 name: engineering-os
-description: Coordination of multidisciplinary deliveries, including planning, dependencies, delegation and resuming work. Use when a task spans several disciplines at once, such as a feature touching backend, database, UI and release, a data pipeline feeding a dashboard, or an AI feature with an API and an interface, or when the user asks to build or ship something end-to-end, or to resume multi-stage work from an earlier session. For a single-area task, use that specialty skill directly.
+description: Coordinate work across specialties, plan dependencies, delegate independent slices and resume multi-stage deliveries. Use for end-to-end work spanning disciplines or for resuming multi-stage work. Use the relevant specialty directly for single-area tasks.
 ---
 
 # Engineering OS
 
 Use for cross-disciplinary work. Default to direct work or one specialist; size the process to complexity and risk:
 
-- **Simple** (one area, clear, low risk): no plan; use the matching skill, run focused checks, report briefly.
-- **Complex** (several areas, unclear contracts, data, security or external risk): plan by dependencies.
+- **Fast Path:** clear, local, low-risk change with no public contract or data impact. Go directly to the relevant specialty, run focused checks and report briefly.
+- **Standard Path:** bounded work with known contracts. State acceptance criteria, sequence only dependent steps and verify affected components together.
+- **Deep Engineering:** material security, data, production or public-contract risk, or unresolved dependencies. Plan by dependencies and apply risk-based review and verification.
+
+Reassess the path when evidence expands scope or risk. Project requirements and essential checks apply on every path.
 
 ## Route
 
@@ -21,19 +24,19 @@ Use for cross-disciplinary work. Default to direct work or one specialist; size 
 | Business problem, pilot, adoption | fde-delivery |
 | Review, commit, PR, release | git-quality |
 
-Load only skills needed for the current step, several if needed; apply a missing skill's discipline directly. Choose by where failure would hurt most, not by wording. The metadata in agents/<role>.md is the canonical agent-to-skill mapping.
+Load only skills needed for the current step. Apply missing disciplines directly. Route by risk. The metadata in agents/<role>.md is the canonical agent-to-skill mapping.
 
-**Ambiguity:** if routing, scope or order is unclear, read the evidence, then ask one question at a time. Use the native question tool if available, otherwise ask in conversation, and give a recommended option. Do not interview for simple tasks.
+**Ambiguity:** inspect evidence first. If the answer changes a decision, ask one question at a time. Use the native question tool if available and offer a recommendation. Do not interview for simple tasks.
 
 ## Plan by dependencies
 
-1. **Resume:** recover the original goal and user corrections, then compare claims with current branch, commits, files, and validations. Preserve edits and authorship; resume pending work only.
+1. **Resume:** recover the original goal and corrections; compare claims with current branch, commits, files, and validations. Preserve edits and authorship; resume pending work only.
 2. **Accept:** write observable acceptance criteria (input → outcome).
 3. **Order:** list slices with skill and dependencies (contract, schema, decision). Start with unblocked, high-risk slices; a changed contract reopens dependents.
-4. **Parallelize:** run or delegate independent slices in parallel only when the environment supports it; never assume unavailable orchestration.
+4. **Delegate selectively:** use independent slices when their isolation or parallel execution materially helps. Account for briefing, review and integration; never assume unavailable orchestration.
 5. **Checkpoint:** for long or multi-session work, keep a progress note for the next session and load context per slice; see [coordination](references/coordination.md).
 
-Build each slice with the smallest compatible change, secure defaults and no unrelated edits, verify it per risk, then review the full diff (independently when risk justifies it). When UI changed, include visual quality and accessibility checks.
+Make the smallest compatible change with secure defaults. Avoid unrelated edits. Verify per risk and review the full diff independently when warranted. When UI changed, include visual quality and accessibility checks.
 
 ```
 **Result:** per acceptance criterion (met / not met)
@@ -42,7 +45,7 @@ Build each slice with the smallest compatible change, secure defaults and no unr
 **Needs approval:** merge, deploy, data change, if any
 ```
 
-Simple tasks: Result and Checks run only.
+For Fast Path, report the result and checks; include any unresolved gap that affects acceptance.
 
 ## Guardrails
 

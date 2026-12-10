@@ -9,7 +9,7 @@ Turn a code request into the smallest correct change, proven by checks that actu
 
 ## 0. Learn the project before touching it
 
-Read existing project instructions, then the README, dependency/build manifests, CI configuration and lint/format settings. From them, record:
+Start with project instructions and the affected code. Consult relevant sections of the README, manifests or CI and lint settings for facts still needed:
 
 - the test, lint, typecheck and build commands (use these; never invent new ones);
 - language version, frameworks and the folder layout for code and tests;
@@ -32,9 +32,9 @@ Project rules override this skill whenever they conflict.
 
 ## 2. Investigate with evidence
 
-- Search for the symbol, then read its implementation, **callers** and **tests** before editing. A change without reading callers is a guess.
+- Search for the symbol, then inspect its implementation, affected **callers** and **tests**. Expand only when dependencies, contracts or unresolved evidence require it. Reuse prior reads while the source and scope still match.
 - Separate what you observed (error text, failing output, line numbers) from hypotheses. Confirm or kill each hypothesis with one focused check.
-- Ask the user only when the answer changes the implementation (e.g. two valid business rules). Otherwise choose the conservative option and state it.
+- Use existing deterministic scripts for repeatable checks and transformations. Batch independent reads when supported; repeat a tool call only for changed inputs, incomplete output or a specific verification need.
 
 ## 3. Build rules
 
@@ -50,7 +50,7 @@ Project rules override this skill whenever they conflict.
 
 ## 4. Review and deliver
 
-Before finishing: choose the test level per [testing](references/testing.md) when tests are missing, run the project's tests for changed code, plus lint/typecheck if configured; re-read your diff for leftovers (debug prints, commented code, unrelated edits). A regression test must fail without the fix.
+Before finishing: choose the test level per [testing](references/testing.md) when tests are missing, run the project's tests for changed code, plus lint/typecheck if configured; re-read your diff for leftovers (debug prints, commented code, unrelated edits). A regression test must fail without the fix. During edits, run focused checks. Run full suites and required gates at integration or release milestones, and earlier when risk or project rules require them. Reuse results only when the revision, inputs and execution context still match.
 
 For architecture, public contract, dependency or security changes, read [Architecture and regression review](references/design-review.md).
 
