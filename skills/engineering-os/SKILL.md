@@ -36,7 +36,7 @@ Load only skills needed for the current step. Apply missing disciplines directly
 4. **Delegate selectively:** use independent slices when their isolation or parallel execution materially helps. Account for briefing, review and integration; never assume unavailable orchestration.
 5. **Checkpoint:** for long or multi-session work, keep a progress note for the next session and load context per slice; see [coordination](references/coordination.md).
 
-Build compatible slices with secure defaults. Verify per risk and review the full diff independently when warranted. When UI changed, include visual quality and accessibility checks.
+Make the smallest compatible change with secure defaults. Avoid unrelated edits. Verify per risk and review the full diff independently when warranted. When UI changed, include visual quality and accessibility checks.
 
 ```
 **Result:** per acceptance criterion (met / not met)
