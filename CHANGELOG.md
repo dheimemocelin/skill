@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.6.1 — 2026-12-10
+
+- Scale engineering effort by complexity and risk, reuse valid context and checks, and keep changes scoped with secure defaults.
+- Measure tokens and provider-reported effective cost per successful task, including failed attempts and rework.
+
 ## 2.6.0 — 2026-12-06
 
 ### Changed
