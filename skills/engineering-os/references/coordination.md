@@ -8,10 +8,10 @@ Map each slice to the discipline whose failure would hurt most. For example, a d
 
 ## Context budget
 
-- Load a skill or reference when its slice starts, not up front.
+- Load a specialty or reference when the current decision needs it; reuse evidence already collected.
 - Read files by symbol or section; search before reading whole files.
-- Summarize finished slices into the progress note and drop their details from working memory; re-read from the repository if needed.
-- Delegate a slice when its exploration would flood the main context. Ask for conclusions and evidence back, not transcripts.
+- Before compacting, record requirements and corrections, decisions, verified evidence and remaining state in the progress note. Keep pointers to source and test results. Recheck only the facts that may have changed.
+- Return conclusions and evidence from delegated slices. If model selection is available and authorized, use a model sufficient for the task and escalate on unresolved complexity or risk.
 
 ## Delegation contract
 
