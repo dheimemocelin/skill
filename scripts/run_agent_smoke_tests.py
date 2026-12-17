@@ -17,17 +17,17 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from build_agent_adapters import parse_agent
+from validate_skills import EXPECTED_SKILLS
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / ".local-evidence" / "agent-smoke"
 CODEX_PACKAGE = os.environ.get("CODEX_MANAGED_PACKAGE_ROOT")
 CODEX_JS = Path(CODEX_PACKAGE) / "bin" / "codex.js" if CODEX_PACKAGE else None
-ALL_SKILLS = tuple(sorted(path.parent.name for path in (ROOT / "skills").glob("*/SKILL.md")))
+ALL_SKILLS = tuple(sorted(EXPECTED_SKILLS))
 SKILL_OVERRIDES: dict[str, Path] = {}
 
 
@@ -71,18 +71,24 @@ def snapshot(root: Path) -> dict[str, str]:
 PROVIDER_SECRETS = ("CODEX_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY")
 
 
-def controlled_env(**extra: str) -> dict[str, str]:
-    env = {key: value for key, value in os.environ.items() if key not in PROVIDER_SECRETS}
-    env.update(extra)
-    return env
+RUNTIME_KEYS = (
+    "PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT",
+    "TMP", "TEMP", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TZ",
+)
+
+
+def controlled_env() -> dict[str, str]:
+    return {key: os.environ[key] for key in RUNTIME_KEYS if key in os.environ}
 
 
 def provider_env(provider: str) -> dict[str, str]:
     """Environment for the provider CLI only: its own credential, nothing else secret."""
     if provider == "codex":
-        return controlled_env(CODEX_HOME=os.environ["CODEX_HOME"], CODEX_API_KEY=os.environ["CODEX_API_KEY"])
+        return {**controlled_env(), "CODEX_HOME": os.environ["CODEX_HOME"], "CODEX_API_KEY": os.environ["CODEX_API_KEY"]}
+    if provider != "claude":
+        raise ValueError("Unknown provider")
     own = {key: os.environ[key] for key in ("ANTHROPIC_API_KEY",) if key in os.environ}
-    return controlled_env(**own)
+    return {**controlled_env(), **own}
 
 
 def run(command: list[str], *, cwd: Path, timeout: int = 180) -> subprocess.CompletedProcess[str]:
@@ -340,7 +346,8 @@ def trust_config(workspace: Path) -> str:
         keys.add(str(workspace.resolve()).casefold())
     trust = "".join(f"[projects.{json.dumps(key)}]\ntrust_level = \"trusted\"\n\n" for key in sorted(keys))
     # Commands run by the Codex agent must not see provider credentials either.
-    return trust + "[shell_environment_policy]\ninherit = \"all\"\nexclude = " + json.dumps(list(PROVIDER_SECRETS)) + "\n"
+    return (trust + '[shell_environment_policy]\ninherit = "core"\ninclude_only = '
+            + json.dumps(RUNTIME_KEYS) + "\nexclude = " + json.dumps(PROVIDER_SECRETS) + "\n")
 
 
 def require_codex_isolation() -> None:
@@ -383,7 +390,7 @@ def run_case(provider: str, case: Case, evidence_dir: Path, timeout: int) -> dic
             native_agent = case.agent.replace("-", "_")
             native_task = case.name.replace("-", "_")
             prompt = f"Use the configured custom agent_type `{native_agent}` and task_name `{native_task}`. {prompt}"
-        command, version = provider_command(provider, workspace, prompt, case.unchanged)
+        command, _ = provider_command(provider, workspace, prompt, case.unchanged)
         with isolated_codex_home(workspace) if provider == "codex" else contextlib.nullcontext():
             try:
                 result = subprocess.run(command, cwd=workspace, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=timeout, check=False, env=provider_env(provider))
@@ -462,10 +469,10 @@ def main() -> int:
         SKILL_OVERRIDES[name] = override_path
     providers = ["claude", "codex"] if args.provider == "all" else [args.provider]
     selected = [case for case in CASES if not args.case or case.name in args.case]
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     run_root = EVIDENCE / run_id
     run_root.mkdir(parents=True, exist_ok=True)
-    summary: dict[str, Any] = {"run_id": run_id, "started_utc": datetime.now(timezone.utc).isoformat(), "providers": {}}
+    summary: dict[str, Any] = {"run_id": run_id, "started_utc": datetime.now(UTC).isoformat(), "providers": {}}
     unavailable = False
     failed = False
     blocked = False
@@ -500,14 +507,14 @@ def main() -> int:
                     provider_blocked = True
                     blocked = True
                 outcomes.append(outcome)
-            except Exception as exc:  # Keep recording subsequent cases; the error is in sanitized summary only.
-                outcomes.append({"case": case.name, "result": "failed", "error": f"{type(exc).__name__}: {exc}"})
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+                outcomes.append({"case": case.name, "result": "failed", "error": type(exc).__name__})
         provider_failed = any(outcome.get("result") == "failed" for outcome in outcomes)
         failed = failed or provider_failed
         provider_status = "failed" if provider_failed else "blocked" if provider_blocked else "passed"
         override_hashes = {name: sha256(path) for name, path in SKILL_OVERRIDES.items()}
         summary["providers"][provider] = {"status": provider_status, "version": version, "installed_configuration": "generated native project adapter", "skill_override_sha256": override_hashes, "cases": outcomes}
-    summary["finished_utc"] = datetime.now(timezone.utc).isoformat()
+    summary["finished_utc"] = datetime.now(UTC).isoformat()
     summary["limits"] = ["Claude activation uses native structured tool events; Codex role activation uses session agent_role metadata and skill activation requires the exact installed skill body in session records.", "Codex token counters aggregate the whole provider session across parent and child runs; they do not isolate an individual skill.", "Provider model answers are retained only in ignored local transcripts."]
     (run_root / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False))

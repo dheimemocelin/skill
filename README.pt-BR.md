@@ -95,6 +95,8 @@ Atue como um analista de negócios experiente e me entreviste para entender um p
 
 <p align="center"><img src="assets/workflow.svg" alt="Fluxo de execução: Understand, Decide, Execute, Verify, Deliver, com retornos e feedback opcional" width="100%"></p>
 
+Peça à engineering-os para “compreender este projeto”, “propor um diff de AGENTS.md com base na arquitetura” ou “auditar instruções desatualizadas e riscos de segurança”. Consulte [Project Context Engineering](skills/engineering-os/references/project-context.md) e a [verificação local opcional](docs/installation.md#optional-local-context-audit).
+
 Extras opcionais: um template compartilhado de [AGENTS.md](templates/AGENTS.md), três agentes especializados para [Claude Code](adapters/claude/README.md) e [Codex](adapters/codex/README.md), e um [Harness](docs/harness.md) experimental, congelado na versão 1.1.1.
 
 ## Ciclo de vida das skills

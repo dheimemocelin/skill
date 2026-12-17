@@ -95,6 +95,8 @@ Act as an experienced business analyst and interview me to understand a business
 
 <p align="center"><img src="assets/workflow.svg" alt="Execution workflow: Understand, Decide, Execute, Verify, Deliver, with loops back and optional feedback" width="100%"></p>
 
+Ask engineering-os to “map this repository”, “propose an AGENTS.md diff from the architecture” or “audit stale instructions and security risks”. See [Project Context Engineering](skills/engineering-os/references/project-context.md) and the [optional local check](docs/installation.md#optional-local-context-audit).
+
 Optional extras: a shared [AGENTS.md](templates/AGENTS.md) template, three specialist agents for [Claude Code](adapters/claude/README.md) and [Codex](adapters/codex/README.md), and an experimental [Harness](docs/harness.md), frozen at 1.1.1.
 
 ## Skill Lifecycle

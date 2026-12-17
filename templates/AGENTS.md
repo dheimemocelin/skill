@@ -2,16 +2,21 @@
 
 <!-- Engineering OS template. Fill in the placeholders, delete what does not apply,
      and merge into existing instructions instead of replacing them.
-     This file is the canonical source. Place it at the project root; CLAUDE.md imports it. -->
+     Use this as a menu, never as a policy default. Review every example.
+     Propose a diff first. Keep only evidenced facts and approved constraints.
+     Link sources relative to this file. Local guidance contains only differences.
+     Use CLAUDE.md imports only where needed. -->
 
 ## Project
 
+- Evidence: <relative links to manifest, CI job or decision record>
 - Stack: <languages and versions, frameworks, runtime>
 - Layout: <where source, tests, migrations and generated files live>
 - Architecture: <main patterns, module boundaries, what talks to what>
 
 ## Commands
 
+- Working directory and prerequisites: <scope, runtime, install and run steps>
 - Test: `<command>` · Lint: `<command>` · Typecheck: `<command>` · Build: `<command>`
 - Prefer these commands for verification. Add other checks when the change needs them, and say which ones you ran. Report any command that cannot run instead of guessing its result.
 

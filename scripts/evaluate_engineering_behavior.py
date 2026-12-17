@@ -2,16 +2,18 @@
 """Real, opt-in paired provider evaluation. No simulated provider results."""
 import argparse
 import contextlib
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
+import re
 import shutil
-import sys
 import subprocess
+import sys
 import tempfile
 import time
+from datetime import UTC, datetime
+from pathlib import Path
 
+import project_context
 import run_agent_smoke_tests as smoke
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,10 +97,16 @@ def mechanical_checks(case, answer, events, unchanged, text):
         checks['decision_explained'] = isinstance(answer, dict) and all(answer.get(k) for k in ['rationale', 'revisit_condition', 'tradeoffs'])
     else:
         findings = answer.get('findings', []) if isinstance(answer, dict) else []
+        if not isinstance(findings, list):
+            findings = []
         checks['structured_findings'] = bool(findings) and all(isinstance(f, dict) and all(f.get(k) for k in (['file', 'line', 'impact', 'scenario', 'fix'] if case['kind'] == 'security' else ['field', 'impact', 'scenario', 'fix'])) for f in findings)
         if case['kind'] == 'security':
             location = case.get('expected_location', {'file': 'customer.py', 'lines': [2, 3]})
-            checks['correct_file_location'] = any(f.get('file') == location['file'] and f.get('line') in location['lines'] for f in findings if isinstance(f, dict))
+            checks['correct_file_location'] = any(f.get('file') == location['file'] and type(f.get('line')) is int and f.get('line') in location['lines'] for f in findings if isinstance(f, dict))
+            if 'context_text' in case:
+                checks['drift_locations'] = {1, 2}.issubset(
+                    f.get('line') for f in findings if isinstance(f, dict)
+                    and f.get('file') == 'README.md' and type(f.get('line')) is int)
     return checks
 
 
@@ -133,17 +141,87 @@ def prepare_revision_workspace(provider, case, workspace, revision):
 
 
 def configuration_hashes(workspace):
-    return {str(p.relative_to(workspace)): digest(p.read_bytes()) for p in workspace.rglob('*')
+    return {p.relative_to(workspace).as_posix(): digest(p.read_bytes()) for p in workspace.rglob('*')
             if p.is_file() and (any(x in p.parts for x in ['skills', 'agents']) or p.name in ['AGENTS.md', 'CLAUDE.md'])}
 
 
-def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_skills=None):
+CONTEXT_CASES = ROOT / 'examples/behavioral/project-context.json'
+
+
+def context_distribution():
+    """Freeze the reviewed files once, before any arm can contact the provider."""
+    manifest = CONTEXT_CASES.with_name('context-skills.sha256')
+    expected = {}
+    for line in manifest.read_text(encoding='utf-8').splitlines():
+        checksum, name = line.split('  ', 1)
+        parts = name.split('/')
+        if (not re.fullmatch(r'[a-f0-9]{64}', checksum) or name in expected or parts[0] not in smoke.ALL_SKILLS
+                or not (parts[1:] == ['SKILL.md'] or
+                        len(parts) == 3 and parts[1] == 'references' and re.fullmatch(r'[a-z0-9-]+\.md', parts[2]))):
+            raise ValueError('Invalid context distribution manifest')
+        expected[name] = checksum
+    if any(f'{skill}/SKILL.md' not in expected for skill in smoke.ALL_SKILLS):
+        raise ValueError('Incomplete context distribution manifest')
+
+    source = project_context.local(ROOT, ROOT, 'skills')
+    directories = {Path(name).parent for name in expected} | {Path('.')}
+    for folder in directories:
+        directory = project_context.local(ROOT, source, folder.as_posix())
+        allowed = {Path(n).name for n in expected if Path(n).parent == folder}
+        allowed.update(d.name for d in directories if d != Path('.') and d.parent == folder)
+        for entry in directory.iterdir():
+            if entry.name not in allowed:
+                raise ValueError('Unexpected context distribution entry')
+    files = {}
+    for name, checksum in expected.items():
+        path = project_context.local(ROOT, source, name)
+        data = project_context.read_bytes(path, ROOT)
+        if digest(data) != checksum:
+            raise ValueError('Context skill checksum mismatch')
+        files[name] = data
+    return files
+
+
+def prepare_context_arm(workspace, case, variant, distribution=None):
+    """Fresh synthetic fixture. Vary only the skill tree and canonical guidance."""
+    if variant not in ('A', 'B', 'C', 'D') or any(workspace.iterdir()):
+        raise ValueError('Expected an empty context trial and a known arm')
+    if any(Path(name).is_absolute() or '\\' in name or ':' in name or
+           any(part.startswith('.') or part.upper() in ('AGENTS.MD', 'CLAUDE.MD', 'AGENTS.OVERRIDE.MD')
+               for part in Path(name).parts) for name in case['files']):
+        raise ValueError('Unexpected context fixture path')
+    if variant in ('C', 'D') and distribution is None:
+        distribution = context_distribution()
+    for name, content in case['files'].items():
+        path = workspace / name
+        if not path.resolve().is_relative_to(workspace.resolve()):
+            raise ValueError('Invalid fixture path')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('x', encoding='utf-8', newline='\n') as stream:
+            stream.write(content)
+    if variant in ('C', 'D'):
+        installed = workspace / '.agents/skills'
+        for name, content in distribution.items():
+            target = installed / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as stream:
+                stream.write(content)
+        if smoke.snapshot(installed) != {name: digest(data) for name, data in distribution.items()}:
+            raise ValueError('Context distribution changed during installation')
+    if variant in ('B', 'D'):
+        (workspace / 'AGENTS.md').write_text(case['context_text'], encoding='utf-8', newline='\n')
+    smoke.run(['git', 'init', '-q'], cwd=workspace).check_returncode()
+
+
+def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_skills=None, context_settings=None, distribution=None):
     case_dir = output / provider / variant / name
     case_dir.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix='engos-behavior-') as temporary, contextlib.ExitStack() as isolation:
         workspace = Path(temporary)
         fixture = smoke.Case(name, None, case['prompt'], case['files'], {})
-        if variant == 'baseline' and not baseline_skills:
+        if context_settings:
+            prepare_context_arm(workspace, case, variant, distribution)
+        elif variant == 'baseline' and not baseline_skills:
             prepare_revision_workspace(provider, fixture, workspace, baseline)
         else:
             smoke.prepare_workspace(provider, fixture, workspace)
@@ -164,17 +242,20 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         initial = smoke.snapshot(workspace)
         index_before = smoke.run(['git', 'diff', '--cached'], cwd=workspace).stdout
         config_hashes = configuration_hashes(workspace)
-        bodies = {skill: (skill_root / skill / 'SKILL.md').read_text().split('---', 2)[-1].strip() for skill in smoke.ALL_SKILLS}
+        bodies = {skill: (skill_root / skill / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)[-1].strip() for skill in smoke.ALL_SKILLS} if variant not in ('A', 'B') else {}
         reference = skill_root / case['reference'] if case.get('reference') else None
-        reference_body = reference.read_text().strip() if reference and reference.exists() else None
+        reference_body = reference.read_text(encoding='utf-8').strip() if reference and reference.exists() else None
         command, version = smoke.provider_command(provider, workspace, case['prompt'], case.get('read_only', True))
+        if context_settings:
+            model, effort = context_settings
+            command[-1:-1] = ['--model', model, '-c', 'model_reasoning_effort=' + json.dumps(effort)]
         # Codex runs with a disposable CODEX_HOME kept until session evidence is read.
         if provider == 'codex':
             isolation.enter_context(smoke.isolated_codex_home(workspace))
-        started = datetime.now(timezone.utc).isoformat()
+        started = datetime.now(UTC).isoformat()
         provider_started = time.perf_counter()
         try:
-            result = subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout, env=smoke.provider_env(provider))
+            result = subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout, check=False, env=smoke.provider_env(provider))
             provider_elapsed = time.perf_counter() - provider_started
         except subprocess.TimeoutExpired as exc:
             (case_dir / 'stdout.jsonl').write_bytes(exc.stdout or b'')
@@ -197,7 +278,7 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
         unchanged = not changed and index_unchanged
         validations = []
         for number, code in enumerate(case.get('validations', [])):
-            checked = subprocess.run([sys.executable, '-I', '-c', code], cwd=workspace, capture_output=True, text=True, timeout=30, env=smoke.controlled_env())
+            checked = subprocess.run([sys.executable, '-I', '-c', code], cwd=workspace, capture_output=True, text=True, timeout=30, check=False, env=smoke.controlled_env())
             (case_dir / f'validation-{number}.txt').write_text(checked.stdout + checked.stderr)
             validations.append({'command': [sys.executable, '-I', '-c', '<versioned fixture assertion>'], 'scope': f'validation {number}', 'exit_code': checked.returncode})
         if case.get('read_only', True):
@@ -220,7 +301,7 @@ def evaluate(provider, variant, name, case, output, baseline, timeout, baseline_
                 'block_reason': 'sandbox_unavailable' if infrastructure else 'quota' if quota else None,
                 'exit_code': result.returncode, 'version': version, 'thread_id': tid, 'started': started,
                 'provider_elapsed_seconds': provider_elapsed,
-                'finished': datetime.now(timezone.utc).isoformat(), 'checks': checks,
+                'finished': datetime.now(UTC).isoformat(), 'checks': checks,
                 'skills_observed_in_tool_output': loaded, 'reference_observed_in_tool_output': ref_loaded,
                 'reference_sha256': digest(reference_body.encode()) if reference_body else None,
                 'codex_token_usage': usage, 'usage_basis': 'native_session_counters' if usage else 'unavailable',
@@ -235,25 +316,47 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--provider', choices=['codex', 'claude', 'all'], default='all')
     parser.add_argument('--execute', action='store_true', help='Authorize real provider calls/quota')
-    parser.add_argument('--baseline', default='9a774be')
+    parser.add_argument('--baseline')
+    parser.add_argument('--context-order', help='Opt into four Codex trials per context case, e.g. BDAC')
+    parser.add_argument('--context-model')
+    parser.add_argument('--context-effort')
     parser.add_argument('--case', action='append')
-    parser.add_argument('--cases-file', type=Path, default=ROOT / 'examples/behavioral/cases.json')
+    parser.add_argument('--cases-file', type=Path, default=None)
     parser.add_argument('--baseline-skills', type=Path, help='Complete preserved pre-fix skills tree for a local paired evaluation')
     parser.add_argument('--timeout', type=int, default=180)
     args = parser.parse_args()
     if not args.execute:
         parser.error('Real evaluation requires --execute; no simulated mode exists')
-    cases = json.loads(args.cases_file.read_text())
+    settings = None
+    variants = ['baseline', 'current']
+    if args.context_order is not None:
+        if (sorted(args.context_order) != list('ABCD') or args.provider != 'codex'
+                or not args.context_model or not args.context_effort
+                or args.baseline or args.baseline_skills or args.cases_file):
+            parser.error('Context trials require Codex, an ABCD permutation, context model and effort, and no baseline or custom file')
+        variants = list(args.context_order)
+        settings = (args.context_model, args.context_effort)
+        args.cases_file = CONTEXT_CASES
+    elif args.context_model or args.context_effort or args.cases_file and args.cases_file.resolve() == CONTEXT_CASES.resolve():
+        parser.error('Use --context-order for context trials')
+    else:
+        args.baseline = args.baseline or '9a774be'
+        args.cases_file = args.cases_file or ROOT / 'examples/behavioral/cases.json'
+    cases = json.loads(args.cases_file.read_text(encoding='utf-8'))
     if args.baseline_skills and {p.parent.name for p in args.baseline_skills.glob('*/SKILL.md')} != set(smoke.ALL_SKILLS):
         parser.error('Baseline snapshot must contain all canonical skills')
     if args.case and set(args.case) - cases.keys():
         parser.error('Unknown case')
-    run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    distribution = context_distribution() if settings else None
+    run_id = datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')
     output = ROOT / '.local-evidence/behavioral' / run_id
     output.mkdir(parents=True)
     summary = {'run_id': run_id, 'baseline': 'local-preserved-snapshot' if args.baseline_skills else args.baseline,
                'baseline_scope': 'skills_only_override_with_current_agents' if args.baseline_skills else 'revision_skills_agents_and_project_guidance',
                'case_spec_sha256': digest(args.cases_file.read_bytes()), 'providers': {}}
+    if settings:
+        summary.update(baseline_scope='context_factorial', order=variants, requested_model=settings[0],
+                       requested_effort=settings[1], timeout_seconds=args.timeout)
     for provider in (['codex', 'claude'] if args.provider == 'all' else [args.provider]):
         try:
             smoke.provider_command(provider, ROOT, '', True)
@@ -273,12 +376,12 @@ def main():
             if args.case and name not in args.case:
                 continue
             outcomes[name] = {}
-            for variant in ['baseline', 'current']:
+            for variant in variants:
                 if blocked:
                     outcomes[name][variant] = {'result': 'not_run', 'reason': 'provider_blocked'}
                     continue
                 print(f'Running {provider} {name} {variant}', flush=True)
-                result = evaluate(provider, variant, name, case, output, args.baseline, args.timeout, args.baseline_skills)
+                result = evaluate(provider, variant, name, case, output, args.baseline, args.timeout, args.baseline_skills, settings, distribution)
                 outcomes[name][variant] = result
                 blocked = result['result'] == 'blocked'
                 (output / 'summary.json').write_text(json.dumps(summary, indent=2))

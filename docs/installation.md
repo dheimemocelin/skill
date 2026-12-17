@@ -59,7 +59,7 @@ Again, use `.claude/skills` for Claude. This refuses an existing destination tre
 
 ## Project instructions and optional agents
 
-Fill in [AGENTS.md](../templates/AGENTS.md), the canonical project guidance read by Codex and other agents, and merge it into existing instructions instead of replacing them. Copy both to the project root. [CLAUDE.md](../templates/CLAUDE.md) imports it with `@AGENTS.md`, a path relative to CLAUDE.md (use `@../AGENTS.md` for `.claude/CLAUDE.md`), so Claude Code reads the same rules (verified with Claude Code 2.1.331; Codex 0.171.0 reads AGENTS.md natively). The templates hold project facts only: stack, commands, conventions, constraints and data policy. Engineering procedures live in the skills. Reopen/restart the host if its discovery requires it. Keep host trust and normal permission settings; installed files do not authorize side effects.
+Fill in [AGENTS.md](../templates/AGENTS.md), the canonical project guidance read by Codex and other agents, and merge it into existing instructions instead of replacing them. Check [host discovery](compatibility.md#project-guidance-by-host) first. Propose a bridge only when needed and preserve existing host rules. [CLAUDE.md](../templates/CLAUDE.md) imports it with `@AGENTS.md`, a path relative to CLAUDE.md (use `@../AGENTS.md` for `.claude/CLAUDE.md`), so Claude Code reads the same rules (verified with Claude Code 2.1.331; Codex 0.171.0 reads AGENTS.md natively). The templates hold project facts only: stack, commands, conventions, constraints and data policy. Engineering procedures live in the skills. Reopen/restart the host if its discovery requires it. Keep host trust and normal permission settings; installed files do not authorize side effects.
 
 The existing generator adds optional native roles as well as skills. Use a new, empty staging directory for each invocation:
 
@@ -77,3 +77,28 @@ Replace `NEW` with a fresh identifier. For Claude use `--target claude`. Inspect
 4. Record the source revision in an authorized, scoped consumer commit. Revert that commit to roll back after preserving unrelated work. Instruction updates need no Harness state migration.
 
 Between machines/server use reviewed Git commits and fresh staging per consumer, with independent per-machine authentication. For a clean tracking branch a reviewed `git pull --ff-only` avoids silent merges; if it fails, inspect divergence before proceeding. Never sync credentials, `.env`, raw provider traces, local settings or `.harness` checkpoints through this repository. Do not overwrite global skills or security policies. No background synchronization service is required.
+
+### Optional local context audit
+
+Ask engineering-os to map a project, propose an AGENTS.md diff, audit conflicts or prepare Codex and Claude Code. The [procedure](../skills/engineering-os/references/project-context.md) ships with the skill. For a deterministic check use a trusted checkout of this repository and Python 3.11+:
+
+```bash
+python3 scripts/project_context.py /path/to/project
+python3 scripts/project_context.py /path/to/monorepo backend frontend data
+```
+
+The first command checks the root. The second checks explicitly named existing directories and their ancestors. No recursive scan, network, project command execution or file updates. JSON lists checked files and locations. An empty list means no guidance was checked. Exit 0 permits review findings, 1 means failed assertions or unsafe/unreadable guidance, 2 means invalid invocation or scope. Run the same command in CI against a stable snapshot. Review scope coverage separately.
+
+Optional Engineering OS assertions are standalone HTML comments in guidance. They are local conventions, outside the AGENTS.md standard. Use only for facts that matter and review the diff first. Examples for a hypothetical package:
+
+```html
+<!-- eos:path src/api -->
+<!-- eos:path .github/workflows/test.yml -->
+<!-- eos:scripts test -->
+<!-- eos:dependencies react ^19.0.0 -->
+<!-- eos:devDependencies typescript ~5.8.0 -->
+```
+
+Paths and package.json are relative to the instruction file. Script assertions require a nonempty declaration. Dependency assertions compare the literal manifest range, without resolving installed versions. Path checks establish existence only. All matching lines count, including examples in code fences. No assertions are required to use the skill.
+
+Review findings cover simple Markdown links, inline npm run names, matching English Always/Never bullets, possible unsafe text, overrides, Claude bridge hints and size (8 KiB editorial hint, estimated 32 KiB Codex chain). Findings may cross inactive host files. No full Markdown parser, host configuration, import expansion, policy enforcement, semantic architecture analysis or arbitrary command validation. Inspect those against current sources. Input is UTF-8, capped at 256 KiB per file. Paths accept at most 128 slash-separated components per input. More than 10,000 unique findings abort the check with exit 2. Duplicate JSON keys invalidate manifest checks. Simple relative Claude imports are checked for local file existence only. Links and special files under the selected root are rejected for reads. Treat filenames as potentially private.

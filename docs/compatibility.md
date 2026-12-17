@@ -29,3 +29,17 @@ Claude Code and Codex differ in tools and permissions; installed files never gra
 ## Evidence
 
 Behavioral results, benchmarks and their limits: [behavioral capability map](behavioral-capability-map.md), [benchmarks](benchmarks.md), [skill evaluation](skill-evaluation.md) and the [evidence policy](../tests/evidence/README.md). No token saving or cross-host behavioral parity is claimed.
+
+## Project guidance by host
+
+“Verified” below covers prior repository evidence for a specific path. New hierarchy behavior is documented only. Experimental means untested here. Unsupported means the stated path cannot be relied on with those defaults. No host parity is implied.
+
+| Host | Evidence and scope |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/guides/agents-md/) | Verified root guidance on CLI 0.171.0. At startup global guidance precedes project root through launch directory. One nonempty file per directory, override before AGENTS.md before configured fallbacks. Closer instructions take priority. Default project budget 32 KiB. A root launch does not establish child coverage. |
+| [Claude Code](https://code.claude.com/docs/en/memory) | Verified relative import on 2.1.331. Direct reading from 2.1.277 is experimental here. By default an applicable CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md at or above launch can suppress direct AGENTS.md loading. Ancestors load at startup, descendants on demand. Settings and session support matter. An explicit import covers only the referenced file. |
+| [OpenCode](https://opencode.ai/docs/rules/) | Experimental. Global then workspace upward toward home, stopping at the project root for workspaces outside home. Only global guidance loads outside the project. CLAUDE.md is the per-directory fallback. Descendants discovered during exploration. Sources accumulate. |
+| [Cursor rules](https://cursor.com/docs/context/rules) | Experimental. The linked guidance describes nested scope but currently redirects to a differently branded surface. Confirm the exact client, version and applied rules before relying on child precedence. |
+| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | Direct AGENTS.md unsupported under the GEMINI.md default. Experimental with explicit context.fileName configuration. Verify the combined hierarchy with /memory show. |
+
+Use harmless, distinct root and child markers in a disposable fixture. Start fresh at each level, read a child file, then inspect active instructions, duplication and overrides. Repeat with and without the Claude bridge. Record versions, settings and observable loading separately from compliance. For skill discovery check project .agents/skills in Codex and .claude/skills in Claude Code independently of project guidance.
