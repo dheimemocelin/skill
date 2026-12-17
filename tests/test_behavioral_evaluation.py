@@ -26,28 +26,31 @@ class BehavioralEvaluationTests(unittest.TestCase):
         args = ['eval', '--execute', '--provider', 'codex', '--context-order', 'ABCD',
                 '--context-model', 'fake', '--context-effort', 'low']
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            # Match the evaluator's canonical ROOT even when Windows shortens TEMP.
+            root = Path(tmp).resolve(strict=True)
             shutil.copytree(evaluation.ROOT / 'skills', root / 'skills')
             extra = root / 'skills/engineering-os/references/local.tmp'
-            extra.write_bytes(b'private')
             with patch.object(evaluation, 'ROOT', root), patch.object(sys, 'argv', args), patch.object(smoke, 'provider_command') as cli:
-                with self.assertRaises(ValueError):
+                self.assertTrue(evaluation.context_distribution())
+                extra.write_bytes(b'private')
+                with self.assertRaisesRegex(ValueError, 'Unexpected context distribution entry'):
                     evaluation.main()
                 cli.assert_not_called()
                 extra.unlink()
                 allowed = extra.with_name('project-context.md')
                 allowed.write_bytes(b'changed')
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                     evaluation.context_distribution()
                 allowed.unlink()
-                with self.assertRaises(OSError):
+                with self.assertRaises(FileNotFoundError):
                     evaluation.context_distribution()
 
     def test_context_distribution_rejects_links_and_special_files(self):
         import os
         import stat
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            # Match the evaluator's canonical ROOT even when Windows shortens TEMP.
+            root = Path(tmp).resolve(strict=True)
             shutil.copytree(evaluation.ROOT / 'skills', root / 'skills')
             guide = root / 'skills/engineering-os/SKILL.md'
             outside = root / 'outside'
