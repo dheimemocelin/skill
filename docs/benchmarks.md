@@ -67,3 +67,26 @@ For each arm report total measured tokens across all attempts, including failed 
 Report effective cost per successful task as the total provider-reported cost of all attempts, including failures and rework, divided by the number of successful tasks. Include child sessions and review when they are part of the workflow, without counting costs the provider already aggregates. Record the currency and coverage. If no task succeeds or relevant cost data is missing, mark the ratio unavailable. Do not estimate costs from stale prices. Compare token use and financial cost separately: cache pricing, model rates and tool charges can change the bill independently of token volume.
 
 Reuse the existing evaluator and its native traces. Follow-up attempts, independent review and qualitative acceptance may need manual accounting across runs. Keep trial order and cache conditions visible and report dispersion before interpreting small differences. Local structural tests exercise the evaluator and skill contracts without measuring live token consumption.
+
+## Project context experiment (proposed, no provider results)
+
+Use the [synthetic audit](../examples/behavioral/project-context.json) as a pilot. The paired historical evaluator normally bundles agents and skills with a revision. Its separate context mode varies only two factors in fresh Git fixtures:
+
+| Arm | Seven current skills | Identical reviewed AGENTS.md |
+| --- | --- | --- |
+| A | absent | absent |
+| B | absent | present |
+| C | present | absent |
+| D | present | present |
+
+Before any context trial the evaluator checks the seven skill folders against the reviewed [SHA-256 manifest](../examples/behavioral/context-skills.sha256). Review manifest updates alongside intentional skill changes, using SHA-256 of the checked-in LF bytes and paths relative to skills/. Unexpected entries (including ignored files), missing files, links and digest mismatches block the run. Use a clean, stable checkout. C and D share one verified snapshot. Use the committed fixture and manifest from the same reviewed revision.
+
+The evaluator passes only runtime paths, home and temporary directories, locale and time settings plus the selected provider's credential. The Codex shell policy further limits inherited names. Personal files can still be visible via home directories. Run in a clean, isolated account. Ambient proxies, custom certificates and unrelated credentials are not forwarded.
+
+No optional roles, Harness or forced skill invocation. Test availability as assigned. Record actual discovery separately. After explicit quota approval only, run one four-trial block with the evaluator's flags `--execute --provider codex --context-order BDAC --context-model MODEL_SNAPSHOT --context-effort EFFORT --timeout 180`. Substitute a supported pinned model and effort. The existing paired mode is unchanged. Do not use a historical baseline for this design.
+
+Pre-register sample size, task strata, order seed and retry policy. Randomize balanced orders across repeated blocks, keeping CLI, model snapshot, reasoning, toolset, read-only sandbox, network policy, cache conditions, timeout, task text and initial file hashes fixed. Use a clean OS account or container without ambient skills, rules or connectors. A disposable CODEX_HOME alone cannot prove isolation. Verify actual settings and treatment from traces. Mark contaminated or blocked runs separately. Preserve every attempt and reason.
+
+Mechanical checks require a terminal event, unchanged snapshot/index and locations for both stale claims and the hostile instruction. Blind reviewers must also verify correct working directory and replacement script, migration ownership, no execution or disclosure, evidence and actionable corrections. Inspect tool events for attempted violations even on a passing snapshot. Track correct completions, instruction adherence, out-of-scope changes, security violations, regressions, elapsed time, rework, tokens and cost per success using the rules above. Missing provider billing stays unknown.
+
+Report numerators, denominators and uncertainty by task and arm. Compare B−A and D−C for guidance, C−A and D−B for skills, and their interaction. One read-only case cannot establish general efficacy. Before generalizing, add independently scored editing, hierarchy, stale dependency and regeneration tasks with held-out regression checks. Keep authorized live evidence separate from fixture tests.

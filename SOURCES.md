@@ -139,3 +139,9 @@ Not verified, and therefore not stated as facts in the references:
 - which of DataZone or SageMaker Unified Studio AWS recommends for new work.
 
 License classes are recorded per component and revision: AGPL-3.0 (Grafana) is OSI-approved copyleft open source, while ELv2 (Airbyte, Soda Core) is source-available and not OSI-approved. Prices are never stated; the references point to official pricing pages and calculators. The "Lia" simplification lessons come only from the user's description.
+
+## Project Context Engineering
+
+Reviewed 2026-12-15. [AGENTS.md](https://agents.md/) and its [repository](https://github.com/agentsmd/agents.md) inform project guidance. [Agent Skills](https://agentskills.io/specification) informs portable packaging and progressive disclosure. See the [host matrix](docs/compatibility.md#project-guidance-by-host) for discovery sources and limits, plus [Codex skills](https://developers.openai.com/codex/skills/), [Codex permissions](https://developers.openai.com/codex/permissions/), [Claude skills](https://code.claude.com/docs/en/skills) and [Claude permissions](https://code.claude.com/docs/en/permissions).
+
+[Gloaguen et al., Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) motivates measuring task quality and cost separately and testing minimal guidance. Its findings are not measurements of Engineering OS. Evidence labels, eos comments, checker thresholds and the factorial pilot are local designs.

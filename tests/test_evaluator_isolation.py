@@ -1,14 +1,14 @@
 """The evaluators must never read-modify-write the user's personal Codex configuration."""
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import run_agent_smoke_tests as smoke  # noqa: E402
+import run_agent_smoke_tests as smoke
 
 PERSONAL = b"# personal settings\nmodel = \"example\"\n"
 # A fake provider that reports which CODEX_HOME it saw and tries to persist trust there.
@@ -37,9 +37,8 @@ class EvaluatorIsolationTests(unittest.TestCase):
     def test_without_api_key_stops_before_any_configuration_change(self):
         with self.environment():
             os.environ.pop("CODEX_API_KEY", None)
-            with self.assertRaisesRegex(smoke.IsolationUnavailable, "never modified"):
-                with smoke.isolated_codex_home(self.root):
-                    self.fail("must not enter")
+            with self.assertRaisesRegex(smoke.IsolationUnavailable, "never modified"), smoke.isolated_codex_home(self.root):
+                self.fail("must not enter")
         self.assertEqual((self.personal / "config.toml").read_bytes(), PERSONAL)
 
     def test_isolated_home_trusts_only_fixture_and_is_removed(self):
@@ -70,10 +69,10 @@ class EvaluatorIsolationTests(unittest.TestCase):
         secrets = {"CODEX_API_KEY": "synthetic-codex-key", "OPENAI_API_KEY": "synthetic-openai-key",
                    "ANTHROPIC_API_KEY": "synthetic-anthropic-key"}
         provider = ("import json, os\n"
-                    "print(json.dumps({'type': 'provider_env', 'seen': sorted(k for k in %r if k in os.environ),"
-                    " 'codex_key_ok': os.environ.get('CODEX_API_KEY') == 'synthetic-codex-key'}))\n" % sorted(secrets))
+                    "print(json.dumps({'type': 'provider_env', 'seen': sorted(k for k in " + repr(sorted(secrets)) + " if k in os.environ),"
+                    " 'codex_key_ok': os.environ.get('CODEX_API_KEY') == 'synthetic-codex-key'}))\n")
         # The validator stands in for project tests and agent-written code run by the evaluator.
-        validator = (sys.executable, "-I", "-c", "import os, sys; sys.exit(1 if set(%r) & set(os.environ) else 0)" % sorted(secrets))
+        validator = (sys.executable, "-I", "-c", f"import os, sys; sys.exit(1 if set({sorted(secrets)!r}) & set(os.environ) else 0)")
         case = smoke.Case("env-probe", None, "probe", {}, {}, commands=(validator,))
         runs = smoke.ROOT / ".smoke-runs"
         runs.mkdir(exist_ok=True)
@@ -89,13 +88,29 @@ class EvaluatorIsolationTests(unittest.TestCase):
         with self.environment(CODEX_API_KEY="synthetic", OPENAI_API_KEY="synthetic", ANTHROPIC_API_KEY="synthetic", PLAIN="kept"):
             env = smoke.controlled_env()
             self.assertFalse(set(smoke.PROVIDER_SECRETS) & set(env))
-            self.assertEqual(env["PLAIN"], "kept")
+            self.assertNotIn("PLAIN", env)
+            self.assertEqual(env["PATH"], os.environ["PATH"])
             self.assertEqual(set(smoke.provider_env("claude")) & set(smoke.PROVIDER_SECRETS), {"ANTHROPIC_API_KEY"})
+
+    def test_unrelated_variables_are_absent_from_child_processes(self):
+        import subprocess
+        sentinel = {"EOS_UNRELATED_CANARY": "synthetic", "AWS_SESSION_TOKEN": "synthetic",
+                    "PYTHONPATH": "synthetic", "NODE_OPTIONS": "synthetic", "GIT_CONFIG_COUNT": "0"}
+        with self.environment(**sentinel, CODEX_API_KEY="fake", ANTHROPIC_API_KEY="fake"):
+            for env in [smoke.controlled_env(), smoke.provider_env("codex"), smoke.provider_env("claude")]:
+                probe = subprocess.run([sys.executable, "-I", "-c",
+                                        "import os,sys;sys.exit(bool(set(sys.argv[1:]) & os.environ.keys()))",
+                                        *sentinel], env=env, check=False)
+                self.assertEqual(probe.returncode, 0)
+            with self.assertRaises(ValueError):
+                smoke.provider_env("unknown")
 
     def test_isolated_codex_config_excludes_credentials_from_agent_commands(self):
         import tomllib
         policy = tomllib.loads(smoke.trust_config(self.root))["shell_environment_policy"]
         self.assertEqual(set(policy["exclude"]), set(smoke.PROVIDER_SECRETS))
+        self.assertEqual(set(policy["include_only"]), set(smoke.RUNTIME_KEYS))
+        self.assertFalse(set(policy["include_only"]) & set(smoke.PROVIDER_SECRETS))
 
     def test_every_evaluator_subprocess_has_an_explicit_environment(self):
         import ast

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add on-demand repository discovery, evidence-based guidance proposals and an optional read-only context checker.
+- Document host-specific loading and add opt-in four-arm Codex evaluation with a synthetic context audit.
+- Verify the context benchmark against a reviewed skill manifest and normalize configuration paths across platforms.
+- Limit evaluator subprocess environments to runtime variables and provider-specific credentials. Ambient proxies and custom certificate settings are no longer inherited.
+
 ## 2.6.1 — 2026-12-10
 
 - Scale engineering effort by complexity and risk, reuse valid context and checks, and keep changes scoped with secure defaults.

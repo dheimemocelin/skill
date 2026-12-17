@@ -13,6 +13,7 @@ A cross-disciplinary request, the installed skills, repository state and progres
 Acceptance criteria, ordered slices with skills and dependencies, and the result block per criterion.
 
 ## Must
+- Route project discovery and instruction audits on demand. `anchor: Project Context Engineering`
 - Size the process to complexity and risk. `anchor: size the process to complexity and risk`
 - Load only the skills needed for the current step. `anchor: Load only skills needed for the current step`
 - Recover goal and state before resuming. `anchor: Resume`

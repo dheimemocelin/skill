@@ -1,11 +1,11 @@
 ---
 name: engineering-os
-description: Coordinate work across specialties, plan dependencies, delegate independent slices and resume multi-stage deliveries. Use for end-to-end work spanning disciplines or for resuming multi-stage work. Use the relevant specialty directly for single-area tasks.
+description: Coordinate cross-disciplinary work, plan dependencies, delegate independent slices and resume multi-stage deliveries. Understand repositories, draft or audit AGENTS.md and check context drift. Use specialists directly for single-area tasks.
 ---
 
 # Engineering OS
 
-Use for cross-disciplinary work. Default to direct work or one specialist; size the process to complexity and risk:
+For repository discovery or instructions, see [Project Context Engineering](references/project-context.md). Default to direct work or one specialist; size the process to complexity and risk:
 
 - **Fast Path:** clear, local, low-risk change with no public contract or data impact. Go directly to the relevant specialty, run focused checks and report briefly.
 - **Standard Path:** bounded work with known contracts. State acceptance criteria, sequence only dependent steps and verify affected components together.
